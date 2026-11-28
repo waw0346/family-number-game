@@ -172,6 +172,12 @@
   .footnav .fn.kakao{background:#FEE500; color:#191919; border-color:#FEE500}
   .footnav .fn.endb{background:#FF6B6B; border-color:#FF6B6B}
   .footnav .fn.saveb{background:#2FBF71; border-color:#2FBF71}
+  #restartOv{position:fixed; inset:0; z-index:120; background:rgba(5,10,30,.82); display:flex; align-items:center; justify-content:center; padding:20px}
+  #restartOv .rbox{max-width:420px; width:100%; text-align:center; padding:26px 20px}
+  #restartOv .rt{font-size:2rem; font-weight:900; color:#FFD60A; margin:6px 0}
+  #restartOv .rs{font-size:1.2rem; line-height:1.6; margin-bottom:16px}
+  #btnRefresh.hot{animation:hotbtn 1s infinite}
+  @keyframes hotbtn{50%{transform:scale(1.12); box-shadow:0 0 18px #4DA3FF}}
   #saveToast{position:fixed; left:50%; bottom:90px; transform:translateX(-50%); background:#2FBF71; color:#fff; font-weight:900; padding:10px 18px; border-radius:14px; z-index:99; font-size:1.1rem; display:none; box-shadow:0 6px 20px rgba(0,0,0,.35)}
 
   /* ===== 이벤트 안내 / 카운트다운 / 효과 ===== */
@@ -381,13 +387,15 @@
   <div class="panels" id="panels"></div>
   <div class="bar">
     <button class="sbtn" id="btnSkip">⏭ 다음 문제</button>
-    <span id="roundInfo" style="align-self:center;font-size:clamp(.9rem,3.6vw,1.1rem);color:#CFE3FF"></span>
+    <button class="sbtn" id="btnRefresh" style="background:#4DA3FF;border-color:#4DA3FF;color:#fff">🔄 새로고침</button>
+    <span id="roundInfo" style="align-self:center;font-size:clamp(.8rem,3.2vw,1.05rem);color:#CFE3FF;text-align:right"></span>
     <button class="sbtn" id="btnQuit" style="display:none">✕ 그만</button>
   </div>
   <div class="footnav" data-where="game"></div>
 </section>
 
 <div id="saveToast"></div>
+<div id="restartOv" style="display:none"><div class="glass rbox"><div style="font-size:3rem">🔄</div><div class="rt">새로고침 완료!</div><div class="rs">기록은 저장되어 있어요.<br>지난 단계에서 다시 시작합니다.</div><button class="big" id="btnRestartGo">▶ 다시 시작</button><button class="sbtn" id="btnRestartHome" style="margin-top:10px">처음 화면으로</button></div></div>
 <div id="ov"><div class="oi"></div><div class="ot"></div><div class="os"></div></div>
 <div id="count"></div>
 
@@ -453,7 +461,7 @@
 
 <script>
 /* ================= 버전 · 구글 폼 연결 ================= */
-const APP_VERSION = 'v1.0.9 (2026-11-28)';
+const APP_VERSION = 'v1.1.0 (2026-11-28)';
 const KAKAO_OPENCHAT = 'https://pf.kakao.com/_WCVeX';   // 카카오톡 채널 '수학퍼즐게임' (검색 ID 수학의지름길). 오픈채팅을 만들면 그 링크로 바꿔도 됨
 const CFG = {
   // 의견 설문 폼: "가족 퍼즐 숫자 게임 - 의견 (수학의 지름길)" (원장님 구글 계정)
@@ -1798,6 +1806,22 @@ $('#btnFbBack').onclick = () => show(S.fbBack||'start');
 $('#btnFb').onclick = () => showFeedback('start');
 if(KAKAO_OPENCHAT){ const k=$('#btnKakao'); k.href=KAKAO_OPENCHAT; k.style.display=''; }
 mountFootNav();
+// 🔄 새로고침: 게임 중 멈추거나 이상하면 기록을 저장한 뒤 페이지를 다시 불러와 지난 단계에서 다시 시작 (2026-11-28 원장님 요청)
+$('#btnRefresh').onclick = () => {
+  if(!confirm('새로고침할까요?\n지금까지 기록을 저장하고 지난 단계에서 다시 시작합니다.')) return;
+  try{ saveProgress(); }catch(e){}
+  try{ newPhase(); }catch(e){}
+  location.replace(location.pathname + '?restart=' + Date.now());
+};
+// 게임 도중 오류가 나면 새로고침 버튼을 깜빡이고 안내
+window.addEventListener('error', () => { try{ if($('#game').classList.contains('active')){ $('#btnRefresh').classList.add('hot'); toast('문제가 생기면 🔄 새로고침을 눌러 주세요'); } }catch(e){} });
+window.addEventListener('unhandledrejection', () => { try{ if($('#game').classList.contains('active')) $('#btnRefresh').classList.add('hot'); }catch(e){} });
+(function(){ let re=false; try{ re=new URLSearchParams(location.search).has('restart'); }catch(e){}
+  if(!re) return; try{ history.replaceState(null,'',location.pathname); }catch(e){}
+  const ov=$('#restartOv'); ov.style.display='flex';
+  $('#btnRestartGo').onclick = () => { ov.style.display='none'; try{ ac(); }catch(e){} ttsUnlock(); tone(523,.1); SETUP.cards.forEach(c=>c.resume=true); startGame(); };
+  $('#btnRestartHome').onclick = () => { ov.style.display='none'; renderSetup(); show('start'); };
+})();
 $('#btnEndFb').onclick = () => showFeedback('end');
 $('#verNote').textContent = `가족 퍼즐 숫자 게임 ${APP_VERSION} · ⓒ 수학의 지름길 (blog.naver.com/wawoon1)`;
 // 화면 꺼짐 방지 · 뒤로 가기 실수 방지 · 백그라운드 소리 끄기
