@@ -6,11 +6,11 @@
 <meta name="theme-color" content="#0B1430">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>가족 퍼즐 숫자 게임 | 수학의 지름길 · 초중고 수학 놀이 · 가족 두뇌 놀이</title>
+<title>가족 퍼즐 숫자 게임 | 수학퍼즐 · 온 가족이 함께하는 수학 놀이 게임 · 평생 무료</title>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="수학의 지름길">
 <meta property="og:title" content="가족 퍼즐 숫자 게임 · 수학의 지름길">
-<meta property="og:description" content="할머니와 손주, 부모와 아이가 함께하는 숫자 놀이. 초1부터 고1·2까지 40단계, 구구단 번개·소수 찾기·팀전">
+<meta property="og:description" content="수학퍼즐 · 온 가족이 함께하는 수학 놀이 게임. 다운로드 없이 바로, 개인정보 걱정 없이, 가족 누구와도 심심할 때 평생 무료. 초1~고1·2 40단계">
 <meta property="og:image" content="https://waw0346.github.io/family-number-game/og.png">
 <meta property="og:url" content="https://waw0346.github.io/family-number-game/">
 <meta name="twitter:card" content="summary_large_image">
@@ -267,6 +267,8 @@
   .lvs{font-size:1.1rem; margin:4px 0; line-height:1.5}
   .lvbar{height:16px; border-radius:99px; background:rgba(255,255,255,.15); overflow:hidden; margin:8px 0}
   .lvbar i{display:block; height:100%; background:linear-gradient(90deg,#4DA3FF,#6CFF9A,#FFD60A)}
+  .perks{display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin:8px 0 4px}
+  .perks span{font-size:clamp(.9rem,3.8vw,1.05rem); font-weight:700; padding:6px 10px; border-radius:99px; background:rgba(255,214,10,.16); border:1.5px solid rgba(255,214,10,.5); color:#FFF3B0}
   .brand{font-size:1.05rem; font-weight:700; color:#FFE58A; margin:6px 0 0; letter-spacing:1px}
   #feedback{overflow-y:auto; padding:14px 14px 40px}
   .fbq{padding:14px; margin:10px 0; text-align:left}
@@ -290,8 +292,9 @@
 <section id="start" class="screen active">
  <div class="wrap">
   <div class="toprow" style="gap:8px;flex-wrap:wrap"><a class="sbtn" id="btnKakao" target="_blank" rel="noopener" style="display:none;text-decoration:none;background:#FEE500;color:#191919;border-color:#FEE500">💬 카카오톡 채널</a><button class="sbtn" id="btnFb">📝 의견 보내기</button><button class="sbtn" id="btnRecords">📊 기록 보기</button></div>
-  <p class="brand">수학의 지름길이 만든 온 가족 숫자 놀이</p>
+  <p class="brand">수학퍼즐 · 온 가족이 함께하는 수학 놀이 게임</p>
   <h1 class="title">가족 퍼즐<br><b>숫자 게임</b></h1>
+  <div class="perks"><span>📲 다운로드 없이 바로</span><span>🔒 개인정보 걱정 없이</span><span>👨‍👩‍👧 가족 누구와도</span><span>🎁 평생 무료</span></div>
   <p class="subt">숫자 탁구 · ⚡구구단 번개 · 👂소리 기억 · 🥁구구단 박자 · 🔍소수 찾기</p>
 
   <h3 class="step">① 몇 명이 할까요?</h3>
@@ -417,7 +420,7 @@
 
 <script>
 /* ================= 버전 · 구글 폼 연결 ================= */
-const APP_VERSION = 'v1.0 (2026-11-27)';
+const APP_VERSION = 'v1.0.1 (2026-11-28)';
 const KAKAO_OPENCHAT = 'https://pf.kakao.com/_WCVeX';   // 카카오톡 채널 '수학퍼즐게임' (검색 ID 수학의지름길). 오픈채팅을 만들면 그 링크로 바꿔도 됨
 const CFG = {
   // 의견 설문 폼: "가족 퍼즐 숫자 게임 - 의견 (수학의 지름길)" (원장님 구글 계정)
