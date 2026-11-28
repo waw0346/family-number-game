@@ -269,6 +269,8 @@
   .lvbar i{display:block; height:100%; background:linear-gradient(90deg,#4DA3FF,#6CFF9A,#FFD60A)}
   .perks{display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin:8px 0 4px}
   .perks span{font-size:clamp(.9rem,3.8vw,1.05rem); font-weight:700; padding:6px 10px; border-radius:99px; background:rgba(255,214,10,.16); border:1.5px solid rgba(255,214,10,.5); color:#FFF3B0}
+  .closing{font-size:1.25rem; font-weight:900; color:#FFE58A; margin:14px 0 6px; line-height:1.8}
+  .closing a{color:#9FD0FF; font-size:1.05rem}
   .brand{font-size:1.05rem; font-weight:700; color:#FFE58A; margin:6px 0 0; letter-spacing:1px}
   #feedback{overflow-y:auto; padding:14px 14px 40px}
   .fbq{padding:14px; margin:10px 0; text-align:left}
@@ -386,8 +388,10 @@
   <div id="claps"></div>
   <div class="stats" id="stats"></div>
   <p class="hint" style="text-align:center" id="savedNote">✅ 기록이 저장되었어요</p>
+  <p class="closing">👍 좋아요와 구독은 가족에게 관심입니다 ❤️<br>
+    <a href="https://www.youtube.com/channel/UCqln3yXeEkGujCRGghYI7eQ?sub_confirmation=1" target="_blank" rel="noopener">유튜브 구독하기</a> · <a href="https://pf.kakao.com/_WCVeX" target="_blank" rel="noopener">카카오톡 채널 추가</a></p>
   <button class="big" id="btnAgain">한 판 더!</button>
-  <div class="recbtns"><button class="sbtn" id="btnEndReview" style="display:none">📕 틀린 문제 다시 풀기</button><button class="sbtn" id="btnEndFb">💬 의견 보내기</button><button class="sbtn" id="btnEndRecords">📊 기록 보기</button><button class="sbtn" id="btnHome">처음 화면으로</button></div>
+  <div class="recbtns"><button class="sbtn" id="btnEndReview" style="display:none">📕 틀린 문제 다시 풀기</button><button class="sbtn" id="btnEndSimilar" style="display:none">🧩 비슷한 문제 5개씩 연습</button><button class="sbtn" id="btnEndFb">💬 의견 보내기</button><button class="sbtn" id="btnEndRecords">📊 기록 보기</button><button class="sbtn" id="btnHome">처음 화면으로</button></div>
  </div>
 </section>
 
@@ -435,7 +439,7 @@
 
 <script>
 /* ================= 버전 · 구글 폼 연결 ================= */
-const APP_VERSION = 'v1.0.4 (2026-11-28)';
+const APP_VERSION = 'v1.0.5 (2026-11-28)';
 const KAKAO_OPENCHAT = 'https://pf.kakao.com/_WCVeX';   // 카카오톡 채널 '수학퍼즐게임' (검색 ID 수학의지름길). 오픈채팅을 만들면 그 링크로 바꿔도 됨
 const CFG = {
   // 의견 설문 폼: "가족 퍼즐 숫자 게임 - 의견 (수학의 지름길)" (원장님 구글 계정)
@@ -947,9 +951,10 @@ function renderProf(i){
   if(prof){
     box.innerHTML=`<div class="profbox">📌 <b>${esc(nm)}</b>님 기록: ${prof.games}판 <b>${prof.wins}승</b> ${prof.losses||0}패 · 최고 ${levelLabel(prof.best)}</div>
       <button class="tog resume${c.resume?' sel':''}">▶ 지난번에 이어서 (${levelLabel(prof.idx)})</button>
-      ${SETUP.n===1 && prof.wrong && prof.wrong.length ? `<button class="tog review">📕 틀린 문제만 다시 풀기 (${prof.wrong.length}개)</button>` : ''}`;
+      ${SETUP.n===1 && prof.wrong && prof.wrong.length ? `<button class="tog review">📕 틀린 문제만 다시 풀기 (${prof.wrong.length}개)</button><button class="tog review simbtn">🧩 틀린 문제 + 비슷한 문제 5개씩 연습</button>` : ''}`;
     box.querySelector('.resume').onclick=()=>{ c.resume=true; renderProf(i); };
     const rv=box.querySelector('.review'); if(rv) rv.onclick=()=>startReview(nm);
+    const rs=box.querySelector('.simbtn'); if(rs) rs.onclick=()=>startReview(nm, true);
   } else box.innerHTML = nm ? '<div class="profbox new">✨ 새 이름이에요. 시작 수준을 골라 주세요</div>' : '';
   const useRes = c.resume && prof;
   const g=$(`#grades${i}`); g.innerHTML='';
@@ -1333,6 +1338,8 @@ function floatClap(el, emoji='👏'){ const r=el.getBoundingClientRect();
     s.style.left=(r.left+r.width/2-22+R(-60,60))+'px'; s.style.top=(r.top-10+R(-10,10))+'px'; s.style.animationDelay=(i*.12)+'s';
     document.body.appendChild(s); setTimeout(()=>s.remove(),1700); } }
 function addAgg(obj, key, r, ms){ const a=obj[key]||(obj[key]={n:0,ok:0,wrong:0,late:0,ms:0,mc:0}); a.n++; a[r]=(a[r]||0)+1; if(ms!=null){ a.ms+=ms; a.mc++; } }
+// 판마다 100점 만점 점수: 직접 푼 문제 중 한 번에 맞힌 비율 (다른 사람이 먼저 맞힌 문제는 빼고 계산)
+function gameScore(P){ const ans=P.log.filter(l=>l.r!=='late'), ok=ans.filter(l=>l.r==='ok').length; return {n:ans.length, ok, sc: ans.length ? Math.round(ok/ans.length*100) : 0}; }
 function pstat(P){ const ok=P.log.filter(l=>l.r==='ok').length, ms=P.log.filter(l=>l.ms!=null);
   return {acc:P.log.length?Math.round(ok/P.log.length*100):0, avg:ms.length?Math.round(ms.reduce((s,l)=>s+l.ms,0)/ms.length):null}; }
 function saveRecords(max, draw){
@@ -1407,17 +1414,21 @@ function showEnd(){
   $('#levels').innerHTML = humans.map(({P}) => { const tot=LADDER.length, n=P.idx+1, pct=Math.round(n/tot*100);
     const ch = P.idx>P.startIdx ? `📈 이번 경기에서 ${P.idx-P.startIdx}단계 올랐어요! (${levelLabel(P.startIdx)} → ${levelLabel(P.idx)})` : P.idx<P.startIdx ? `조금 쉬운 단계로 조정했어요 (${levelLabel(P.startIdx)} → ${levelLabel(P.idx)})` : '단계 유지';
     return `<div class="lvbox glass" style="--pc:${S.sides[P.side].color}"><div class="lvn">🎯 ${esc(P.name)}의 지금 단계</div><div class="lvl">${levelLabel(P.idx)}</div>
-      <div class="lvs">${LEVEL_NAMES[P.idx]} · 전체 ${tot}단계 중 <b>${n}단계</b></div><div class="lvbar"><i style="width:${pct}%"></i></div><div class="lvs">${ch}</div></div>`; }).join('');
+      <div class="lvs">${LEVEL_NAMES[P.idx]} · 전체 ${tot}단계 중 <b>${n}단계</b></div><div class="lvbar"><i style="width:${pct}%"></i></div><div class="lvs">${ch}</div>
+      ${(()=>{ const g=gameScore(P); return `<div class="lvs" style="font-size:1.3rem">📝 이번 판 점수 <b style="color:#FFD60A;font-size:1.6rem">${g.sc}점</b>${g.sc===100&&g.n>=3?' 💯':''} <small>(푼 문제 ${g.n}개 중 ${g.ok}개 정답)</small></div>`; })()}</div>`; }).join('');
   const masters=humans.filter(x=>x.P.mastered);
   if(masters.length){
     $('#levels').insertAdjacentHTML('afterbegin', `<div class="lvbox glass" style="--pc:#FFD60A"><div class="lvl">👑 최고 단계 완주!</div>
       <div class="lvs"><b>${masters.map(x=>esc(x.P.name)).join(', ')}</b>님이 초1부터 고1·2까지 40단계를 모두 끝냈어요!<br>명예의 전당에 기록되었고, 더 어려운 단계는 다음 업그레이드에서 열립니다.</div></div>`);
     later(2800, () => say(`${masters.map(x=>x.P.name).join(', ')}님, 최고 단계 완주를 축하합니다! 명예의 전당에 올랐어요`));
   } else if(humans.length===1) later(2800, () => say(`${humans[0].P.name}님의 지금 단계는 ${spokenLevel(humans[0].P.idx)}입니다`));
-  const ebr=$('#btnEndReview'); ebr.style.display='none';
+  const ebr=$('#btnEndReview'), ebs=$('#btnEndSimilar'); ebr.style.display='none'; ebs.style.display='none';
   if(humans.length===1){ const pr=load(STORE.prof,{})[humans[0].P.name]; const nW=pr&&pr.wrong?pr.wrong.length:0;
-    if(nW){ ebr.style.display=''; ebr.textContent=`📕 틀린 문제만 다시 풀기 (${nW}개)`; ebr.onclick=()=>startReview(humans[0].P.name); } }
+    if(nW){ ebr.style.display=''; ebr.textContent=`📕 틀린 문제만 다시 풀기 (${nW}개)`; ebr.onclick=()=>startReview(humans[0].P.name);
+      ebs.style.display=''; ebs.onclick=()=>startReview(humans[0].P.name, true); } }
   show('end'); $('#end').scrollTop=0;
+  const perfect=humans.filter(({P})=>{ const g=gameScore(P); return g.sc===100 && g.n>=3; }).map(({P})=>P.name);
+  if(perfect.length) setTimeout(()=>celebrate100(perfect), 3300);
   if(!draw){ confetti(); fanfare(); later(400, ()=>say(`${wTitle} 승리! 축하합니다!`)); }
   else { clap(10,.08); say('무승부! 모두 잘했어요'); }
   if(botLost) setTimeout(()=>clap(14,.07), 2600);
@@ -1539,12 +1550,13 @@ function showDetail(name){
   const wl=(pr.wrong||[]).slice().sort((a,b)=>(b.n||1)-(a.n||1) || b.t-a.t);
   h+=sec(`📕 오답 노트 (${wl.length}개)`, wl.length
     ? wl.slice(0,20).map(w=>`<div class="wrow"><span><b>${fmt(w.text+(w.full?'':' = '+w.answer))}</b>${w.full?` <small>(답 ${esc(w.answer)})</small>`:''}<br><small>${levelLabel(w.lv)} · ${esc(w.c||'')}</small></span><span>${w.n||1}번 틀림</span></div>`).join('')
-      + `<button class="big" id="btnDetailReview" style="font-size:1.6rem">📕 틀린 문제만 다시 풀기</button>`
+      + `<button class="big" id="btnDetailReview" style="font-size:1.6rem">📕 틀린 문제만 다시 풀기</button><button class="big" id="btnDetailSimilar" style="font-size:1.4rem;background:linear-gradient(#9FD0FF,#4DA3FF);box-shadow:0 9px 0 #2A6FB8">🧩 비슷한 문제 5개씩 연습</button>`
     : '<p>틀린 문제가 없어요! 👏</p>');
   h+=sec('최근 경기', tl.length ? tl.slice(-15).reverse().map(g=>`<div class="hrow"><span class="hdate">${fmtDate(g.t)}</span><span class="res ${g.res}">${g.res==='win'?'🏆 승':g.res==='lose'?'👏 패':'🤝 무'}</span>
       <span class="hmode">${esc(g.mode||'')}</span><span>${levelLabel(g.from)} → <b>${levelLabel(g.to)}</b></span><span>정답률 ${g.acc}%${g.avg?` · 평균 ${fmtSec(g.avg)}`:''} · ⏱ ${fmtDur(g.dur)}</span></div>`).join('') : '<p>없음</p>');
   $('#dTitle').textContent=`🔍 ${name} 님 분석`; $('#dBody').innerHTML=h;
   const dr=$('#btnDetailReview'); if(dr) dr.onclick=()=>startReview(name);
+  const ds=$('#btnDetailSimilar'); if(ds) ds.onclick=()=>startReview(name, true);
   show('detail');
 }
 function download(text, fname, type){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type})); a.download=fname; document.body.appendChild(a); a.click(); a.remove(); }
@@ -1561,14 +1573,32 @@ function botDelay(){ const pc=S.pace||[]; const avg=pc.length ? pc.reduce((a,b)=
 function seedPace(){ const H=S.players.filter(P=>!P.isBot); if(H.length!==1) return []; const pr=load(STORE.prof,{})[H[0].name];
   if(!pr || !pr.lv) return []; let ms=0, mc=0; Object.values(pr.lv).forEach(a=>{ ms+=a.ms||0; mc+=a.mc||0; }); return mc ? [ms/mc] : []; }
 const wq = (q, lv) => ({text:q.text, full:!!q.full, answer:q.answer, choices:[...q.choices], lv, c:q.cat||catOf(q.text), t:Date.now()});
-function startReview(name){
-  const pr=load(STORE.prof,{})[name], list=(pr && pr.wrong) || [];
-  if(!list.length){ alert('오답 노트가 비어 있어요! 👍'); return; }
-  try{ ac(); }catch(e){}
-  S.review={name, list:shuffle([...list]).slice(0,10), i:0, ok:0, cleared:[]};
+// 비슷한 문제 만들기: 틀린 문제와 같은 단계, 같은 계산 유형으로 새 문제를 만든다
+function similarQ(w){
+  const lv=Math.max(0, Math.min(LADDER.length-1, w.lv||0)); let best=null;
+  for(let k=0;k<40;k++){ const q=LADDER[lv](); if(q.text===w.text) continue; const c=q.cat||catOf(q.text);
+    if(!best) best=q; if(c===w.c){ best=q; break; } }
+  return {text:best.text, full:!!best.full, answer:best.answer, choices:[...best.choices], lv, c:best.cat||catOf(best.text), sim:true};
+}
+// 100점 만점 축하 화면
+function celebrate100(names){
+  const who=names.join(', ');
+  $('#ov .oi').textContent='💯'; $('#ov .ot').textContent='100점 만점!'; $('#ov .os').textContent=`${who}님, 정말 대단해요! 축하합니다 🎉`;
+  $('#ov').classList.add('show'); confetti(); setTimeout(confetti,700); fanfare(); vib([80,60,80,60,200]);
+  setTimeout(()=>say(`${who}님, 백 점! 축하합니다`), 300);
+  setTimeout(()=>$('#ov').classList.remove('show'), 2900);
+}
+function startReview(name, similar=false){
+  const pr=load(STORE.prof,{})[name], src=(pr && pr.wrong) || [];
+  if(!src.length){ alert('오답 노트가 비어 있어요! 👍'); return; }
+  try{ ac(); }catch(e){} ttsUnlock();
+  let list;
+  if(similar){ list=[]; shuffle([...src]).slice(0,3).forEach(w => { list.push(w); for(let k=0;k<5;k++){ const s=similarQ(w); s.no=k+1; list.push(s); } }); }
+  else list=shuffle([...src]).slice(0,10);
+  S.review={name, similar, list, i:0, ok:0, first:0, simOk:0, cleared:[]};
   S.players=[mkPlayer(name, pr.idx)];
-  S.sides=[{name:'📕 오답 복습', color:'#FF8A3D', members:[0], score:0, pts:1}];
-  S.team=false; S.modeLabel='오답 복습'; S.pace=[];
+  S.sides=[{name: similar ? '🧩 오답 + 비슷한 문제' : '📕 오답 복습', color:'#FF8A3D', members:[0], score:0, pts:1}];
+  S.team=false; S.modeLabel = similar ? '오답 + 비슷한 문제 연습' : '오답 복습'; S.pace=[];
   S.q=[null]; S.qText=['']; S.locked=[false]; S.done=[false]; S.peekUsed=[false]; S.first=null;
   buildGame(); S.round=1; show('game'); reviewNext();
 }
@@ -1578,17 +1608,19 @@ function reviewNext(){
   const w=RV.list[RV.i]; S.phase='review'; S.active=true; S.reviewFirst=true;
   S.q[0]={text:w.text, full:w.full, answer:w.answer, choices:shuffle([...w.choices])}; S.qText[0]=w.text+(w.full?'':' = ?');
   renderPanel(0,'normal');
-  $('#panel0 .badge').textContent=`📕 ${RV.i+1} / ${RV.list.length}`;
-  setSub(0, `${levelLabel(w.lv)} · 전에 ${w.n||1}번 틀린 문제`);
-  $('#roundInfo').textContent=`맞힘 ${RV.ok}개`; $('#btnSkip').disabled=false;
+  $('#panel0 .badge').textContent = w.sim ? `🧩 비슷한 문제 ${w.no}/5` : `📕 틀린 문제 ${RV.list.slice(0,RV.i+1).filter(x=>!x.sim).length}`;
+  setSub(0, w.sim ? `${levelLabel(w.lv)} · 앞 문제와 같은 유형` : `${levelLabel(w.lv)} · 전에 ${w.n||1}번 틀린 문제`);
+  $('#roundInfo').textContent=`${RV.i+1}/${RV.list.length} · 한 번에 맞힘 ${RV.first}`; $('#btnSkip').disabled=false;
   sWhoosh(); say(speakable(S.qText[0]));
 }
 function pickReview(p,v,btn){
   if(!S.active) return; const RV=S.review, w=RV.list[RV.i];
   if(v===S.q[0].answer){
-    S.active=false; if(btn){ btn.classList.add('right'); burst(btn); } sGood(RV.ok); vib([30,40,30]);
-    if(S.reviewFirst){ RV.ok++; RV.cleared.push(w.text); S.sides[0].score++; updateScores(); setFb(0,'정답! ✨ 오답 노트에서 지웠어요',true); }
-    else setFb(0,'정답! 이 문제는 다음에 한 번 더 나와요',true);
+    S.active=false; if(btn){ btn.classList.add('right'); burst(btn); } sGood(RV.first); vib([30,40,30]);
+    if(S.reviewFirst){ RV.first++; S.sides[0].score++; updateScores();
+      if(w.sim){ RV.simOk++; setFb(0,'정답! 👍 비슷한 문제도 척척',true); }
+      else { RV.ok++; RV.cleared.push(w.text); setFb(0,'정답! ✨ 오답 노트에서 지웠어요',true); } }
+    else setFb(0, w.sim ? '정답! 다음 문제로 가요' : '정답! 이 문제는 다음에 한 번 더 나와요', true);
     RV.i++; later(1700, reviewNext);
   } else {
     S.reviewFirst=false; if(btn){ btn.classList.add('wrong'); btn.disabled=true; } sBad(); vib(180); shake(0);
@@ -1597,18 +1629,22 @@ function pickReview(p,v,btn){
 }
 function reviewEnd(){
   newPhase(); S.phase='end'; const RV=S.review, profs=load(STORE.prof,{}), pr=profs[RV.name];
-  if(pr){ pr.wrong=(pr.wrong||[]).filter(w=>!RV.cleared.includes(w.text)); pr.reviews=(pr.reviews||0)+1; pr.reviewOk=(pr.reviewOk||0)+RV.ok; save(STORE.prof, profs); }
+  const tot=RV.list.length, origN=RV.list.filter(x=>!x.sim).length, simN=tot-origN, score=tot?Math.round(RV.first/tot*100):0;
+  if(pr){ pr.wrong=(pr.wrong||[]).filter(w=>!RV.cleared.includes(w.text)); pr.reviews=(pr.reviews||0)+1; pr.reviewOk=(pr.reviewOk||0)+RV.ok;
+    pr.simTry=(pr.simTry||0)+simN; pr.simOk=(pr.simOk||0)+RV.simOk; save(STORE.prof, profs); }
   const left=pr ? pr.wrong.length : 0;
-  $('#glory').innerHTML=`<div class="trophy">📕</div><div class="glorytxt">${RV.list.length}문제 중 <b>${RV.ok}문제</b>를 한 번에 맞혔어요!</div>`;
-  $('#winText').textContent = RV.ok===RV.list.length ? '오답 정복! 💯' : '오답 복습 완료!';
-  $('#board').innerHTML=`<div class="brow" style="--pc:#6CFF9A"><span class="rk">✨</span><span class="nm">지운 오답<small>한 번에 맞혀서 노트에서 지움</small></span><span class="pt">${RV.ok}개</span><span></span></div>
+  $('#glory').innerHTML=`<div class="trophy">${score===100?'💯':'📕'}</div><div class="glorytxt">${tot}문제 중 <b>${RV.first}문제</b>를 한 번에 맞혔어요 · 이번 점수 <b>${score}점</b></div>`;
+  $('#winText').textContent = score===100 ? '100점 만점! 💯' : (RV.similar ? '비슷한 문제 연습 완료!' : '오답 복습 완료!');
+  $('#board').innerHTML=`<div class="brow" style="--pc:#6CFF9A"><span class="rk">✨</span><span class="nm">지운 오답<small>한 번에 맞혀서 노트에서 지움</small></span><span class="pt">${RV.ok}/${origN}</span><span></span></div>
+    ${simN?`<div class="brow" style="--pc:#7DBBFF"><span class="rk">🧩</span><span class="nm">비슷한 문제<small>같은 유형 새 문제 (틀린 문제마다 5개)</small></span><span class="pt">${RV.simOk}/${simN}</span><span></span></div>`:''}
     <div class="brow" style="--pc:#FFD60A"><span class="rk">📕</span><span class="nm">남은 오답<small>다음 복습에서 다시 나와요</small></span><span class="pt">${left}개</span><span></span></div>`;
   $('#claps').innerHTML=''; $('#stats').innerHTML=''; $('#levels').innerHTML='';
   $('#savedNote').textContent = left ? `남은 오답 ${left}개는 다음 복습에서 다시 나와요.` : '오답 노트가 깨끗해졌어요! 👏';
-  S.reviewMode = left>0; $('#btnAgain').textContent = left ? `📕 오답 한 번 더 (${left}개)` : '🎮 게임하러 가기';
-  $('#btnEndReview').style.display='none';
+  S.reviewMode = left>0; $('#btnAgain').textContent = left ? `${RV.similar?'🧩':'📕'} 한 번 더 (남은 오답 ${left}개)` : '🎮 게임하러 가기';
+  $('#btnEndReview').style.display='none'; $('#btnEndSimilar').style.display='none';
   show('end');
-  if(RV.ok){ confetti(); fanfare(); say(RV.ok===RV.list.length ? '오답 정복! 축하합니다' : `${RV.ok}문제를 지웠어요`); }
+  if(score===100 && tot>=3) setTimeout(()=>celebrate100([RV.name]), 400);
+  else if(RV.first){ confetti(); fanfare(); say(`${RV.first}문제를 한 번에 맞혔어요. ${score}점!`); }
 }
 
 /* ================= 익명 통계 · 의견 보내기 ================= */
@@ -1674,7 +1710,7 @@ $('#btnSoundTest').onclick = () => {
   setTimeout(()=>{ if(!TTS_OK()){ S.opt.showDigits=true; $$('#opts .opt').forEach(b=>{ if(/화면에도/.test(b.textContent)) b.classList.add('on'); });
       $('#soundMsg').textContent='이 휴대폰 브라우저는 말소리 기능이 없어요. 소리 숫자 놀이에서 숫자를 화면에도 보여 드릴게요. (크롬 브라우저를 쓰면 말소리가 나올 수 있어요)'; } }, 2600);
 };
-$('#btnAgain').onclick = () => { if(S.reviewMode && S.review){ startReview(S.review.name); return; } SETUP.cards.forEach(c=>c.resume=true); renderSetup(); startGame(); };
+$('#btnAgain').onclick = () => { if(S.reviewMode && S.review){ startReview(S.review.name, S.review.similar); return; } SETUP.cards.forEach(c=>c.resume=true); renderSetup(); startGame(); };
 $('#btnHome').onclick = () => { renderSetup(); show('start'); };
 $('#btnRecords').onclick = showRecords;
 $('#btnEndRecords').onclick = showRecords;
