@@ -440,7 +440,7 @@
 
 <script>
 /* ================= 버전 · 구글 폼 연결 ================= */
-const APP_VERSION = 'v1.0.7 (2026-11-28)';
+const APP_VERSION = 'v1.0.8 (2026-11-28)';
 const KAKAO_OPENCHAT = 'https://pf.kakao.com/_WCVeX';   // 카카오톡 채널 '수학퍼즐게임' (검색 ID 수학의지름길). 오픈채팅을 만들면 그 링크로 바꿔도 됨
 const CFG = {
   // 의견 설문 폼: "가족 퍼즐 숫자 게임 - 의견 (수학의 지름길)" (원장님 구글 계정)
@@ -816,13 +816,45 @@ function clap(n=1, spread=.08){ if(!S.opt.sound) return;
 // 말소리(TTS): 한국어 목소리를 골라 쓰고, 안드로이드에서 소리가 빠지지 않게 끊고 말할 때 잠깐 쉬었다 말한다
 let KO_VOICE=null, TTS_UNLOCKED=false;
 function loadVoices(){ try{ const v=speechSynthesis.getVoices(); KO_VOICE = v.find(x=>/ko[-_]KR/i.test(x.lang) && /Google|Samsung|삼성/i.test(x.name)) || v.find(x=>/ko[-_]KR/i.test(x.lang)) || v.find(x=>/^ko/i.test(x.lang)) || null; }catch(e){} }
+setTimeout(()=>{ try{ loadVoicePack(); }catch(e){} }, 300);
 if('speechSynthesis' in window){ loadVoices(); try{ speechSynthesis.onvoiceschanged = loadVoices; }catch(e){} }
 const TTS_OK = () => { try{ return ('speechSynthesis' in window) && speechSynthesis.getVoices().length>0; }catch(e){ return false; } };
-function ttsUnlock(){ try{ loadDigits(); }catch(e){} if(TTS_UNLOCKED || !('speechSynthesis' in window)) return; try{ const u=new SpeechSynthesisUtterance(' '); u.volume=0; u.lang='ko-KR'; speechSynthesis.speak(u); TTS_UNLOCKED=true; loadVoices(); }catch(e){} }
-function say(t){ if(!S.opt.sound || !('speechSynthesis' in window)) return;
+function ttsUnlock(){ try{ loadDigits(); loadVoicePack(); }catch(e){} if(TTS_UNLOCKED || !('speechSynthesis' in window)) return; try{ const u=new SpeechSynthesisUtterance(' '); u.volume=0; u.lang='ko-KR'; speechSynthesis.speak(u); TTS_UNLOCKED=true; loadVoices(); }catch(e){} }
+function ttsSay(t){ if(!S.opt.sound || !('speechSynthesis' in window)) return;
   try{ const ss=speechSynthesis, busy=ss.speaking||ss.pending; if(busy) ss.cancel();
     const u=new SpeechSynthesisUtterance(t); u.lang='ko-KR'; if(KO_VOICE) u.voice=KO_VOICE; u.rate=1; u.pitch=1.05; u.volume=1;
     setTimeout(()=>{ try{ ss.resume(); ss.speak(u); }catch(e){} }, busy?80:0); }catch(e){} }
+// 녹음 음성 묶음(voice.json): 고정 안내 문장·숫자·연산 낱말을 녹음해 두고 이어 붙여 읽는다.
+// 휴대폰 말소리 기능이 없거나(카톡·네이버 앱 안 브라우저 등) 소리가 안 나도 박자 소리처럼 나온다. 못 읽는 문장만 휴대폰 말소리로.
+let VOICE_BUF=null, VOICE_LOADING=false, VKEYS_SORTED=[], VOICE_SRC=[];
+function trimBuf(A,b){ try{ const d=b.getChannelData(0), thr=.015; let s=0, e=d.length-1; while(s<e && Math.abs(d[s])<thr) s++; while(e>s && Math.abs(d[e])<thr) e--;
+  const pad=Math.floor(b.sampleRate*.03); s=Math.max(0,s-pad); e=Math.min(d.length-1,e+pad); const nb=A.createBuffer(1,e-s+1,b.sampleRate); nb.getChannelData(0).set(d.subarray(s,e+1)); return nb; }catch(x){ return b; } }
+function loadVoicePack(){ if(VOICE_BUF||VOICE_LOADING) return; VOICE_LOADING=true;
+  fetch('voice.json').then(r=>r.json()).then(js=>{ const A=ac(), out={};
+    return Promise.all(Object.entries(js).map(([k,s])=>new Promise(res=>{ try{ const bin=atob(s), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i);
+      const p=A.decodeAudioData(u.buffer, b=>{ out[k]=trimBuf(A,b); res(); }, ()=>res()); if(p&&p.catch) p.catch(()=>res()); }catch(e){ res(); } })))
+      .then(()=>{ VOICE_BUF=out; VKEYS_SORTED=Object.keys(out).filter(k=>k[0]!=='#').sort((a,b)=>b.length-a.length); }); })
+  .catch(()=>{ VOICE_LOADING=false; }); }
+function numTok(n){ if(n===0) return ['#0']; if(n>=100000000) return null; const t=[];
+  if(n>=10000){ const m=Math.floor(n/10000); if(m>1){ const s=numTok(m); if(!s) return null; t.push(...s); } t.push('#만'); n%=10000; }
+  const th=Math.floor(n/1000), h=Math.floor(n/100)%10, te=Math.floor(n/10)%10, o=n%10;
+  if(th) t.push('#'+th+'000'); if(h) t.push('#'+h+'00'); if(te) t.push('#'+te+'0'); if(o) t.push('#'+o); return t; }
+function voiceSeq(t){ if(!VOICE_BUF) return null; t=t.replace(/(\d),(\d{3})/g,'$1$2'); const seq=[]; let i=0;
+  while(i<t.length){ const ch=t[i];
+    if(/[\s,.!·~]/.test(ch)){ if(ch===','||ch==='.') seq.push('|'); i++; continue; }
+    const m=t.slice(i).match(/^\d+/); if(m){ const nt=numTok(+m[0]); if(!nt) return null; seq.push(...nt); i+=m[0].length; continue; }
+    const k=VKEYS_SORTED.find(x=>t.startsWith(x,i)); if(k){ seq.push(k); i+=k.length; continue; }
+    if(ch==='?'){ i++; continue; } return null; }
+  return seq; }
+function stopVoice(){ VOICE_SRC.forEach(s=>{ try{ s.stop(); }catch(e){} }); VOICE_SRC=[]; }
+function playSeq(seq){ stopVoice(); try{ if('speechSynthesis' in window) speechSynthesis.cancel(); }catch(e){}
+  const A=ac(), rate=1.05; let t=A.currentTime+.05;
+  for(const k of seq){ if(k==='|'){ t+=.12; continue; } const b=VOICE_BUF[k]; if(!b) continue;
+    const s=A.createBufferSource(); s.buffer=b; s.playbackRate.value=rate; const g=A.createGain(); g.gain.value=2.2; s.connect(g); g.connect(A.out||A.destination); s.start(t); VOICE_SRC.push(s); t+=b.duration/rate+.01; } }
+function say(t){ if(!S.opt.sound) return; t=String(t);
+  const c=[t]; const ni=t.indexOf('님'); if(ni>=0) c.push(t.slice(ni+1).replace(/^의\s*/,'')); const si=t.indexOf('승리'); if(si>0) c.push(t.slice(si));
+  for(const x of c){ const seq=voiceSeq(x.trim()); if(seq && seq.length){ playSeq(seq); return; } }
+  ttsSay(t); }
 const speakable = t => t.replace(/sin/g,'사인 ').replace(/cos/g,'코사인 ').replace(/tan/g,'탄젠트 ').replace(/θ/g,'세타').replace(/°/g,'도').replace(/π/g,'파이').replace(/\^\{([^}]*)\}/g,'의 $1제곱').replace(/_\{([^}]*)\}/g,' 밑 $1, ').replace(/√/g,'루트 ').replace(/\n/g,', ').replace(/ = \?$/,'은?').replace(/(\d+)\/(\d+)/g,'$2분의 $1').replace(/ − /g,' 빼기 ').replace(/−/g,'마이너스 ')
   .replace(/ × /g,' 곱하기 ').replace(/ ÷ /g,' 나누기 ').replace(/ \+ /g,' 더하기 ').replace(/□/g,'네모').replace(/[()]/g,' ');
 function vib(p){ if(S.opt.vib && navigator.vibrate) try{ navigator.vibrate(p); }catch(e){} }
@@ -1723,7 +1755,7 @@ $('#btnSoundTest').onclick = () => {
   setTimeout(()=>say('소리가 잘 들리시나요?'), 4500);
   S.opt.sound = was || true;
   $('#soundMsg').textContent='딱딱딱 박자 소리와 "일, 이, 삼" 숫자 소리가 들리면 준비 끝! 안 들리면 휴대폰 옆 버튼으로 미디어 소리를 키워 주세요.';
-  setTimeout(()=>{ if(!TTS_OK() && !digitsReady()){ S.opt.showDigits=true; $$('#opts .opt').forEach(b=>{ if(/화면에도/.test(b.textContent)) b.classList.add('on'); });
+  setTimeout(()=>{ if(!TTS_OK() && !digitsReady() && !VOICE_BUF){ S.opt.showDigits=true; $$('#opts .opt').forEach(b=>{ if(/화면에도/.test(b.textContent)) b.classList.add('on'); });
       $('#soundMsg').textContent='이 휴대폰 브라우저는 말소리 기능이 없어요. 소리 숫자 놀이에서 숫자를 화면에도 보여 드릴게요. (크롬 브라우저를 쓰면 말소리가 나올 수 있어요)'; } }, 2600);
 };
 $('#btnAgain').onclick = () => { if(S.reviewMode && S.review){ startReview(S.review.name, S.review.similar); return; } SETUP.cards.forEach(c=>c.resume=true); renderSetup(); startGame(); };
