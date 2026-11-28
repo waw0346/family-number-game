@@ -1,0 +1,30 @@
+{
+ "name": "가족 퍼즐 숫자 게임 (수학의 지름길)",
+ "short_name": "숫자게임",
+ "description": "온 가족이 함께하는 숫자 놀이. 초1부터 고1·2까지 40단계.",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#0B1430",
+ "theme_color": "#0B1430",
+ "lang": "ko",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
