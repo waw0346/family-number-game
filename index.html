@@ -10,7 +10,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="수학의 지름길">
 <meta property="og:title" content="가족 퍼즐 숫자 게임 · 수학의 지름길">
-<meta property="og:description" content="개인정보에 안전한, 온 가족이 즐기는 수학퍼즐 가족게임. 다운로드·설치 없이, 개인정보 도난 걱정 없이, 온 가족이 수학을 즐겁게. 초1~고1·2 40단계, 평생 무료">
+<meta property="og:description" content="개인정보에 안전한, 온 가족이 즐기는 수학퍼즐 가족게임. 다운로드·설치 없이, 개인정보 노출 없이, 온 가족이 수학을 즐겁게. 초1~고1·2 40단계, 평생 무료">
 <meta property="og:image" content="https://waw0346.github.io/family-number-game/og.png">
 <meta property="og:url" content="https://waw0346.github.io/family-number-game/">
 <meta name="twitter:card" content="summary_large_image">
@@ -275,6 +275,18 @@
   .fbq h4{margin:0 0 10px; font-size:1.25rem; color:#FFE58A}
   .fbq .tog{margin:4px; font-size:1.15rem; padding:12px 14px}
   #fbText{width:100%; min-height:120px; font-size:1.2rem; padding:12px; border-radius:12px; border:none; font-family:inherit; user-select:text; -webkit-user-select:text}
+  /* 두 편 대항(위·아래 또는 왼·오른쪽) */
+  .panels.duel{display:flex; flex-direction:column; gap:0; position:relative}
+  .panels.duel .half{flex:1; min-height:0; display:grid; grid-template-columns:repeat(var(--m),1fr); gap:8px}
+  .panels.duel .netline{flex:none; height:26px; position:relative; z-index:20}
+  .panels.duel .netline::before{content:''; position:absolute; left:3%; right:3%; top:50%; height:4px; margin-top:-2px; background:repeating-linear-gradient(90deg,#fff 0 10px,transparent 10px 16px); opacity:.85}
+  .panels.duel #ball{position:absolute; left:50%; top:50%; width:34px; height:34px; transform:translate(-50%,-50%); transition:transform .5s cubic-bezier(.3,.7,.4,1); z-index:30; box-shadow:0 0 14px rgba(255,200,0,.8),0 6px 8px rgba(0,0,0,.5)}
+  @media (orientation:landscape){
+    .panels.duel{flex-direction:row}
+    .panels.duel .netline{width:26px; height:auto}
+    .panels.duel .netline::before{left:50%; right:auto; top:3%; bottom:3%; width:4px; height:auto; margin:0 0 0 -2px; background:repeating-linear-gradient(180deg,#fff 0 10px,transparent 10px 16px)}
+  }
+  @media (orientation:portrait){ .panels.duel.face #half0{transform:rotate(180deg)} }
   @media (max-width:700px){ .players{grid-template-columns:1fr} }
 </style>
 </head>
@@ -294,7 +306,7 @@
   <div class="toprow" style="gap:8px;flex-wrap:wrap"><a class="sbtn" id="btnKakao" target="_blank" rel="noopener" style="display:none;text-decoration:none;background:#FEE500;color:#191919;border-color:#FEE500">💬 카카오톡 채널</a><button class="sbtn" id="btnFb">📝 의견 보내기</button><button class="sbtn" id="btnRecords">📊 기록 보기</button></div>
   <p class="brand">개인정보에 안전한, 온 가족이 즐기는 수학퍼즐 가족게임</p>
   <h1 class="title">가족 퍼즐<br><b>숫자 게임</b></h1>
-  <div class="perks"><span>📲 다운로드·설치 없이</span><span>🔒 개인정보 도난 걱정 없이</span><span>👨‍👩‍👧 온 가족이 수학을 즐겁게</span><span>🎁 평생 무료</span></div>
+  <div class="perks"><span>📲 다운로드·설치 없이</span><span>🔒 개인정보 노출 없이</span><span>👨‍👩‍👧 온 가족이 수학을 즐겁게</span><span>🎁 평생 무료</span></div>
   <p class="note" style="margin:2px 0 0">많은 분이 함께 참여하시면 다소 느려질 수 있어요 ^^</p>
   <p class="subt">숫자 탁구 · ⚡구구단 번개 · 👂소리 기억 · 🥁구구단 박자 · 🔍소수 찾기</p>
 
@@ -321,6 +333,8 @@
 
   <h3 class="step">④ 놀이 설정</h3>
   <div class="opts" id="opts"></div>
+  <div class="row"><button class="tog" id="btnSoundTest">🔊 소리 시험 (박자·말소리)</button></div>
+  <p class="hint" id="soundMsg" style="text-align:center"></p>
   <div class="row"><button class="tog" id="optTarget">🏆 목표 7점</button></div>
 
   <button class="big" id="btnStart">시작하기</button>
@@ -421,7 +435,7 @@
 
 <script>
 /* ================= 버전 · 구글 폼 연결 ================= */
-const APP_VERSION = 'v1.0.2 (2026-11-28)';
+const APP_VERSION = 'v1.0.4 (2026-11-28)';
 const KAKAO_OPENCHAT = 'https://pf.kakao.com/_WCVeX';   // 카카오톡 채널 '수학퍼즐게임' (검색 ID 수학의지름길). 오픈채팅을 만들면 그 링크로 바꿔도 됨
 const CFG = {
   // 의견 설문 폼: "가족 퍼즐 숫자 게임 - 의견 (수학의 지름길)" (원장님 구글 계정)
@@ -756,32 +770,44 @@ function genHunt(p){
 
 /* ================= 소리 · 음성 · 진동 ================= */
 let AC=null;
-function ac(){ AC = AC || new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume(); return AC; }
+function ac(){
+  if(!AC){ AC = new (window.AudioContext||window.webkitAudioContext)();
+    // 휴대폰 스피커에서도 잘 들리도록 압축기 + 볼륨 키움
+    try{ AC.out=AC.createDynamicsCompressor(); AC.outGain=AC.createGain(); AC.outGain.gain.value=1.8; AC.out.connect(AC.outGain); AC.outGain.connect(AC.destination); }catch(e){ AC.out=null; } }
+  if(AC.state==='suspended') AC.resume(); return AC; }
 function tone(f, d=.15, type='sine', v=.2, delay=0){
   if(!S.opt.sound) return;
   try{ const A=ac(), t=A.currentTime+delay, o=A.createOscillator(), g=A.createGain();
     o.type=type; o.frequency.setValueAtTime(f,t); g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(.0001,t+d);
-    o.connect(g); g.connect(A.destination); o.start(t); o.stop(t+d+.03); }catch(e){}
+    o.connect(g); g.connect(A.out||A.destination); o.start(t); o.stop(t+d+.03); }catch(e){}
 }
 const SCALE=[523,587,659,698,784,880,988,1047];
 const sGood  = st => { const i=Math.min(Math.max(st,0),7); tone(SCALE[i],.14,'triangle',.25); tone(SCALE[i]*1.5,.25,'sine',.16,.1); };
 const sBad   = () => tone(170,.3,'sawtooth',.1);
 const sAlarm = () => [0,.12,.24,.36,.48].forEach((t,i)=>tone(i%2?1400:1000,.1,'square',.09,t));
-const sTick  = k => { tone(k<=3?900:520,.12,'square',k<=3?.15:.07); tone(75,.14,'sine',.5); };
+const sTick  = k => { tone(k<=3?900:520,.12,'square',k<=3?.2:.1); tone(k<=3?600:440,.12,'triangle',.35); };
 const sDing  = () => { tone(1568,.5,'sine',.2); tone(2093,.6,'sine',.12,.05); };
 function sWhoosh(){ if(!S.opt.sound) return; try{ const A=ac(), o=A.createOscillator(), g=A.createGain(); o.type='sine';
   o.frequency.setValueAtTime(180,A.currentTime); o.frequency.exponentialRampToValueAtTime(900,A.currentTime+.35);
   g.gain.setValueAtTime(.07,A.currentTime); g.gain.exponentialRampToValueAtTime(.0001,A.currentTime+.4);
-  o.connect(g); g.connect(A.destination); o.start(); o.stop(A.currentTime+.42);}catch(e){} }
+  o.connect(g); g.connect(A.out||A.destination); o.start(); o.stop(A.currentTime+.42);}catch(e){} }
 function fanfare(){ [[392,0,.18],[523,.18,.18],[659,.36,.18],[784,.54,.35],[659,.92,.16],[784,1.08,.6]].forEach(([f,t,d])=>{ tone(f,d+.1,'triangle',.22,t); tone(f*2,d,'sine',.06,t); }); }
 function clap(n=1, spread=.08){ if(!S.opt.sound) return;
   try{ const A=ac(); for(let k=0;k<n;k++){ const t=A.currentTime+k*spread+Math.random()*.04, len=.11;
     const buf=A.createBuffer(1, Math.floor(A.sampleRate*len), A.sampleRate), d=buf.getChannelData(0);
     for(let i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,5);
     const src=A.createBufferSource(); src.buffer=buf; const f=A.createBiquadFilter(); f.type='bandpass'; f.frequency.value=1000+Math.random()*900; f.Q.value=.9;
-    const g=A.createGain(); g.gain.value=.7; src.connect(f); f.connect(g); g.connect(A.destination); src.start(t); } }catch(e){} }
+    const g=A.createGain(); g.gain.value=.7; src.connect(f); f.connect(g); g.connect(A.out||A.destination); src.start(t); } }catch(e){} }
+// 말소리(TTS): 한국어 목소리를 골라 쓰고, 안드로이드에서 소리가 빠지지 않게 끊고 말할 때 잠깐 쉬었다 말한다
+let KO_VOICE=null, TTS_UNLOCKED=false;
+function loadVoices(){ try{ const v=speechSynthesis.getVoices(); KO_VOICE = v.find(x=>/ko[-_]KR/i.test(x.lang) && /Google|Samsung|삼성/i.test(x.name)) || v.find(x=>/ko[-_]KR/i.test(x.lang)) || v.find(x=>/^ko/i.test(x.lang)) || null; }catch(e){} }
+if('speechSynthesis' in window){ loadVoices(); try{ speechSynthesis.onvoiceschanged = loadVoices; }catch(e){} }
+const TTS_OK = () => { try{ return ('speechSynthesis' in window) && speechSynthesis.getVoices().length>0; }catch(e){ return false; } };
+function ttsUnlock(){ if(TTS_UNLOCKED || !('speechSynthesis' in window)) return; try{ const u=new SpeechSynthesisUtterance(' '); u.volume=0; u.lang='ko-KR'; speechSynthesis.speak(u); TTS_UNLOCKED=true; loadVoices(); }catch(e){} }
 function say(t){ if(!S.opt.sound || !('speechSynthesis' in window)) return;
-  try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang='ko-KR'; u.rate=1; u.pitch=1.05; speechSynthesis.speak(u); }catch(e){} }
+  try{ const ss=speechSynthesis, busy=ss.speaking||ss.pending; if(busy) ss.cancel();
+    const u=new SpeechSynthesisUtterance(t); u.lang='ko-KR'; if(KO_VOICE) u.voice=KO_VOICE; u.rate=1; u.pitch=1.05; u.volume=1;
+    setTimeout(()=>{ try{ ss.resume(); ss.speak(u); }catch(e){} }, busy?80:0); }catch(e){} }
 const speakable = t => t.replace(/sin/g,'사인 ').replace(/cos/g,'코사인 ').replace(/tan/g,'탄젠트 ').replace(/θ/g,'세타').replace(/°/g,'도').replace(/π/g,'파이').replace(/\^\{([^}]*)\}/g,'의 $1제곱').replace(/_\{([^}]*)\}/g,' 밑 $1, ').replace(/√/g,'루트 ').replace(/\n/g,', ').replace(/ = \?$/,'은?').replace(/(\d+)\/(\d+)/g,'$2분의 $1').replace(/ − /g,' 빼기 ').replace(/−/g,'마이너스 ')
   .replace(/ × /g,' 곱하기 ').replace(/ ÷ /g,' 나누기 ').replace(/ \+ /g,' 더하기 ').replace(/□/g,'네모').replace(/[()]/g,' ');
 function vib(p){ if(S.opt.vib && navigator.vibrate) try{ navigator.vibrate(p); }catch(e){} }
@@ -790,7 +816,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 /* ================= 상태 ================= */
 const S = {
   target:7,
-  opt:{share:true, flash:true, hunt:true, audio:true, rhythm:true, vanish:true, slow:false, sound:true, vib:true, motion:true, face:false, handicap:true},
+  opt:{showDigits:false, share:true, flash:true, hunt:true, audio:true, rhythm:true, vanish:true, slow:false, sound:true, vib:true, motion:true, face:false, handicap:true},
   players:[], sides:[], team:false, modeLabel:'',
   round:0, lastEv:0, phase:'idle', active:false, token:0, tids:[], iv:null,
   q:[], qText:[], locked:[], done:[], peekUsed:[], awarded:[], evEnded:false, forceEv:null
@@ -934,7 +960,7 @@ function renderProf(i){
 $$('#countRow .tog').forEach(b => b.onclick = () => initSetup(+b.dataset.n));
 const OPTS=[['flash','⚡ 구구단 번개 (5초)'],['hunt','🔍 숫자 사냥 (소수·약수 찾기)'],['audio','👂 소리 숫자 기억'],['rhythm','🥁 구구단 박자 놀이'],
             ['vanish','👻 숫자 사라지기 (기억력)'],['slow','⏳ 시간 넉넉히'],['handicap','⚖ 팀전 핸디캡 (적은 팀 점수 더 주기)'],
-            ['sound','🔊 소리·음성 안내'],['share','📤 익명 통계 보내기 (이름 없이, 게임 개선용)'],['vib','📳 진동'],['motion','🌌 움직이는 우주 배경'],['face','🔄 마주 보고 하기 (위쪽 화면 뒤집기)']];
+            ['sound','🔊 소리·음성 안내'],['showDigits','👀 소리 숫자를 화면에도 보여 주기 (말소리가 안 들릴 때)'],['share','📤 익명 통계 보내기 (이름 없이, 게임 개선용)'],['vib','📳 진동'],['motion','🌌 움직이는 우주 배경'],['face','🔄 마주 보고 하기 (위쪽 화면 뒤집기)']];
 OPTS.forEach(([k,label]) => { const b=document.createElement('button'); b.className='opt'+(S.opt[k]?' on':''); b.textContent=label;
   b.onclick=()=>{ S.opt[k]=!S.opt[k]; b.classList.toggle('on',S.opt[k]); if(k==='motion') document.body.classList.toggle('still',!S.opt.motion); if(k==='handicap') updateFmtHint(); }; $('#opts').appendChild(b); });
 $('#optTarget').onclick = () => { S.target = S.target===5?7 : S.target===7?11 : S.target===11?15 : 5; $('#optTarget').textContent=`🏆 목표 ${S.target}점`; };
@@ -980,16 +1006,21 @@ function startGame(){
   if(S.forceEv){ const ev=S.forceEv; S.forceEv=null; updateScores(); launchEvent(ev); } else newRound();
 }
 function buildGame(){
-  const sb=$('#scorebar'), two=S.sides.length===2;
+  const duel = S.sides.length===2 && !S.players.some(P=>P.isBot);   // 두 편 대항: 위·아래(가로 화면은 왼·오른쪽)로 나눠 마주 보기
+  const sb=$('#scorebar'), two=S.sides.length===2 && !duel;
   sb.className='scorebar glass'+(two?'':' multi'); sb.style.setProperty('--n', S.sides.length);
   const chip=(sd,si)=>`<div class="sc" id="sc${si}" style="--pc:${sd.color}"><span class="n">${esc(sd.name)}</span>${sd.tname?`<span class="mem">${sd.tname}</span>`:''}${S.team?`<span class="mem">${sd.members.map(p=>esc(S.players[p].name)).join('·')}${sd.pts>1?` · 맞히면 ${sd.pts}점`:''}</span>`:''}<b>0</b></div>`;
   sb.innerHTML = two ? chip(S.sides[0],0)+'<div class="table3d"><div class="table"><div class="net"></div><div id="ball"></div></div></div>'+chip(S.sides[1],1)
                      : S.sides.map(chip).join('');
   const humans=S.players.filter(P=>!P.isBot).length, pn=$('#panels');
-  pn.className=`panels n${humans}`+(S.opt.face?' face':'');
-  pn.innerHTML=S.players.map((P,i)=>`<div class="panel${P.isBot?' hidden':''}" id="panel${i}" style="--pc:${S.sides[P.side].color};--pct:${textOn(S.sides[P.side].color)}">
+  pn.className = (duel ? 'panels duel' : `panels n${humans}`)+(S.opt.face?' face':'');
+  const panelHtml = (P,i) => `<div class="panel${P.isBot?' hidden':''}" id="panel${i}" style="--pc:${S.sides[P.side].color};--pct:${textOn(S.sides[P.side].color)}">
     <div class="phead"><span class="pname">${esc(P.name)}${P.rel && P.rel!==P.name && P.rel!=='기타' ? `<span class="rel">${esc(P.rel)}</span>` : ''}${S.team?`<small>${S.sides[P.side].name}</small>`:S.sides[P.side].tname?`<small>${S.sides[P.side].tname}</small>`:''}</span><span class="pright"><button class="peek" data-p="${i}">👀 다시 보기</button><span class="badge"></span></span></div>
-    <div class="qwrap"><div class="q"></div><div class="sub"></div></div><div class="timer"><i></i></div><div class="choices"></div><div class="fb"></div></div>`).join('');
+    <div class="qwrap"><div class="q"></div><div class="sub"></div></div><div class="timer"><i></i></div><div class="choices"></div><div class="fb"></div></div>`;
+  if(duel){
+    const half = si => `<div class="half" id="half${si}" style="--m:${S.sides[si].members.length}">${S.sides[si].members.map(p=>panelHtml(S.players[p],p)).join('')}</div>`;
+    pn.innerHTML = half(0) + '<div class="netline"><div id="ball"></div></div>' + half(1);
+  } else pn.innerHTML = S.players.map(panelHtml).join('');
   $$('.peek').forEach(b => b.onclick = () => peek(+b.dataset.p));
 }
 function updateScores(){
@@ -1015,7 +1046,12 @@ function burst(el){ if(!el) return; const r=el.getBoundingClientRect();
     s.style.color=pick(['#FFD60A','#6CFF9A','#7DBBFF','#FF8AD8','#FFFFFF']); s.style.left=(r.left+r.width/2-12)+'px'; s.style.top=(r.top+r.height/2-15)+'px';
     const a=Math.random()*Math.PI*2, d=R(70,170); s.style.setProperty('--dx',Math.cos(a)*d+'px'); s.style.setProperty('--dy',Math.sin(a)*d+'px');
     document.body.appendChild(s); setTimeout(()=>s.remove(),950); } }
-function ballTo(si){ const b=$('#ball'); if(!b) return; b.style.left = si===0 ? '88%' : '12%'; b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit'); setTimeout(()=>b.style.left='50%', 900); }
+function ballTo(si){ const b=$('#ball'); if(!b) return;
+  if(b.closest('.duel')){   // 가운데 네트에서 상대편 쪽으로 날아갔다가 돌아옴
+    const r=$('#panels').getBoundingClientRect(), port=r.height>=r.width, d=(port?r.height:r.width)*0.28, dir= si===0 ? 1 : -1;
+    b.classList.remove('hit'); b.style.transform=`translate(-50%,-50%) translate${port?'Y':'X'}(${dir*d}px) scale(1.4)`;
+    tone(1200,.06,'square',.2); setTimeout(()=>tone(900,.06,'square',.15), 280);
+    setTimeout(()=>{ b.style.transform='translate(-50%,-50%)'; }, 750); return; } b.style.left = si===0 ? '88%' : '12%'; b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit'); setTimeout(()=>b.style.left='50%', 900); }
 function award(p){ const sd=sideOf(p); sd.score+=sd.pts; return sd.pts; }
 function evAward(p){ const P=S.players[p], sd=sideOf(p); P.evOk++;
   if(!S.awarded[P.side]){ S.awarded[P.side]=true; sd.score+=sd.pts; return `+${sd.pts}점`; }
@@ -1192,17 +1228,19 @@ function keypad(p, badge){
 function slotsHtml(p){ const A=S.aud; return A.seq.map((d,i)=> i<A.pos[p] ? `<span class="slot">${d}</span>` : '<span class="slot">&nbsp;</span>').join(''); }
 function startAudio(){
   evInit();
-  const gmin=Math.min(...S.players.filter(P=>!P.isBot).map(P=>gradeOf(P.idx))), len=[3,3,4,4,5,5,5,6,6,6][gmin-1];
+  const gmin=Math.min(...S.players.filter(P=>!P.isBot).map(P=>gradeOf(P.idx))), len = gmin<=3 ? 3 : gmin<=6 ? 6 : gmin<=9 ? 8 : 10;   // 초1~3: 3자리, 초4~6: 6자리, 중1~3: 8자리, 고등: 10자리 (원장님 지시 2026-11-28)
   const seq=[]; while(seq.length<len){ const d=R(1,9); if(d!==seq[seq.length-1]) seq.push(d); }
   S.aud={seq, pos:PI().map(()=>0)};
   intro('👂','소리 숫자 기억!',`숫자 ${len}개를 소리로만 들려 드려요. 잘 듣고 순서대로!`,'소리 숫자 기억! 잘 들으세요', () => {
     S.phase='audio-listen';
     PI().forEach(p => { keypad(p,'👂 소리'); const qe=$(`#panel${p} .q`); qe.style.fontSize='min(22cqh,15cqw)'; qe.innerHTML='<span class="ear">👂</span>'; setSub(p,'잘 들어 보세요 🔊'); });
-    seq.forEach((d,i) => later(700+i*1200, () => { say(String(d)); tone(260+d*70,.3,'sine',.14); vib(40); pulse(); }));
+    const showD = S.opt.showDigits || !TTS_OK() || !S.opt.sound;
+    seq.forEach((d,i) => later(700+i*1200, () => { say(String(d)); tone(400+d*90,.3,'triangle',.25); vib(40); pulse();
+      if(showD) PI().forEach(p => { const qe=$(`#panel${p} .q`); qe.innerHTML=`<span class="slot">${d}</span>`; setTimeout(()=>{ if(S.phase==='audio-listen') qe.innerHTML='<span class="ear">👂</span>'; }, 800); }); }));
     later(700+len*1200+300, () => {
       S.phase='audio';
-      PI().forEach(p => { $(`#panel${p} .q`).innerHTML=slotsHtml(p); setBtns(p,true); setSub(p,'이제 들은 순서대로 누르세요!'); });
-      say('이제 누르세요'); updateScores(); runCountdown(S.opt.slow?14:10); botAudio();
+      PI().forEach(p => { const qe=$(`#panel${p} .q`); qe.style.fontSize=`min(16cqh, ${(78/len).toFixed(1)}cqw)`; qe.innerHTML=slotsHtml(p); setBtns(p,true); setSub(p,'이제 들은 순서대로 누르세요!'); });
+      say('이제 누르세요'); updateScores(); runCountdown(Math.round(6+len*1.5)+(S.opt.slow?4:0)); botAudio();
     });
   });
 }
@@ -1225,7 +1263,8 @@ function botAudio(){ const bi=botIdx(); if(bi<0) return;
 /* ----- 🥁 구구단 박자 놀이 ----- */
 function rhTable(p){ const P=S.players[p], g=gradeOf(P.idx);
   if(g===1) return pick([2,5]); if(g===2) return P.idx%4<2 ? R(2,5) : R(2,9); if(g<=4) return R(3,9); return R(6,9); }
-function drum(accent){ tone(accent?95:120,.18,'sine',.7); tone(accent?2600:3400,.04,'square',.04); }
+// 박자 소리: 휴대폰 스피커가 잘 내는 높은 '딱' 소리 + 짧은 손뼉 소리
+function drum(accent){ tone(accent?1000:1500,.09,'square',accent?.35:.22); tone(accent?2000:2600,.05,'triangle',.25); clap(1,0); }
 function startRhythm(){
   evInit();
   const gmin=Math.min(...S.players.filter(P=>!P.isBot).map(P=>gradeOf(P.idx)));
@@ -1259,7 +1298,7 @@ function rhBeat(){
   if(S.players.filter(P=>!P.isBot).length===1) say(`${r.t[0]} ${r.start[0]+r.i}은`);
   const t0=Date.now(); clearInterval(S.iv);
   S.iv=setInterval(() => { const left=Math.max(0,1-(Date.now()-t0)/r.ms); $$('.timer i').forEach(i=>i.style.width=(left*100)+'%'); }, 60);
-  later(Math.round(r.ms/2), () => tone(2600,.03,'square',.03));
+  later(Math.round(r.ms/2), () => tone(2400,.04,'square',.12));
   const bi=botIdx();
   if(bi>=0) later(R(500, r.ms-500), () => { if(r.ans[bi]) return; const q=S.q[bi], ok=Math.random()<.8, v= ok?q.answer:q.choices.find(c=>c!==q.answer);
     pickRhythm(bi, v, $$(`#panel${bi} .ch`).find(b=>b.dataset.v===v), true); });
@@ -1624,8 +1663,17 @@ document.addEventListener('visibilitychange', () => { if(document.hidden){ try{ 
 window.addEventListener('beforeunload', e => { if(['normal','flash','hunt','audio','rhythm','intro','review'].includes(S.phase)){ e.preventDefault(); e.returnValue=''; } });
 
 /* ================= 버튼 ================= */
-$('#btnStart').onclick = () => { tone(523,.1); startGame(); };
-$$('.practice .tog').forEach(b => b.onclick = () => { tone(523,.1); S.forceEv=b.dataset.ev; startGame(); });
+$('#btnStart').onclick = () => { ttsUnlock(); tone(523,.1); startGame(); };
+$$('.practice .tog').forEach(b => b.onclick = () => { ttsUnlock(); tone(523,.1); S.forceEv=b.dataset.ev; startGame(); });
+$('#btnSoundTest').onclick = () => {
+  try{ ac(); }catch(e){} ttsUnlock(); const was=S.opt.sound; S.opt.sound=true;
+  [0,600,1200].forEach((ms,i)=>setTimeout(()=>{ drum(i===0); vib(40); }, ms));
+  setTimeout(()=>say('하나, 둘, 셋. 소리가 잘 들리시나요?'), 1800);
+  S.opt.sound = was || true;
+  $('#soundMsg').textContent='딱딱딱 박자 소리와 "하나, 둘, 셋" 말소리가 들리면 준비 끝! 안 들리면 휴대폰 옆 버튼으로 미디어 소리를 키워 주세요.';
+  setTimeout(()=>{ if(!TTS_OK()){ S.opt.showDigits=true; $$('#opts .opt').forEach(b=>{ if(/화면에도/.test(b.textContent)) b.classList.add('on'); });
+      $('#soundMsg').textContent='이 휴대폰 브라우저는 말소리 기능이 없어요. 소리 숫자 놀이에서 숫자를 화면에도 보여 드릴게요. (크롬 브라우저를 쓰면 말소리가 나올 수 있어요)'; } }, 2600);
+};
 $('#btnAgain').onclick = () => { if(S.reviewMode && S.review){ startReview(S.review.name); return; } SETUP.cards.forEach(c=>c.resume=true); renderSetup(); startGame(); };
 $('#btnHome').onclick = () => { renderSetup(); show('start'); };
 $('#btnRecords').onclick = showRecords;
