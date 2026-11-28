@@ -269,6 +269,7 @@
   .lvbar i{display:block; height:100%; background:linear-gradient(90deg,#4DA3FF,#6CFF9A,#FFD60A)}
   .perks{display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin:8px 0 4px}
   .perks span{font-size:clamp(.9rem,3.8vw,1.05rem); font-weight:700; padding:6px 10px; border-radius:99px; background:rgba(255,214,10,.16); border:1.5px solid rgba(255,214,10,.5); color:#FFF3B0}
+  .tog.locked{opacity:.38; filter:grayscale(1); cursor:not-allowed}
   .closing{font-size:1.25rem; font-weight:900; color:#FFE58A; margin:14px 0 6px; line-height:1.8}
   .closing a{color:#9FD0FF; font-size:1.05rem}
   .brand{font-size:1.05rem; font-weight:700; color:#FFE58A; margin:6px 0 0; letter-spacing:1px}
@@ -439,7 +440,7 @@
 
 <script>
 /* ================= 버전 · 구글 폼 연결 ================= */
-const APP_VERSION = 'v1.0.5 (2026-11-28)';
+const APP_VERSION = 'v1.0.6 (2026-11-28)';
 const KAKAO_OPENCHAT = 'https://pf.kakao.com/_WCVeX';   // 카카오톡 채널 '수학퍼즐게임' (검색 ID 수학의지름길). 오픈채팅을 만들면 그 링크로 바꿔도 됨
 const CFG = {
   // 의견 설문 폼: "가족 퍼즐 숫자 게임 - 의견 (수학의 지름길)" (원장님 구글 계정)
@@ -946,6 +947,8 @@ function renderCards(){
   $$('#cards [data-team]').forEach(b => b.onclick = () => { SETUP.teams[+b.dataset.i]=+b.dataset.team; renderCards(); updateFmtHint(); });
   SETUP.cards.forEach((_,i)=>renderProf(i));
 }
+// 단계 열림 규칙(원장님 지시 2026-11-28): 처음이거나 기록이 없으면 초1(1단계)부터. 한 학년 4단계를 모두 마쳐야 다음 학년이 열리고, 열린 학년 이하만 고를 수 있다.
+function maxGradeOf(prof){ if(!prof) return 1; const b=Math.max(prof.best||0, prof.idx||0); return Math.max(1, Math.min(10, Math.floor(b/4)+1)); }
 function renderProf(i){
   const c=SETUP.cards[i], nm=c.name.trim(), prof=load(STORE.prof,{})[nm], box=$(`#prof${i}`);
   if(prof){
@@ -955,12 +958,14 @@ function renderProf(i){
     box.querySelector('.resume').onclick=()=>{ c.resume=true; renderProf(i); };
     const rv=box.querySelector('.review'); if(rv) rv.onclick=()=>startReview(nm);
     const rs=box.querySelector('.simbtn'); if(rs) rs.onclick=()=>startReview(nm, true);
-  } else box.innerHTML = nm ? '<div class="profbox new">✨ 새 이름이에요. 시작 수준을 골라 주세요</div>' : '';
+  } else box.innerHTML = nm ? '<div class="profbox new">✨ 처음 오셨네요! 누구나 초1(1단계)부터 차례로 올라가요</div>' : '';
   const useRes = c.resume && prof;
+  const maxG = maxGradeOf(prof); if(c.grade>maxG) c.grade=maxG;
   const g=$(`#grades${i}`); g.innerHTML='';
-  for(let k=1;k<=10;k++){ const b=document.createElement('button'); b.className='tog'+(!useRes && c.grade===k?' sel':''); b.textContent=gradeName(k);
-    b.onclick=()=>{ c.grade=k; c.resume=false; renderProf(i); }; g.appendChild(b); }
-  $(`#gdesc${i}`).textContent = useRes ? `지난번 수준(${levelLabel(prof.idx)})에서 이어서 합니다. 처음부터 하려면 학년을 누르세요.` : GRADE_DESC[c.grade];
+  for(let k=1;k<=10;k++){ const b=document.createElement('button'), lock=k>maxG; b.className='tog'+(!useRes && c.grade===k?' sel':'')+(lock?' locked':''); b.textContent=(lock?'🔒 ':'')+gradeName(k);
+    if(lock){ b.disabled=true; b.title='아래 단계를 마쳐야 열려요'; } else b.onclick=()=>{ c.grade=k; c.resume=false; renderProf(i); }; g.appendChild(b); }
+  $(`#gdesc${i}`).textContent = (useRes ? `지난번 수준(${levelLabel(prof.idx)})에서 이어서 합니다. 처음부터 하려면 학년을 누르세요.` : GRADE_DESC[c.grade])
+    + (maxG<10 ? ` 🔒 ${gradeName(maxG+1)}은(는) ${gradeName(maxG)} 단계를 모두 마치면 열려요.` : '');
 }
 $$('#countRow .tog').forEach(b => b.onclick = () => initSetup(+b.dataset.n));
 const OPTS=[['flash','⚡ 구구단 번개 (5초)'],['hunt','🔍 숫자 사냥 (소수·약수 찾기)'],['audio','👂 소리 숫자 기억'],['rhythm','🥁 구구단 박자 놀이'],
@@ -984,7 +989,7 @@ function startGame(){
     let nm=c.name.trim() || `${i+1}번`;
     if(used[nm]){ used[nm]++; nm=nm+used[nm]; } else used[nm]=1;
     const prof=profs[nm];
-    const P=mkPlayer(nm, (c.resume && prof) ? prof.idx : (c.grade-1)*4); P.rel=c.rel||''; return P;
+    const P=mkPlayer(nm, (c.resume && prof) ? prof.idx : (Math.min(c.grade, maxGradeOf(prof))-1)*4); P.rel=c.rel||''; return P;
   });
   save(STORE.setup, {n:SETUP.n, fmt:SETUP.fmt, teams:SETUP.teams, tcol:SETUP.tcol, pcol:SETUP.pcol, rels:SETUP.cards.map(c=>c.rel), names:SETUP.cards.map(c=>c.name.trim()), grades:SETUP.cards.map(c=>c.grade)});
   if(SETUP.n===1){
