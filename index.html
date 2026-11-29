@@ -351,7 +351,7 @@
 
   <h3 class="step">④ 놀이 설정</h3>
   <div class="opts" id="opts"></div>
-  <div class="row"><button class="tog" id="btnSoundTest">🔊 소리 시험 (박자·말소리)</button></div>
+  <div class="row"><button class="tog" id="btnSoundTest">🔊 소리 시험 (박자·말소리)</button><button class="tog" id="btnBgmTest">🎵 배경음악 미리 듣기</button></div>
   <p class="hint" id="soundMsg" style="text-align:center"></p>
   <div class="row"><button class="tog" id="optTarget">🏆 목표 7점</button></div>
 
@@ -461,7 +461,7 @@
 
 <script>
 /* ================= 버전 · 구글 폼 연결 ================= */
-const APP_VERSION = 'v1.1.0 (2026-11-28)';
+const APP_VERSION = 'v1.2.0 (2026-11-29)';
 const KAKAO_OPENCHAT = 'https://pf.kakao.com/_WCVeX';   // 카카오톡 채널 '수학퍼즐게임' (검색 ID 수학의지름길). 오픈채팅을 만들면 그 링크로 바꿔도 됨
 const CFG = {
   // 의견 설문 폼: "가족 퍼즐 숫자 게임 - 의견 (수학의 지름길)" (원장님 구글 계정)
@@ -843,7 +843,7 @@ const TTS_OK = () => { try{ return ('speechSynthesis' in window) && speechSynthe
 function ttsUnlock(){ try{ loadDigits(); loadVoicePack(); }catch(e){} if(TTS_UNLOCKED || !('speechSynthesis' in window)) return; try{ const u=new SpeechSynthesisUtterance(' '); u.volume=0; u.lang='ko-KR'; speechSynthesis.speak(u); TTS_UNLOCKED=true; loadVoices(); }catch(e){} }
 function ttsSay(t){ if(!S.opt.sound || !('speechSynthesis' in window)) return;
   try{ const ss=speechSynthesis, busy=ss.speaking||ss.pending; if(busy) ss.cancel();
-    const u=new SpeechSynthesisUtterance(t); u.lang='ko-KR'; if(KO_VOICE) u.voice=KO_VOICE; u.rate=1; u.pitch=1.05; u.volume=1;
+    bgmDuck(Math.min(5, .5+String(t).length*.13)); const u=new SpeechSynthesisUtterance(t); u.lang='ko-KR'; if(KO_VOICE) u.voice=KO_VOICE; u.rate=1; u.pitch=1.05; u.volume=1;
     setTimeout(()=>{ try{ ss.resume(); ss.speak(u); }catch(e){} }, busy?80:0); }catch(e){} }
 // 녹음 음성 묶음(voice.json): 고정 안내 문장·숫자·연산 낱말을 녹음해 두고 이어 붙여 읽는다.
 // 휴대폰 말소리 기능이 없거나(카톡·네이버 앱 안 브라우저 등) 소리가 안 나도 박자 소리처럼 나온다. 못 읽는 문장만 휴대폰 말소리로.
@@ -871,7 +871,7 @@ function stopVoice(){ VOICE_SRC.forEach(s=>{ try{ s.stop(); }catch(e){} }); VOIC
 function playSeq(seq){ stopVoice(); try{ if('speechSynthesis' in window) speechSynthesis.cancel(); }catch(e){}
   const A=ac(), rate=1.05; let t=A.currentTime+.05;
   for(const k of seq){ if(k==='|'){ t+=.12; continue; } const b=VOICE_BUF[k]; if(!b) continue;
-    const s=A.createBufferSource(); s.buffer=b; s.playbackRate.value=rate; const g=A.createGain(); g.gain.value=2.2; s.connect(g); g.connect(A.out||A.destination); s.start(t); VOICE_SRC.push(s); t+=b.duration/rate+.01; } }
+    const s=A.createBufferSource(); s.buffer=b; s.playbackRate.value=rate; const g=A.createGain(); g.gain.value=2.2; s.connect(g); g.connect(A.out||A.destination); s.start(t); VOICE_SRC.push(s); t+=b.duration/rate+.01; } bgmDuck(Math.max(.3, t-A.currentTime)); }
 function say(t){ if(!S.opt.sound) return; t=String(t);
   const c=[t]; const ni=t.indexOf('님'); if(ni>=0) c.push(t.slice(ni+1).replace(/^의\s*/,'')); const si=t.indexOf('승리'); if(si>0) c.push(t.slice(si));
   for(const x of c){ const seq=voiceSeq(x.trim()); if(seq && seq.length){ playSeq(seq); return; } }
@@ -881,10 +881,183 @@ const speakable = t => t.replace(/sin/g,'사인 ').replace(/cos/g,'코사인 ').
 function vib(p){ if(S.opt.vib && navigator.vibrate) try{ navigator.vibrate(p); }catch(e){} }
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
+/* ================= 배경음악 (v1.2.0, 2026-11-29 원장님 지시) =================
+   학년대마다 빠르기와 분위기가 다른 곡이 저절로 흐른다. 곡은 아래 BGM_THEMES 표만 고치면 바뀐다.
+   - grades: 이 곡을 쓰는 학년(1~6 초, 7~9 중, 10 고1·2). 함께 하는 사람 중 가장 낮은 학년 기준.
+   - file: 'bgm/파일.mp3' 처럼 음원 파일을 넣으면 그 파일을 반복 재생하고, 비워 두면 아래 악보를 직접 연주한다.
+   - mel: 8마디 선율 [박, 음높이(MIDI), 길이(박)].  chords/roots: 마디마다 화음과 베이스.
+   - 소리 숫자 기억·구구단 박자 놀이 때는 잠시 멈추고, 말소리 안내가 나올 때는 작아진다. */
+const BGM_THEMES = [
+  { id:'candy', name:'콩콩 별사탕', mood:'귀엽고 발랄하게', grades:[1,2], bpm:132, file:'',
+    lead:'musicbox', lead2:'blip', chordInst:'pluck', bassInst:'bass', gain:{lead:.20, chord:.07, bass:.16, drum:1},
+    roots:[48,43,45,41,48,41,43,48],
+    chords:[[60,64,67],[59,62,67],[60,64,69],[60,65,69],[60,64,67],[60,65,69],[59,62,67],[60,64,67]],
+    chordBeats:[.5,1.5,2.5,3.5], bassPat:[[0,0,.4],[1,12,.3],[2,0,.4],[2.5,7,.3],[3,12,.3]],
+    drums:{kick:[0,2], clap:[1,3], hat:[], shaker:[0,.5,1,1.5,2,2.5,3,3.5], wood:[.75,2.75]},
+    boing:[[3,3.5],[7,3.5]],
+    mel:[
+      [[0,72,.5],[.5,76,.5],[1,79,.5],[1.5,76,.5],[2,84,1],[3,79,.5],[3.5,76,.5]],
+      [[0,74,.5],[.5,79,.5],[1,83,.5],[1.5,79,.5],[2,86,1.5],[3.5,83,.5]],
+      [[0,81,.5],[.5,79,.5],[1,76,.5],[1.5,79,.5],[2,81,1],[3,84,.5]],
+      [[0,77,.5],[.5,76,.5],[1,74,.5],[1.5,72,.5],[2,74,1.5]],
+      [[0,76,.5],[.5,76,.5],[1,79,1],[2,76,.5],[2.5,79,.5],[3,84,1]],
+      [[0,81,.5],[.5,84,.5],[1,81,.5],[1.5,77,.5],[2,81,1],[3,77,1]],
+      [[0,79,.5],[.5,81,.5],[1,79,.5],[1.5,77,.5],[2,76,.5],[2.5,74,.5],[3,71,.5]],
+      [[0,72,.5],[.5,76,.5],[1,79,.5],[1.5,84,.5],[2,88,1]]
+    ] },
+  { id:'picnic', name:'숲속 소풍', mood:'밝고 신나게', grades:[3,4], bpm:120, file:'',
+    lead:'marimba', lead2:'flute', chordInst:'pluck', bassInst:'bass', gain:{lead:.22, chord:.07, bass:.16, drum:.9},
+    roots:[43,50,52,48,43,48,50,43],
+    chords:[[62,67,71],[62,66,69],[64,67,71],[64,67,72],[62,67,71],[64,67,72],[62,66,69],[62,67,71]],
+    chordBeats:[.5,1.5,2.5,3.5], bassPat:[[0,0,.5],[1.5,7,.4],[2,0,.5],[3,7,.4]],
+    drums:{kick:[0,2.5], clap:[1,3], hat:[.5,1.5,2.5,3.5], shaker:[], wood:[]},
+    boing:[],
+    mel:[
+      [[0,79,1],[1,83,.5],[1.5,81,.5],[2,79,.5],[2.5,74,.5],[3,79,1]],
+      [[0,78,1],[1,81,.5],[1.5,78,.5],[2,74,1],[3,76,.5],[3.5,78,.5]],
+      [[0,79,.5],[.5,83,.5],[1,86,1],[2,83,.5],[2.5,79,.5],[3,76,1]],
+      [[0,76,.5],[.5,79,.5],[1,84,1],[2,83,.5],[2.5,81,.5],[3,78,1]],
+      [[0,83,.5],[.5,81,.5],[1,79,.5],[1.5,81,.5],[2,83,1],[3,86,1]],
+      [[0,84,1],[1,83,.5],[1.5,81,.5],[2,79,1],[3,76,1]],
+      [[0,78,.5],[.5,79,.5],[1,81,.5],[1.5,83,.5],[2,81,1],[3,78,1]],
+      [[0,79,2],[2,74,.5],[2.5,78,.5],[3,79,1]]
+    ] },
+  { id:'bike', name:'씽씽 자전거', mood:'경쾌하게', grades:[5,6], bpm:116, file:'',
+    lead:'pluck', lead2:'musicbox', chordInst:'pad', bassInst:'bass', gain:{lead:.20, chord:.05, bass:.17, drum:.9},
+    roots:[41,48,50,46,41,46,48,48],
+    chords:[[65,69,72],[64,67,72],[65,69,74],[65,70,74],[65,69,72],[65,70,74],[64,67,72],[64,67,70]],
+    chordBeats:[0], chordLen:4, bassPat:[[0,0,.4],[.75,0,.2],[1.5,12,.3],[2,0,.4],[2.75,0,.2],[3.5,7,.3]],
+    drums:{kick:[0,1.5,2], clap:[1,3], hat:[0,.5,1,1.5,2,2.5,3,3.5], shaker:[], wood:[]},
+    boing:[],
+    mel:[
+      [[0,77,.5],[.5,81,.5],[1,84,1],[2,81,.5],[2.5,84,.5],[3,89,1]],
+      [[0,88,1],[1,84,.5],[1.5,79,.5],[2,84,1.5],[3.5,82,.5]],
+      [[0,81,1],[1,77,.5],[1.5,81,.5],[2,86,1],[3,84,1]],
+      [[0,82,.5],[.5,81,.5],[1,79,.5],[1.5,77,.5],[2,79,2]],
+      [[0,81,.5],[.5,84,.5],[1,89,1],[2,88,.5],[2.5,86,.5],[3,84,1]],
+      [[0,86,1],[1,82,1],[2,77,.5],[2.5,79,.5],[3,82,1]],
+      [[0,84,.5],[.5,82,.5],[1,81,.5],[1.5,79,.5],[2,76,1],[3,79,1]],
+      [[0,77,2],[2,72,.5],[2.5,76,.5],[3,79,1]]
+    ] },
+  { id:'focus', name:'집중 모드', mood:'차분하게 집중', grades:[7,8], bpm:96, file:'',
+    lead:'epiano', lead2:'', chordInst:'epiano', bassInst:'bass', gain:{lead:.17, chord:.06, bass:.15, drum:.7},
+    roots:[45,41,48,43,45,41,43,40],
+    chords:[[64,67,72],[65,69,72],[64,67,72],[62,67,71],[64,67,72],[65,69,72],[62,67,71],[64,68,71]],
+    chordBeats:[0,2.5], chordLen:1.5, bassPat:[[0,0,1.5],[2.5,0,1]],
+    drums:{kick:[0,2.5], clap:[1,3], hat:[.5,1.5,2.5,3.5], shaker:[], wood:[]},
+    boing:[],
+    mel:[
+      [[0,76,1.5],[2,72,1],[3,74,1]],
+      [[0,72,1.5],[2,69,2]],
+      [[0,76,1],[1,79,1],[2,76,2]],
+      [[0,74,3],[3,71,1]],
+      [[0,72,1],[1,76,1],[2,81,2]],
+      [[0,79,1.5],[1.5,77,.5],[2,76,2]],
+      [[0,74,1],[1,76,1],[2,79,2]],
+      [[0,80,2],[2,76,2]]
+    ] },
+  { id:'deep', name:'깊은 생각', mood:'고요하게 몰입', grades:[9,10], bpm:80, file:'',
+    lead:'bell', lead2:'', chordInst:'pad', bassInst:'bass', gain:{lead:.15, chord:.06, bass:.13, drum:.6},
+    roots:[38,46,41,48,38,46,43,45],
+    chords:[[62,65,69],[62,65,70],[65,69,72],[64,67,72],[62,65,69],[62,65,70],[62,67,70],[64,69,73]],
+    chordBeats:[0], chordLen:4, bassPat:[[0,0,3.5]],
+    drums:{kick:[], clap:[], hat:[], shaker:[1,3], wood:[]},
+    boing:[],
+    mel:[
+      [[0,74,2],[2,77,2]],
+      [[0,76,2],[2,74,2]],
+      [[0,72,2],[2,69,2]],
+      [[0,72,4]],
+      [[0,74,1],[1,77,1],[2,81,2]],
+      [[0,79,2],[2,77,2]],
+      [[0,74,2],[2,79,2]],
+      [[0,76,4]]
+    ] }
+];
+const BGM_LEVEL = .55;      // 배경음악 전체 크기 (효과음보다 작게)
+const BGM = {bus:null, theme:null, bar:0, loop:0, next:0, timer:null, hold:false, duckTo:0, fileSrc:null, files:{}};
+const bgmMidi = m => 440*Math.pow(2,(m-69)/12);
+function bgmNoise(A){ if(A._noise) return A._noise; const b=A.createBuffer(1, A.sampleRate*.5, A.sampleRate), d=b.getChannelData(0);
+  for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; A._noise=b; return b; }
+// 악기 한 음 (A: 오디오, out: 연결 대상, t: 시작 시각, d: 길이 초, v: 크기)
+function bgmInst(A, out, kind, f, t, d, v){
+  const o=(type,fr)=>{ const x=A.createOscillator(); x.type=type; x.frequency.setValueAtTime(fr,t); return x; };
+  const g=(val)=>{ const x=A.createGain(); x.gain.setValueAtTime(val,t); x.connect(out); return x; };
+  const env=(gn,a,dec,peak)=>{ gn.gain.setValueAtTime(.0001,t); gn.gain.linearRampToValueAtTime(peak,t+a); gn.gain.exponentialRampToValueAtTime(.0001,t+a+dec); };
+  const play=(x,gn,end)=>{ x.connect(gn); x.start(t); x.stop(end); };
+  if(kind==='musicbox'){ const g1=g(0), g2=g(0); env(g1,.004,.9,v); env(g2,.002,.25,v*.35); play(o('sine',f),g1,t+1); play(o('sine',f*4),g2,t+.3); }
+  else if(kind==='marimba'){ const g1=g(0), g2=g(0); env(g1,.004,.45,v); env(g2,.002,.06,v*.4); play(o('sine',f),g1,t+.5); play(o('sine',f*4),g2,t+.1); }
+  else if(kind==='pluck'){ const g1=g(0), g2=g(0); env(g1,.004,Math.min(.35,d+.1),v); env(g2,.003,.08,v*.25); play(o('triangle',f),g1,t+.5); play(o('square',f*2),g2,t+.12); }
+  else if(kind==='flute'){ const g1=g(0); g1.gain.setValueAtTime(.0001,t); g1.gain.linearRampToValueAtTime(v*.8,t+.05); g1.gain.setValueAtTime(v*.8,t+Math.max(.06,d-.05)); g1.gain.exponentialRampToValueAtTime(.0001,t+d+.08);
+    const x=o('sine',f), lfo=o('sine',5), lg=A.createGain(); lg.gain.value=f*.008; lfo.connect(lg); lg.connect(x.frequency); lfo.start(t); lfo.stop(t+d+.1); play(x,g1,t+d+.1); }
+  else if(kind==='epiano'){ const g1=g(0), g2=g(0); env(g1,.006,Math.max(.6,d*1.2),v); env(g2,.004,.3,v*.3); play(o('sine',f),g1,t+Math.max(.7,d*1.3)); play(o('sine',f*2),g2,t+.35); }
+  else if(kind==='bell'){ const g1=g(0), g2=g(0); env(g1,.005,2.4,v); env(g2,.003,1.2,v*.3); play(o('sine',f),g1,t+2.5); play(o('sine',f*2.76),g2,t+1.3); }
+  else if(kind==='pad'){ const lp=A.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=1100; const g1=g(0); lp.connect(g1);
+    g1.gain.setValueAtTime(.0001,t); g1.gain.linearRampToValueAtTime(v,t+.5); g1.gain.setValueAtTime(v,t+Math.max(.55,d-.4)); g1.gain.linearRampToValueAtTime(.0001,t+d+.3);
+    [-6,6].forEach(c=>{ const x=o('sawtooth',f); x.detune.value=c; x.connect(lp); x.start(t); x.stop(t+d+.35); }); }
+  else if(kind==='bass'){ const g1=g(0); env(g1,.006,Math.max(.15,d),v); play(o('triangle',f),g1,t+d+.2); const g2=g(0); env(g2,.004,.08,v*.3); play(o('sine',f*4),g2,t+.12); }
+  else if(kind==='blip'){ const g1=g(0); env(g1,.004,.16,v); const x=o('sine',f); x.frequency.exponentialRampToValueAtTime(f*2,t+.12); play(x,g1,t+.2); }
+}
+function bgmDrum(A, out, kind, t, v){
+  const nz=()=>{ const s=A.createBufferSource(); s.buffer=bgmNoise(A); return s; };
+  const g=(val,dec)=>{ const x=A.createGain(); x.gain.setValueAtTime(val,t); x.gain.exponentialRampToValueAtTime(.0001,t+dec); x.connect(out); return x; };
+  if(kind==='kick'){ const x=A.createOscillator(); x.frequency.setValueAtTime(160,t); x.frequency.exponentialRampToValueAtTime(50,t+.12); const gn=g(.45*v,.22); x.connect(gn); x.start(t); x.stop(t+.25);
+    const c=A.createOscillator(); c.type='triangle'; c.frequency.value=1300; const gc=g(.06*v,.02); c.connect(gc); c.start(t); c.stop(t+.03); }
+  else if(kind==='clap'){ const s=nz(), bp=A.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=1600; bp.Q.value=.8; s.connect(bp); bp.connect(g(.22*v,.13)); s.start(t); s.stop(t+.15); }
+  else if(kind==='hat'){ const s=nz(), hp=A.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=7000; s.connect(hp); hp.connect(g(.10*v,.04)); s.start(t); s.stop(t+.05); }
+  else if(kind==='shaker'){ const s=nz(), bp=A.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=5500; bp.Q.value=1.2; s.connect(bp); bp.connect(g(.07*v,.06)); s.start(t); s.stop(t+.07); }
+  else if(kind==='wood'){ const x=A.createOscillator(); x.type='triangle'; x.frequency.value=1250; const gn=g(.16*v,.05); x.connect(gn); x.start(t); x.stop(t+.06); }
+}
+// 한 마디 연주 예약 (실제 게임과 미리 듣기 파일 만들기에서 같이 쓴다)
+function bgmBar(A, out, th, bar, loop, t0){
+  const b=60/th.bpm, G=th.gain, i=bar%8;
+  th.mel[i].forEach(([bt,m,len]) => { bgmInst(A,out,th.lead,bgmMidi(m),t0+bt*b,len*b,G.lead);
+    if(loop%2===1 && th.lead2 && th.lead2!=='blip') bgmInst(A,out,th.lead2,bgmMidi(m+12),t0+bt*b,len*b,G.lead*.45); });
+  const cl=(th.chordLen||.45)*b;
+  th.chordBeats.forEach(bt => th.chords[i].forEach(m => bgmInst(A,out,th.chordInst,bgmMidi(m),t0+bt*b,cl,G.chord)));
+  th.bassPat.forEach(([bt,iv,len]) => bgmInst(A,out,th.bassInst,bgmMidi(th.roots[i]+iv),t0+bt*b,len*b,G.bass));
+  Object.entries(th.drums).forEach(([k,arr]) => arr.forEach(bt => bgmDrum(A,out,k,t0+bt*b,G.drum)));
+  (th.boing||[]).forEach(([bb,bt]) => { if(bb===i) bgmInst(A,out,'blip',bgmMidi(84),t0+bt*b,.2,G.lead*.7); });
+}
+const bgmWanted = () => S.opt.sound && S.opt.bgm && !BGM.hold && !document.hidden;
+function bgmThemeFor(grade){ return BGM_THEMES.find(t=>t.grades.includes(grade)) || BGM_THEMES[0]; }
+function bgmStop(fade=.6){
+  if(BGM.timer){ clearInterval(BGM.timer); BGM.timer=null; }
+  if(BGM.bus && AC){ const old=BGM.bus, t=AC.currentTime; try{ old.gain.cancelScheduledValues(t); old.gain.setValueAtTime(old.gain.value,t); old.gain.linearRampToValueAtTime(0,t+fade); }catch(e){}
+    setTimeout(()=>{ try{ old.disconnect(); }catch(e){} }, fade*1000+3000); }
+  if(BGM.fileSrc){ const s=BGM.fileSrc; setTimeout(()=>{ try{ s.stop(); }catch(e){} }, fade*1000+50); BGM.fileSrc=null; }
+  BGM.bus=null; BGM.theme=null;
+}
+async function bgmPlay(th, force=false){
+  if(!bgmWanted()){ bgmStop(); BGM.want=th; return; }
+  if(!force && BGM.theme===th && BGM.bus) return;
+  bgmStop(.8); BGM.want=th;
+  let A; try{ A=ac(); }catch(e){ return; }
+  const bus=A.createGain(); bus.gain.setValueAtTime(0,A.currentTime); bus.gain.linearRampToValueAtTime(BGM_LEVEL,A.currentTime+1.2); bus.connect(A.out||A.destination);
+  BGM.bus=bus; BGM.theme=th; BGM.bar=0; BGM.loop=0; BGM.next=A.currentTime+.15;
+  if(th.file){ try{ let buf=BGM.files[th.file]; if(!buf){ const r=await fetch(th.file); buf=await A.decodeAudioData(await r.arrayBuffer()); BGM.files[th.file]=buf; }
+      if(BGM.bus!==bus) return; const s=A.createBufferSource(); s.buffer=buf; s.loop=true; s.connect(bus); s.start(); BGM.fileSrc=s; return; }catch(e){ /* 파일이 없으면 악보로 연주 */ } }
+  BGM.timer=setInterval(() => { if(BGM.bus!==bus) return; while(BGM.next < A.currentTime+.5){ bgmBar(A,bus,th,BGM.bar,BGM.loop,BGM.next); BGM.next+=4*60/th.bpm; BGM.bar++; if(BGM.bar%8===0) BGM.loop++; } }, 120);
+}
+function bgmFollow(){ const H=(S.players||[]).filter(P=>!P.isBot); if(!H.length) return bgmPlay(BGM_THEMES[0]);
+  bgmPlay(bgmThemeFor(Math.min(...H.map(P=>gradeOf(P.idx))))); }
+function bgmMenu(){ bgmPlay(BGM_THEMES[0]); }
+function bgmHoldOn(on){ BGM.hold=on; if(on) bgmStop(.4); else if(BGM.want) bgmPlay(BGM.want); }
+// 말소리 안내가 나오는 동안 배경음악을 작게
+function bgmDuck(sec){ if(!BGM.bus || !AC) return; const g=BGM.bus.gain, t=AC.currentTime;
+  try{ g.cancelScheduledValues(t); g.setValueAtTime(g.value,t); g.linearRampToValueAtTime(BGM_LEVEL*.3,t+.12); g.setValueAtTime(BGM_LEVEL*.3,t+sec); g.linearRampToValueAtTime(BGM_LEVEL,t+sec+.6); }catch(e){} }
+function bgmRefresh(){ try{ localStorage.setItem('fng_bgm', S.opt.bgm?'1':'0'); }catch(e){}
+  if(!bgmWanted()) bgmStop(); else if($('#game')?.classList.contains('active')) bgmFollow(); else bgmMenu(); updateBgmBtns(); }
+function updateBgmBtns(){ $$('[data-act="bgm"]').forEach(b=>b.innerHTML=`<b>${S.opt.bgm?'🎵':'🔇'}</b>음악 ${S.opt.bgm?'끄기':'켜기'}`); }
+document.addEventListener('visibilitychange', () => { if(document.hidden) bgmStop(.2); else if(BGM.want && bgmWanted()) bgmPlay(BGM.want, true); });
+// 첫 터치 때 시작 화면 음악 (휴대폰은 화면을 한 번 눌러야 소리가 켜진다)
+document.addEventListener('pointerdown', function first(){ document.removeEventListener('pointerdown', first, true);
+  setTimeout(()=>{ if(!BGM.bus && $('#start')?.classList.contains('active')) bgmMenu(); }, 150); }, true);
+
 /* ================= 상태 ================= */
 const S = {
   target:7,
-  opt:{showDigits:false, share:true, flash:true, hunt:true, audio:true, rhythm:true, vanish:true, slow:false, sound:true, vib:true, motion:true, face:false, handicap:true},
+  opt:{showDigits:false, share:true, flash:true, hunt:true, audio:true, rhythm:true, vanish:true, slow:false, sound:true, vib:true, motion:true, face:false, handicap:true, bgm:(()=>{ try{ return localStorage.getItem('fng_bgm')!=='0'; }catch(e){ return true; } })()},
   players:[], sides:[], team:false, modeLabel:'',
   round:0, lastEv:0, phase:'idle', active:false, token:0, tids:[], iv:null,
   q:[], qText:[], locked:[], done:[], peekUsed:[], awarded:[], evEnded:false, forceEv:null
@@ -1033,13 +1206,16 @@ function renderProf(i){
 $$('#countRow .tog').forEach(b => b.onclick = () => initSetup(+b.dataset.n));
 const OPTS=[['flash','⚡ 구구단 번개 (5초)'],['hunt','🔍 숫자 사냥 (소수·약수 찾기)'],['audio','👂 소리 숫자 기억'],['rhythm','🥁 구구단 박자 놀이'],
             ['vanish','👻 숫자 사라지기 (기억력)'],['slow','⏳ 시간 넉넉히'],['handicap','⚖ 팀전 핸디캡 (적은 팀 점수 더 주기)'],
-            ['sound','🔊 소리·음성 안내'],['showDigits','👀 소리 숫자를 화면에도 보여 주기 (말소리가 안 들릴 때)'],['share','📤 익명 통계 보내기 (이름 없이, 게임 개선용)'],['vib','📳 진동'],['motion','🌌 움직이는 우주 배경'],['face','🔄 마주 보고 하기 (위쪽 화면 뒤집기)']];
+            ['sound','🔊 소리·음성 안내'],['bgm','🎵 배경음악 (학년마다 다른 곡)'],['showDigits','👀 소리 숫자를 화면에도 보여 주기 (말소리가 안 들릴 때)'],['share','📤 익명 통계 보내기 (이름 없이, 게임 개선용)'],['vib','📳 진동'],['motion','🌌 움직이는 우주 배경'],['face','🔄 마주 보고 하기 (위쪽 화면 뒤집기)']];
 OPTS.forEach(([k,label]) => { const b=document.createElement('button'); b.className='opt'+(S.opt[k]?' on':''); b.textContent=label;
-  b.onclick=()=>{ S.opt[k]=!S.opt[k]; b.classList.toggle('on',S.opt[k]); if(k==='motion') document.body.classList.toggle('still',!S.opt.motion); if(k==='handicap') updateFmtHint(); }; $('#opts').appendChild(b); });
+  b.onclick=()=>{ S.opt[k]=!S.opt[k]; b.classList.toggle('on',S.opt[k]); if(k==='motion') document.body.classList.toggle('still',!S.opt.motion); if(k==='handicap') updateFmtHint(); if(k==='bgm'||k==='sound') bgmRefresh(); }; $('#opts').appendChild(b); });
+$('#btnBgmTest').onclick = () => { try{ ac(); }catch(e){} if(!S.opt.sound||!S.opt.bgm){ S.opt.sound=true; S.opt.bgm=true; $$('#opts .opt').forEach((b,j)=>b.classList.toggle('on', !!S.opt[OPTS[j][0]])); }
+  BGM.testI = ((BGM.testI ?? -1) + 1) % BGM_THEMES.length; const th=BGM_THEMES[BGM.testI];
+  bgmPlay(th, true); $('#soundMsg').textContent = '🎵 ' + th.name + ' (' + th.mood + ', ' + th.grades.map(gradeName).join('·') + ') · 다시 누르면 다음 곡'; };
 $('#optTarget').onclick = () => { S.target = S.target===5?7 : S.target===7?11 : S.target===11?15 : 5; $('#optTarget').textContent=`🏆 목표 ${S.target}점`; };
 
 /* ================= 게임 시작 ================= */
-function show(id){ $$('.screen').forEach(s=>s.classList.toggle('active', s.id===id)); const el=$('#'+id); if(el) el.scrollTop=0; $$('.conf').forEach(c=>{ if(id!=='end') c.remove(); }); }
+function show(id){ $$('.screen').forEach(s=>s.classList.toggle('active', s.id===id)); if(id==='game') bgmFollow(); else { BGM.hold=false; if(id==='start') bgmMenu(); else bgmStop(); } const el=$('#'+id); if(el) el.scrollTop=0; $$('.conf').forEach(c=>{ if(id!=='end') c.remove(); }); }
 const mkPlayer = (name, idx, isBot=false) => ({name, idx, startIdx:idx, maxIdx:idx, isBot, mastered:false, rel:'', streak:0, miss:0, correct:0, evOk:0, evTry:0, side:0, result:'', log:[], evlog:[], wrongs:[]});
 function startGame(){
   const team=isTeamFmt();
@@ -1155,7 +1331,7 @@ function onPick(p,v,b,fromBot){
 function showMs(p){ const P=S.players[p], g=gradeOf(P.idx), s=P.idx%4, lines=String(S.qText[p]||'').split('\n').length;
   return 5000 - s*600 + (g<=2?1000:0) + (g>=5?800:0) + (g>=7?1000:0) + (lines-1)*1500 + (S.opt.slow?2000:0); }
 function newRound(){
-  newPhase(); S.phase='normal'; S.active=true; S.locked=S.locked.map(()=>false); S.peekUsed=S.peekUsed.map(()=>false);
+  bgmFollow(); newPhase(); S.phase='normal'; S.active=true; S.locked=S.locked.map(()=>false); S.peekUsed=S.peekUsed.map(()=>false);
   S.qStart=Date.now(); S.first=PI().map(()=>null); S.qLv=S.players.map(P=>P.idx);
   PI().forEach(p => { const P=S.players[p]; S.q[p]=LADDER[P.idx](); S.qText[p]=S.q[p].text+(S.q[p].full?'':' = ?'); renderPanel(p,'normal');
     if(S.opt.vanish && !P.isBot) later(showMs(p), ()=>vanish(p)); });
@@ -1224,7 +1400,7 @@ function nextStep(){
 }
 
 /* ----- 돌발 이벤트 공통 ----- */
-function launchEvent(type){ S.evType=type; if(type==='audio') startAudio(); else if(type==='rhythm') startRhythm(); else startEvent(type); }
+function launchEvent(type){ S.evType=type; if(type==='audio'||type==='rhythm') bgmHoldOn(true); if(type==='audio') startAudio(); else if(type==='rhythm') startRhythm(); else startEvent(type); }
 function evInit(){ S.evBefore=S.players.map(P=>P.evOk); newPhase(); S.phase='intro'; S.lastEv=S.round; S.evEnded=false; S.done=PI().map(()=>false); S.awarded=S.sides.map(()=>false); $('#btnSkip').disabled=true; }
 function intro(icon, title, sub, speech, cb){
   $('#ov .oi').textContent=icon; $('#ov .ot').textContent=title; $('#ov .os').textContent=sub;
@@ -1286,7 +1462,7 @@ function botEvent(type, sec){
   });
 }
 function endEvent(){
-  if(S.evEnded) return; S.evEnded=true; newPhase(); logEvents(); updateScores();
+  if(S.evEnded) return; S.evEnded=true; if(BGM.hold){ BGM.hold=false; } newPhase(); logEvents(); updateScores();
   later(2200, () => { PI().forEach(p=>$(`#panel${p}`).classList.remove('eventmode')); if(checkWin()) return; S.round++; newRound(); });
 }
 function keypad(p, badge){
@@ -1415,10 +1591,11 @@ function finishNow(then){
 function footNav(where){
   const B=(cls,icon,label,act)=>`<button class="fn ${cls}" data-act="${act}"><b>${icon}</b>${label}</button>`;
   return B('saveb','💾','기록 저장하기','save') + (where==='start' ? '' : B('endb','🏁','끝내기','end'))
-    + B('','📊','기록 보기','rec') + B('','📝','의견 보내기','fb')
+    + B('','🎵','음악 끄기','bgm') + B('','📊','기록 보기','rec') + B('','📝','의견 보내기','fb')
     + `<a class="fn kakao" href="${KAKAO_OPENCHAT}" target="_blank" rel="noopener"><b>💬</b>카카오톡 채널</a>`;
 }
 function footAct(act, where){
+  if(act==='bgm'){ S.opt.bgm=!S.opt.bgm; $$('#opts .opt').forEach((b,j)=>b.classList.toggle('on', !!S.opt[OPTS[j][0]])); bgmRefresh(); return; }
   if(act==='save'){
     if(where==='game'){ const n=saveProgress(); toast(n ? '💾 기록을 저장했어요! 계속 하세요' : '저장할 기록이 없어요'); tone(880,.12,'triangle',.2); }
     else $('#btnExport').click();
@@ -1435,7 +1612,7 @@ function footAct(act, where){
 }
 function mountFootNav(){
   $$('.footnav').forEach(el => { const w=el.dataset.where; el.innerHTML=footNav(w);
-    el.querySelectorAll('[data-act]').forEach(b => b.onclick=()=>{ vib(15); footAct(b.dataset.act, w); }); });
+    el.querySelectorAll('[data-act]').forEach(b => b.onclick=()=>{ vib(15); footAct(b.dataset.act, w); }); }); updateBgmBtns();
 }
 function checkWin(){
   if(S.sides.some(sd=>sd.score>=S.target)){ newPhase(); S.phase='end'; setTimeout(showEnd,700); return true; }
