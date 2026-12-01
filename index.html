@@ -461,7 +461,7 @@
 
 <script>
 /* ================= 버전 · 구글 폼 연결 ================= */
-const APP_VERSION = 'v1.2.0 (2026-11-29)';
+const APP_VERSION = 'v1.3.0 (2026-12-01)';
 const KAKAO_OPENCHAT = 'https://pf.kakao.com/_WCVeX';   // 카카오톡 채널 '수학퍼즐게임' (검색 ID 수학의지름길). 오픈채팅을 만들면 그 링크로 바꿔도 됨
 const CFG = {
   // 의견 설문 폼: "가족 퍼즐 숫자 게임 - 의견 (수학의 지름길)" (원장님 구글 계정)
@@ -1252,6 +1252,7 @@ function startGame(){
   S.round=1; S.lastEv=0; S.t0=Date.now(); S.first=null; S.review=null; S.reviewMode=false; S.pace=seedPace();
   S.relLabel=S.players.filter(P=>!P.isBot && P.rel && P.rel!=='기타').map(P=>P.rel).join('·');
   show('game'); keepAwake();
+  track('▶ 경기 시작', {rel:S.modeLabel, n:S.players.filter(P=>!P.isBot).length, what:S.players.filter(P=>!P.isBot).map(P=>levelLabel(P.idx)).join(' / ')});
   if(S.forceEv){ const ev=S.forceEv; S.forceEv=null; updateScores(); launchEvent(ev); } else newRound();
 }
 function buildGame(){
@@ -2027,6 +2028,40 @@ $('#btnRecBack').onclick = () => { renderSetup(); show('start'); };
 $('#btnQuit').onclick = () => { newPhase(); S.phase='idle'; $('#ov').classList.remove('show'); renderSetup(); show('start'); };
 $('#btnSkip').onclick = () => { if(S.phase==='review'){ S.review.i++; reviewNext(); return; } if(S.phase==='normal'){ if(S.active) finalizeRound(); S.round++; newRound(); } };
 initSetup((load(STORE.setup,null)||{}).n || 2);
+
+/* ================= 방문·관심도 기록 (v1.3.0, 2026-12-01 원장님 지시) =================
+   이름·연락처 없이 '방문, 경기 시작, 버튼 클릭, 머문 시간'만 익명 경기 통계 시트(시트2)에 한 줄씩 남긴다.
+   '경기 방식' 칸: 📥 방문 / ▶ 경기 시작 / 👆 클릭 / ⏱ 머문 시간.  '관계' 칸: 처음·다시(n번째).  '시작 수준' 칸: 들어온 경로.  '끝 수준' 칸: 누른 버튼.  '경기 시간' 칸: 머문 초.
+   주소 끝에 ?from=블로그 처럼 붙이면 그 이름으로 경로가 기록된다. ?notrack 이 붙으면 기록하지 않는다(시험용). */
+const T0 = Date.now();
+function visitSource(){ try{ const f=new URLSearchParams(location.search).get('from'); if(f) return f; }catch(e){}
+  const ua=navigator.userAgent;
+  if(/KAKAOTALK/i.test(ua)) return '카카오톡 앱'; if(/NAVER\(inapp|NAVER/i.test(ua)) return '네이버 앱'; if(/Instagram/i.test(ua)) return '인스타그램 앱'; if(/FBAN|FBAV/.test(ua)) return '페이스북 앱'; if(/DaumApps/i.test(ua)) return '다음 앱';
+  try{ const r=document.referrer; if(r){ const h=new URL(r).hostname;
+    if(h===location.hostname) return '게임 안'; if(/blog\.naver/.test(h)) return '네이버 블로그'; if(/naver/.test(h)) return '네이버'; if(/youtube|youtu\.be/.test(h)) return '유튜브';
+    if(/google/.test(h)) return '구글'; if(/kakao/.test(h)) return '카카오'; if(/daum/.test(h)) return '다음'; return h; } }catch(e){}
+  return '직접 (주소·즐겨찾기·앱 아이콘)'; }
+const TRACK_OFF = /[?&]notrack/.test(location.search);
+function track(kind, x={}){ if(TRACK_OFF || !S.opt.share || !CFG.log.action) return;
+  const fd=new URLSearchParams(), E=CFG.log.entries, d={ver:APP_VERSION, mode:kind, n:x.n||'', rel:x.rel||'', start:x.src||VISIT.src, end:x.what||'', dur:x.dur||'', dev:deviceInfo()};
+  Object.entries(d).forEach(([k,v])=>{ if(E[k]) fd.append(E[k], String(v)); });
+  try{ fetch(CFG.log.action, {method:'POST', mode:'no-cors', body:fd, keepalive:true}).catch(()=>{}); }catch(e){} }
+const VISIT = {src:visitSource(), again:'처음', sentClick:{}};
+(function(){ let first=true; try{ first=!sessionStorage.getItem('fng_v'); sessionStorage.setItem('fng_v','1'); }catch(e){}
+  try{ const c=+(localStorage.getItem('fng_visits')||0); if(first) localStorage.setItem('fng_visits', c+1); VISIT.again = c ? `다시 (${c+(first?1:0)}번째)` : '처음'; }catch(e){}
+  if(first) setTimeout(()=>track('📥 방문', {rel:VISIT.again}), 1200); })();
+// 버튼 클릭 (같은 버튼은 한 번 들어올 때 1번만 기록)
+const TRACK_BTN = {btnKakao:'카카오톡 채널(시작)', btnFb:'의견 보내기(시작)', btnRecords:'기록 보기(시작)', btnSoundTest:'소리 시험', btnBgmTest:'배경음악 미리 듣기',
+  btnAgain:'한 판 더', btnEndReview:'오답 복습', btnEndSimilar:'비슷한 문제 연습', btnEndFb:'의견 보내기(끝)', btnRefresh:'새로고침', btnExport:'기록 파일 저장'};
+document.addEventListener('click', e => { const el=e.target.closest('button, a'); if(!el) return;
+  let name = TRACK_BTN[el.id] || (el.dataset.act ? ({save:'기록 저장하기', end:'끝내기', rec:'기록 보기', fb:'의견 보내기', bgm:'음악 켜기/끄기'})[el.dataset.act] : '')
+    || (el.classList.contains('kakao') ? '카카오톡 채널' : '') || (el.dataset.ev ? '돌발 체험: '+el.textContent.trim() : '') || (el.dataset.n ? '인원 '+el.dataset.n+'명' : '');
+  if(!name || VISIT.sentClick[name]) return; VISIT.sentClick[name]=1; track('👆 클릭', {what:name}); }, true);
+// 머문 시간: 화면을 떠날 때 한 번
+let LEFT=false; function sendStay(){ if(LEFT) return; LEFT=true; const sec=Math.round((Date.now()-T0)/1000);
+  track('⏱ 머문 시간', {dur:sec, what: S.round ? `경기 ${S.round}라운드까지` : '경기 안 함', rel:VISIT.again}); }
+document.addEventListener('visibilitychange', () => { if(document.visibilityState==='hidden') sendStay(); });
+window.addEventListener('pagehide', sendStay);
 </script>
 </body>
 </html>
