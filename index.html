@@ -10,7 +10,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="수학의 지름길">
 <meta property="og:title" content="가족 퍼즐 숫자 게임 · 수학의 지름길">
-<meta property="og:description" content="개인정보에 안전한, 온 가족이 즐기는 수학퍼즐 가족게임. 다운로드·설치 없이, 개인정보 노출 없이, 온 가족이 수학을 즐겁게. 초1~고1·2 40단계, 평생 무료">
+<meta property="og:description" content="개인정보에 안전한, 온 가족이 즐기는 수학퍼즐 가족게임. 다운로드·설치 없이, 개인정보 노출 없이, 온 가족이 수학을 즐겁게. 초1~고1·2 43단계, 평생 무료">
 <meta property="og:image" content="https://waw0346.github.io/family-number-game/og.png">
 <meta property="og:url" content="https://waw0346.github.io/family-number-game/">
 <meta name="twitter:card" content="summary_large_image">
@@ -306,6 +306,17 @@
   }
   @media (orientation:portrait){ .panels.duel.face #half0{transform:rotate(180deg)} }
   @media (max-width:700px){ .players{grid-template-columns:1fr} }
+
+  /* v1.4.0: 탁구 화면 없애고 숫자 버튼 크게 */
+  .scorebar{height:clamp(52px,8vh,84px)}
+  .panels.duel .netline{height:10px}
+  @media (orientation:landscape){ .panels.duel .netline{width:10px} }
+  .qwrap{height:26cqh}
+  .fb{height:7cqh}
+  .phead{height:9cqh}
+  .choices{gap:2.2cqh 2.6cqw}
+  .ch{font-size:min(19cqw,18cqh)}
+  .g9 .ch{font-size:min(12cqw,11cqh)}
 </style>
 </head>
 <body>
@@ -326,7 +337,7 @@
   <h1 class="title">가족 퍼즐<br><b>숫자 게임</b></h1>
   <div class="perks"><span>📲 다운로드·설치 없이</span><span>🔒 개인정보 노출 없이</span><span>👨‍👩‍👧 온 가족이 수학을 즐겁게</span><span>🎁 평생 무료</span></div>
   <p class="note" style="margin:2px 0 0">많은 분이 함께 참여하시면 다소 느려질 수 있어요 ^^</p>
-  <p class="subt">숫자 탁구 · ⚡구구단 번개 · 👂소리 기억 · 🥁구구단 박자 · 🔍소수 찾기</p>
+  <p class="subt">🏁 빠른 계산 경쟁 · ⚡구구단 번개 · 👂소리 기억 · 🥁구구단 박자 · 🔍소수 찾기</p>
 
   <h3 class="step">① 몇 명이 할까요?</h3>
   <div class="row" id="countRow">
@@ -344,7 +355,7 @@
   </div>
 
   <h3 class="step" id="nameStep">③ 이름(이니셜도 좋아요)과 수준</h3>
-  <p class="hint">어르신은 <b>초3이나 초4</b>로 시작해 보세요. 초1부터 고1·2(지수·로그·삼각함수)까지 모두 40단계이고, 실력에 맞게 저절로 오르내리며 다음에는 이어서 할 수 있어요.</p>
+  <p class="hint">어르신은 <b>초3이나 초4</b>로 시작해 보세요. 초1부터 고1·2(지수·로그·삼각함수)까지 모두 43단계이고, 실력에 맞게 저절로 오르내리며 다음에는 이어서 할 수 있어요.</p>
   <div id="combos"></div>
   <div class="players" id="cards"></div>
   <datalist id="nameList"></datalist>
@@ -461,7 +472,7 @@
 
 <script>
 /* ================= 버전 · 구글 폼 연결 ================= */
-const APP_VERSION = 'v1.3.0 (2026-12-01)';
+const APP_VERSION = 'v1.4.0 (2026-12-01)';
 const KAKAO_OPENCHAT = 'https://pf.kakao.com/_WCVeX';   // 카카오톡 채널 '수학퍼즐게임' (검색 ID 수학의지름길). 오픈채팅을 만들면 그 링크로 바꿔도 됨
 const CFG = {
   // 의견 설문 폼: "가족 퍼즐 숫자 게임 - 의견 (수학의 지름길)" (원장님 구글 계정)
@@ -510,9 +521,9 @@ const div = (a,b) => Q(`${a*b} ${D} ${a}`, b, [b+1, a]);                 // (a×
 
 /* ================= 학년별 단계 사다리 (6학년 × 4단계 = 24단계) ================= */
 const GRADE_DESC = {
-  1:'1~2자리 수: 한 자리 덧셈·뺄셈 → 받아올림 → 두 자리 ± 한 자리',
-  2:'두 자리 덧셈·뺄셈, 구구단 2~9단',
-  3:'2~3자리 수: 세 자리 ± 두 자리, 세 자리끼리, 두 자리 × 한 자리, 나눗셈',
+  1:'5단계: 덧셈 → 뺄셈 → 받아올림·받아내림 → 구구단 2단 → 구구단 3단 (숫자 기억 4자리)',
+  2:'5단계: 두 자리 덧셈 → 두 자리 뺄셈 → 구구단 2~5단 → 6~9단 → 구구단 전체 (숫자 기억 5자리)',
+  3:'5단계: 세 자리 덧셈·뺄셈 → 구구단 전체 → 두 자리 × 한 자리 → 곱셈·나눗셈 (숫자 기억 6자리)',
   4:'혼합 계산: 곱셈·나눗셈 먼저! (예: 3 + 4 × 5)',
   5:'3~4자리 혼합 계산 (예: 1000 − 25 × 8)',
   6:'분수 계산, 정수(음수) 계산, 도형의 넓이 (삼각형·사다리꼴·원 등)',
@@ -745,10 +756,49 @@ LADDER[36] = mix(G.expc, G.expe);
 LADDER[37] = mix(G.logc, G.loge);
 LADDER[38] = mix(trigValQ, trigValQ, trigComboQ);
 LADDER[39] = mix(trigEqQ, trigPerQ, trigMaxQ, trigComboQ);
-const gradeOf = idx => Math.floor(idx/4)+1;
+// v1.4.0 (2026-12-01): 초1·초2·초3을 5단계씩으로 바꿈 → 전체 43단계. 초4부터는 그대로.
+const G1_5 = [
+  () => { const a=R(1,8); return add(a, R(1,9-a)); },                                   // 1 덧셈 (합 9 이하)
+  () => { const a=R(3,9); return sub(a, R(1,a-1)); },                                   // 2 뺄셈
+  () => Math.random()<.5 ? (()=>{ const a=R(4,9); return add(a, R(11-a,9)); })()        // 3 받아올림·받아내림
+                         : (()=>{ const a=R(11,18); return sub(a, R(a-9,9)); })(),
+  () => mul(2, R(1,9)),                                                                   // 4 구구단 2단
+  () => Math.random()<.7 ? mul(3, R(1,9)) : mul(2, R(2,9))                                // 5 구구단 3단 (+2단 복습)
+];
+const G2_5 = [
+  () => Math.random()<.5 ? add(R(11,59), R(11,39)) : add(R(11,89), R(1,9)),             // 1 두 자리 덧셈
+  () => { const a=R(30,99); return Math.random()<.5 ? sub(a, R(11,a-6)) : sub(a, R(1,9)); }, // 2 두 자리 뺄셈
+  () => mul(R(2,5), R(1,9)),                                                              // 3 구구단 2~5단
+  () => mul(R(6,9), R(1,9)),                                                              // 4 구구단 6~9단
+  () => { const r=Math.random(); return r<.6 ? mul(R(2,9), R(2,9)) : r<.8 ? add(R(21,79), R(11,19)) : (()=>{ const a=R(40,99); return sub(a, R(11,a-10)); })(); } // 5 구구단 전체 + 복습
+];
+const G3_5 = [
+  () => Math.random()<.5 ? add(R(101,899), R(11,99)) : add(R(101,499), R(101,499)),     // 1 세 자리 덧셈
+  () => { if(Math.random()<.5){ const a=R(150,999); return sub(a, R(11,99)); } const a=R(400,999); return sub(a, R(101,a-50)); }, // 2 세 자리 뺄셈
+  () => mul(R(2,9), R(2,9)),                                                              // 3 구구단 전체
+  () => mul(R(11,39), R(2,9)),                                                            // 4 두 자리 × 한 자리
+  () => Math.random()<.6 ? mul(R(11,99), R(2,9)) : div(R(2,9), R(11,30))                  // 5 두 자리 × 한 자리 + 나눗셈
+];
+{ const OLD=LADDER.slice(); LADDER.length=0; LADDER.push(...G1_5, ...G2_5, ...G3_5, ...OLD.slice(12)); }
+const GRADE_STEPS=[5,5,5,4,4,4,4,4,4,4], GRADE_START=[0,5,10,15,19,23,27,31,35,39];
+const gradeOf = idx => { let g=1; for(let k=1;k<GRADE_START.length;k++) if(idx>=GRADE_START[k]) g=k+1; return g; };
+const stepOf = idx => idx-GRADE_START[gradeOf(idx)-1];
+const isLastStep = idx => stepOf(idx)===GRADE_STEPS[gradeOf(idx)-1]-1;
+// 예전(40단계) 기록 번호를 새 번호(43단계)로 한 번만 옮긴다
+const mapOldIdx = o => (typeof o!=='number' || o<0) ? o : o<12 ? Math.floor(o/4)*5 + (o%4) : o+3;
+(function migrate43(){ try{ if(localStorage.getItem('fng_ladder43')) return;
+  const P=JSON.parse(localStorage.getItem('fnpg_profiles')||'null');
+  if(P){ Object.values(P).forEach(pr => { if(!pr) return; pr.idx=mapOldIdx(pr.idx); pr.best=mapOldIdx(pr.best);
+      if(pr.lv){ const nl={}; Object.entries(pr.lv).forEach(([k,v])=>{ nl[isNaN(+k)?k:mapOldIdx(+k)]=v; }); pr.lv=nl; }
+      (pr.raw||[]).forEach(r=>{ r.lv=mapOldIdx(r.lv); }); (pr.wrong||[]).forEach(w=>{ w.lv=mapOldIdx(w.lv); });
+      (pr.tl||[]).forEach(t=>{ t.from=mapOldIdx(t.from); t.to=mapOldIdx(t.to); }); });
+    localStorage.setItem('fnpg_profiles', JSON.stringify(P)); }
+  const Hh=JSON.parse(localStorage.getItem('fnpg_history')||'null');
+  if(Hh){ Hh.forEach(h=>(h.sides||[]).forEach(sd=>(sd.members||[]).forEach(m=>{ m.from=mapOldIdx(m.from); m.to=mapOldIdx(m.to); }))); localStorage.setItem('fnpg_history', JSON.stringify(Hh)); }
+  localStorage.setItem('fng_ladder43','1'); }catch(e){} })();
 const gradeName = g => g<=6 ? `초${g}` : g<=9 ? `중${g-6}` : '고1·2';
-const levelLabel = idx => `${gradeName(gradeOf(idx))} · ${idx%4+1}단계`;
-const spokenLevel = idx => { const g=gradeOf(idx); return (g<=6 ? `초등 ${g}학년` : g<=9 ? `중학교 ${g-6}학년` : '고등학교') + ` ${idx%4+1}단계`; };
+const levelLabel = idx => `${gradeName(gradeOf(idx))} · ${stepOf(idx)+1}단계`;
+const spokenLevel = idx => { const g=gradeOf(idx); return (g<=6 ? `초등 ${g}학년` : g<=9 ? `중학교 ${g-6}학년` : '고등학교') + ` ${stepOf(idx)+1}단계`; };
 
 /* ================= 돌발: 구구단 번개 ================= */
 function genFlash(p){
@@ -758,7 +808,7 @@ function genFlash(p){
             const e=R(3,10); return {q:Q(`2${sup(e)}`, 2**e, [2*e, 2**(e-1)]), sec:5}; }
   if(g===1){ const a=R(1,9); return {q:{text:`□ + ${a} = 10`, full:true, answer:N(10-a), choices:numChoices(10-a,[a],{max:10})}, sec:5}; }
   const t=R(2,9), b=R(2,9);
-  if(g===2) return {q:mul(P.idx%4<2 ? R(2,5) : t, b), sec:5};
+  if(g===2) return {q:mul(stepOf(P.idx)<3 ? R(2,5) : t, b), sec:5};
   if(g===3) return Math.random()<.4 ? {q:{text:`□ ${X} ${t} = ${t*b}`, full:true, answer:N(b), choices:numChoices(b,[b+1],{min:1,max:9})}, sec:5}
                                     : {q:mul(t,b), sec:5};
   if(g<=5){ if(Math.random()<.5){ const c=R(1,9);
@@ -974,7 +1024,7 @@ const BGM_THEMES = [
       [[0,76,4]]
     ] }
 ];
-const BGM_LEVEL = .55;      // 배경음악 전체 크기 (효과음보다 작게)
+const BGM_LEVEL = 1.1;      // v1.4.0: 더 크게 (원장님 지시)      // 배경음악 전체 크기 (효과음보다 작게)
 const BGM = {bus:null, theme:null, bar:0, loop:0, next:0, timer:null, hold:false, duckTo:0, fileSrc:null, files:{}};
 const bgmMidi = m => 440*Math.pow(2,(m-69)/12);
 function bgmNoise(A){ if(A._noise) return A._noise; const b=A.createBuffer(1, A.sampleRate*.5, A.sampleRate), d=b.getChannelData(0);
@@ -1112,16 +1162,16 @@ const DEFAULT_NAMES={1:['나'],2:['할머니','손주'],3:['할머니','할아�
 const DEFAULT_GRADES={1:[4],2:[4,2],3:[4,4,2],4:[4,4,5,2]};
 const RELS=['나','할아버지','할머니','외할아버지','외할머니','아빠','엄마','아버지','어머니','아들','딸','손자','손녀','손주',
   '삼촌','외삼촌','큰아버지','큰어머니','작은아버지','작은어머니','고모','고모부','이모','이모부','숙모','조카',
-  '형','오빠','누나','언니','동생','사촌','남편','아내','사위','며느리','친구','선생님','기타'];
+  '형','오빠','누나','언니','동생','사촌','남편','아내','사위','며느리','연인(남)','연인(여)','친구','선생님','기타'];
 const COMBOS={2:[['할머니','손주'],['할아버지','손주'],['아빠','아들'],['아빠','딸'],['엄마','아들'],['엄마','딸'],['삼촌','조카'],['외삼촌','조카'],
-                 ['고모','조카'],['이모','조카'],['남편','아내'],['형','동생'],['언니','동생']],
-              3:[['할머니','할아버지','손주'],['아빠','엄마','아들'],['아빠','엄마','딸'],['엄마','아들','딸'],['아빠','아들','딸'],['삼촌','고모','조카']],
-              4:[['할아버지','할머니','손자','손녀'],['아빠','엄마','아들','딸'],['할머니','엄마','아들','딸'],['삼촌','이모','조카','사촌']]};
+                 ['고모','조카'],['이모','조카'],['남편','아내'],['연인(남)','연인(여)'],['친구','친구'],['형','동생'],['언니','동생']],
+              3:[['할머니','할아버지','손주'],['아빠','엄마','아들'],['아빠','엄마','딸'],['엄마','아들','딸'],['아빠','아들','딸'],['삼촌','고모','조카'],['친구','친구','친구']],
+              4:[['할아버지','할머니','손자','손녀'],['아빠','엄마','아들','딸'],['할머니','엄마','아들','딸'],['삼촌','이모','조카','사촌'],['연인(남)','연인(여)','친구','친구'],['친구','친구','친구','친구']]};
 function renderCombos(){
   const box=$('#combos'); if(!box) return; const list=COMBOS[SETUP.n];
   if(!list){ box.innerHTML=''; return; }
   box.innerHTML=`<p class="hint">👪 가족 조합 빠르게 고르기 (눌러서 바로 채우고, 아래에서 이름을 바꿔도 돼요)</p><div class="combos">${list.map((c,k)=>`<button class="tog cmb" data-k="${k}">${c.join(' · ')}</button>`).join('')}</div>`;
-  $$('#combos .cmb').forEach(b => b.onclick = () => { COMBOS[SETUP.n][+b.dataset.k].forEach((r,i) => { const c=SETUP.cards[i]; c.rel=r; c.name=r; c.resume=true; }); renderTeamColors(); renderCards(); });
+  $$('#combos .cmb').forEach(b => b.onclick = () => { const cnt={}; COMBOS[SETUP.n][+b.dataset.k].forEach((r,i) => { const c=SETUP.cards[i]; cnt[r]=(cnt[r]||0)+1; c.rel=r; c.name=cnt[r]>1 ? r+cnt[r] : r; c.resume=true; }); renderTeamColors(); renderCards(); });
 }
 const PRESET={'1v2':[0,1,1],'2v2':[0,0,1,1],'1v3':[0,1,1,1]};
 const FMTS={3:[['ffa','🎨 3팀전 (각자 한 팀)'],['1v2','👥 팀전 1 대 2']], 4:[['ffa','🎨 4팀전 (각자 한 팀)'],['2v2','👥 팀전 2 대 2'],['1v3','👥 팀전 1 대 3']]};
@@ -1138,18 +1188,24 @@ function initSetup(n){
 }
 function renderSetup(){
   $$('#countRow .tog').forEach(b => b.classList.toggle('sel', +b.dataset.n===SETUP.n));
-  $('#fmtBox').style.display = SETUP.n>=2 ? '' : 'none';
-  $('#fmtTitle').textContent = SETUP.n>=3 ? '② 경기 방식과 팀 색' : '② 팀 색 고르기';
-  $('#fmtRow').style.display = SETUP.n>=3 ? '' : 'none';
-  $('#nameStep').textContent = (SETUP.n>=2?'③':'②')+' 이름(이니셜도 좋아요)과 수준';
+  $('#fmtBox').style.display = '';
+  $('#fmtTitle').textContent = SETUP.n===1 ? '② 상대 친구 고르기' : SETUP.n>=3 ? '② 경기 방식과 팀 색' : '② 팀 색 고르기';
+  $('#fmtRow').style.display = (SETUP.n>=3 || SETUP.n===1) ? '' : 'none';
+  if(SETUP.n===1){ SETUP.bot = SETUP.bot || (load(STORE.setup,{})||{}).bot || 'rabbit';
+    $('#fmtRow').innerHTML = Object.entries(BOTS).map(([k,b]) => `<button class="tog${SETUP.bot===k?' sel':''}" data-b="${k}">${b.icon} ${b.name}<br><small>${b.desc}</small></button>`).join('');
+    $$('#fmtRow .tog').forEach(b => b.onclick = () => { SETUP.bot=b.dataset.b; renderSetup(); }); }
+  $('#nameStep').textContent = '③ 이름(이니셜도 좋아요)과 수준';
   if(SETUP.n>=3){
     $('#fmtRow').innerHTML = FMTS[SETUP.n].map(([k,l]) => `<button class="tog${SETUP.fmt===k?' sel':''}" data-f="${k}">${l}</button>`).join('');
     $$('#fmtRow .tog').forEach(b => b.onclick = () => { SETUP.fmt=b.dataset.f; if(PRESET[SETUP.fmt]) SETUP.teams=[...PRESET[SETUP.fmt]]; renderSetup(); });
   }
   renderCombos(); renderTeamColors(); updateFmtHint(); renderCards();
 }
+const BOTS={rabbit:{name:'토끼 친구', icon:'🐰', desc:'빠르고 정확해요 (도전!)', speed:.9, acc:.9, min:2500, max:15000},
+            turtle:{name:'거북이 친구', icon:'🐢', desc:'느긋하고 가끔 틀려요 (편하게)', speed:1.8, acc:.6, min:6000, max:25000}};
+const curBot = () => BOTS[(SETUP && SETUP.bot) || 'rabbit'] || BOTS.rabbit;
 function updateFmtHint(){
-  if(SETUP.n<2){ $('#fmtHint').textContent=''; return; }
+  if(SETUP.n<2){ $('#fmtHint').textContent = SETUP.n===1 ? `${curBot().icon} ${curBot().name}와 겨뤄요. ${curBot().desc}` : ''; return; }
   const smallScr = Math.min(innerWidth, innerHeight) < 600;
   if(SETUP.n>=3 && smallScr){ setTimeout(()=>{ $('#fmtHint').textContent = '📱 3~4명은 화면이 작아 글씨가 작아져요. 태블릿이나 큰 화면을 추천합니다. ' + $('#fmtHint').textContent; }, 0); }
   if(!isTeamFmt()){ $('#fmtHint').textContent=`${SETUP.n}명이 각자 한 팀(${SETUP.n}팀전)으로 겨룹니다. 가장 먼저 목표 점수에 닿은 팀이 승리! 팀마다 색을 골라 주세요.`; return; }
@@ -1184,7 +1240,7 @@ function renderCards(){
   SETUP.cards.forEach((_,i)=>renderProf(i));
 }
 // 단계 열림 규칙(원장님 지시 2026-11-28): 처음이거나 기록이 없으면 초1(1단계)부터. 한 학년 4단계를 모두 마쳐야 다음 학년이 열리고, 열린 학년 이하만 고를 수 있다.
-function maxGradeOf(prof){ if(!prof) return 1; const b=Math.max(prof.best||0, prof.idx||0); return Math.max(1, Math.min(10, Math.floor(b/4)+1)); }
+function maxGradeOf(prof){ if(!prof) return 1; const b=Math.max(prof.best||0, prof.idx||0); return Math.max(1, Math.min(10, gradeOf(b))); }
 function renderProf(i){
   const c=SETUP.cards[i], nm=c.name.trim(), prof=load(STORE.prof,{})[nm], box=$(`#prof${i}`);
   if(prof){
@@ -1220,7 +1276,7 @@ const mkPlayer = (name, idx, isBot=false) => ({name, idx, startIdx:idx, maxIdx:i
 function startGame(){
   const team=isTeamFmt();
   if(team && (SETUP.teams.every(t=>t===0) || SETUP.teams.every(t=>t===1))){ alert('두 팀에 한 명 이상씩 있어야 해요.'); return; }
-  try{ ac(); }catch(e){}
+  try{ ac(); loadDigits(); }catch(e){}
   try{ if(!document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(()=>{}); }catch(e){}
   try{ if(window.DeviceOrientationEvent && DeviceOrientationEvent.requestPermission) DeviceOrientationEvent.requestPermission().catch(()=>{}); }catch(e){}
   const profs=load(STORE.prof,{}), used={};
@@ -1228,20 +1284,20 @@ function startGame(){
     let nm=c.name.trim() || `${i+1}번`;
     if(used[nm]){ used[nm]++; nm=nm+used[nm]; } else used[nm]=1;
     const prof=profs[nm];
-    const P=mkPlayer(nm, (c.resume && prof) ? prof.idx : (Math.min(c.grade, maxGradeOf(prof))-1)*4); P.rel=c.rel||''; return P;
+    const P=mkPlayer(nm, (c.resume && prof) ? prof.idx : GRADE_START[Math.min(c.grade, maxGradeOf(prof))-1]); P.rel=c.rel||''; return P;
   });
-  save(STORE.setup, {n:SETUP.n, fmt:SETUP.fmt, teams:SETUP.teams, tcol:SETUP.tcol, pcol:SETUP.pcol, rels:SETUP.cards.map(c=>c.rel), names:SETUP.cards.map(c=>c.name.trim()), grades:SETUP.cards.map(c=>c.grade)});
+  save(STORE.setup, {n:SETUP.n, bot:SETUP.bot, fmt:SETUP.fmt, teams:SETUP.teams, tcol:SETUP.tcol, pcol:SETUP.pcol, rels:SETUP.cards.map(c=>c.rel), names:SETUP.cards.map(c=>c.name.trim()), grades:SETUP.cards.map(c=>c.grade)});
   if(SETUP.n===1){
-    S.players.push(mkPlayer('토끼 친구', S.players[0].idx, true));
-    S.sides=[{name:S.players[0].name, color:COLORS[0], members:[0]}, {name:'토끼 친구', color:COLORS[1], members:[1]}];
-    S.modeLabel='혼자 (토끼와 대결)';
+    const bt=curBot(); S.bot=bt; S.players.push(mkPlayer(bt.name, S.players[0].idx, true));
+    S.sides=[{name:S.players[0].name, color:COLORS[0], members:[0]}, {name:bt.icon+' '+bt.name, color:COLORS[1], members:[1]}];
+    S.modeLabel=`혼자 (${bt.name.replace(' 친구','')}와 대결)`;
   } else if(team){
     S.sides=[{name:teamName(0), color:teamColor(0), members:[]},{name:teamName(1), color:teamColor(1), members:[]}];
     SETUP.teams.forEach((t,i)=>S.sides[t].members.push(i));
-    S.modeLabel=`팀전 ${S.sides[0].members.length} 대 ${S.sides[1].members.length}`;
+    S.modeLabel=`빠른 계산 팀 경쟁 ${S.sides[0].members.length} 대 ${S.sides[1].members.length}`;
   } else {
     S.sides=S.players.map((P,i)=>({name:P.name, tname:PAL[SETUP.pcol[i]].name, color:PAL[SETUP.pcol[i]].c, members:[i]}));
-    S.modeLabel = SETUP.n===2 ? '2팀전 (1 대 1)' : `${SETUP.n}팀전 (각자 한 팀)`;
+    S.modeLabel = SETUP.n===2 ? '빠른 계산 경쟁 (1 대 1)' : `빠른 계산 경쟁 (${SETUP.n}명)`;
   }
   S.team=team;
   const maxM=Math.max(...S.sides.map(s=>s.members.length));
@@ -1253,15 +1309,17 @@ function startGame(){
   S.relLabel=S.players.filter(P=>!P.isBot && P.rel && P.rel!=='기타').map(P=>P.rel).join('·');
   show('game'); keepAwake();
   track('▶ 경기 시작', {rel:S.modeLabel, n:S.players.filter(P=>!P.isBot).length, what:S.players.filter(P=>!P.isBot).map(P=>levelLabel(P.idx)).join(' / ')});
-  if(S.forceEv){ const ev=S.forceEv; S.forceEv=null; updateScores(); launchEvent(ev); } else newRound();
+  if(S.forceEv){ const ev=S.forceEv; S.forceEv=null; updateScores(); launchEvent(ev); }
+  else if(S.players.filter(P=>!P.isBot).length>=2) intro('⚡','빠른 계산 경쟁!','먼저 맞히는 사람이 점수! 각자 자기 수준 문제가 나와요','빠른 계산 경쟁! 먼저 맞히면 점수', newRound);
+  else newRound();
 }
 function buildGame(){
   const duel = S.sides.length===2 && !S.players.some(P=>P.isBot);   // 두 편 대항: 위·아래(가로 화면은 왼·오른쪽)로 나눠 마주 보기
   const sb=$('#scorebar'), two=S.sides.length===2 && !duel;
   sb.className='scorebar glass'+(two?'':' multi'); sb.style.setProperty('--n', S.sides.length);
   const chip=(sd,si)=>`<div class="sc" id="sc${si}" style="--pc:${sd.color}"><span class="n">${esc(sd.name)}</span>${sd.tname?`<span class="mem">${sd.tname}</span>`:''}${S.team?`<span class="mem">${sd.members.map(p=>esc(S.players[p].name)).join('·')}${sd.pts>1?` · 맞히면 ${sd.pts}점`:''}</span>`:''}<b>0</b></div>`;
-  sb.innerHTML = two ? chip(S.sides[0],0)+'<div class="table3d"><div class="table"><div class="net"></div><div id="ball"></div></div></div>'+chip(S.sides[1],1)
-                     : S.sides.map(chip).join('');
+  sb.className='scorebar glass multi'; sb.style.setProperty('--n', S.sides.length);
+  sb.innerHTML = S.sides.map(chip).join('');   // v1.4.0: 탁구대·공 없앰 (원장님 지시)
   const humans=S.players.filter(P=>!P.isBot).length, pn=$('#panels');
   pn.className = (duel ? 'panels duel' : `panels n${humans}`)+(S.opt.face?' face':'');
   const panelHtml = (P,i) => `<div class="panel${P.isBot?' hidden':''}" id="panel${i}" style="--pc:${S.sides[P.side].color};--pct:${textOn(S.sides[P.side].color)}">
@@ -1269,7 +1327,7 @@ function buildGame(){
     <div class="qwrap"><div class="q"></div><div class="sub"></div></div><div class="timer"><i></i></div><div class="choices"></div><div class="fb"></div></div>`;
   if(duel){
     const half = si => `<div class="half" id="half${si}" style="--m:${S.sides[si].members.length}">${S.sides[si].members.map(p=>panelHtml(S.players[p],p)).join('')}</div>`;
-    pn.innerHTML = half(0) + '<div class="netline"><div id="ball"></div></div>' + half(1);
+    pn.innerHTML = half(0) + '<div class="netline"></div>' + half(1);
   } else pn.innerHTML = S.players.map(panelHtml).join('');
   $$('.peek').forEach(b => b.onclick = () => peek(+b.dataset.p));
 }
@@ -1329,7 +1387,7 @@ function onPick(p,v,b,fromBot){
 }
 
 /* ----- 일반 문제 ----- */
-function showMs(p){ const P=S.players[p], g=gradeOf(P.idx), s=P.idx%4, lines=String(S.qText[p]||'').split('\n').length;
+function showMs(p){ const P=S.players[p], g=gradeOf(P.idx), s=Math.min(3,stepOf(P.idx)), lines=String(S.qText[p]||'').split('\n').length;
   return 5000 - s*600 + (g<=2?1000:0) + (g>=5?800:0) + (g>=7?1000:0) + (lines-1)*1500 + (S.opt.slow?2000:0); }
 function newRound(){
   bgmFollow(); newPhase(); S.phase='normal'; S.active=true; S.locked=S.locked.map(()=>false); S.peekUsed=S.peekUsed.map(()=>false);
@@ -1337,8 +1395,7 @@ function newRound(){
   PI().forEach(p => { const P=S.players[p]; S.q[p]=LADDER[P.idx](); S.qText[p]=S.q[p].text+(S.q[p].full?'':' = ?'); renderPanel(p,'normal');
     if(S.opt.vanish && !P.isBot) later(showMs(p), ()=>vanish(p)); });
   $('#btnSkip').disabled=false; updateScores(); sWhoosh();
-  if(S.players.filter(P=>!P.isBot).length===1) say(speakable(S.qText[0]));
-  botNormal();
+  botNormal();   // v1.4.0: 일반 문제는 소리로 읽지 않음
 }
 function vanish(p){
   if(S.phase!=='normal' || !S.active) return;
@@ -1350,13 +1407,13 @@ function peek(p){ if(S.phase!=='normal'||!S.active) return; S.peekUsed[p]=true; 
   $(`#panel${p} .q`).innerHTML=fmt(S.qText[p]); setSub(p,''); later(1500, ()=>vanish(p)); }
 function revealQ(p){ const qe=$(`#panel${p} .q`); qe.classList.remove('gone'); qe.innerHTML=fmt(S.qText[p]); setSub(p,''); $(`#panel${p} .peek`).style.display='none'; }
 function adapt(p, ok){
-  const P=S.players[p], s=P.idx%4;
-  if(ok){ P.streak++; P.miss=0; const need = s===3 ? 5 : 3;
+  const P=S.players[p], last=isLastStep(P.idx);
+  if(ok){ P.streak++; P.miss=0; const need = last ? 5 : 3;
     // 최고 단계(고1·2 · 4단계)에서 5번 연속 정답 = 완주
     if(P.idx===LADDER.length-1 && !P.mastered && P.streak>=5){ P.mastered=true; P.streak=0; return '👑 최고 단계 완주!'; }
     if(P.idx===LADDER.length-1 && !P.mastered && P.streak>=2) return `완주까지 ${5-P.streak}문제!`;
-    if(P.idx<LADDER.length-1 && P.streak>=need){ P.idx++; P.maxIdx=Math.max(P.maxIdx,P.idx); P.streak=0; return s===3 ? `🎉 ${gradeName(gradeOf(P.idx))} 승급!` : '⬆ 한 단계 업!'; }
-    if(s===3 && P.idx<LADDER.length-1 && P.streak>=2) return `승급까지 ${need-P.streak}문제!`;
+    if(P.idx<LADDER.length-1 && P.streak>=need){ P.idx++; P.maxIdx=Math.max(P.maxIdx,P.idx); P.streak=0; return last ? `🎉 ${gradeName(gradeOf(P.idx))} 승급!` : '⬆ 한 단계 업!'; }
+    if(last && P.idx<LADDER.length-1 && P.streak>=2) return `승급까지 ${need-P.streak}문제!`;
   } else { P.miss++; P.streak=0; if(P.miss>=2 && P.idx>0){ P.idx--; P.miss=0; return '조금 쉽게 바꿀게요'; } }
   return '';
 }
@@ -1386,7 +1443,7 @@ function pickNormal(p,v,btn,fromBot){
 function botNormal(){
   const bi=botIdx(); if(bi<0) return;
   later(botDelay(), () => { if(!S.active) return;
-    const ok=Math.random()<.75, q=S.q[bi], v= ok ? q.answer : q.choices.find(c=>c!==q.answer);
+    const ok=Math.random()<(S.bot||BOTS.rabbit).acc, q=S.q[bi], v= ok ? q.answer : q.choices.find(c=>c!==q.answer);
     pickNormal(bi, v, $$(`#panel${bi} .ch`).find(b=>b.dataset.v===v), true);
     if(!ok) later(R(2500,4000), () => { if(S.active) pickNormal(bi, q.answer, $$(`#panel${bi} .ch`).find(b=>b.dataset.v===q.answer), true); });
   });
@@ -1418,7 +1475,6 @@ function startEvent(type){
         type==='flash'?`${sec}초 안에 맞히면 보너스 점수`:`${sec}초 안에 숫자를 모두 찾으면 보너스 점수`,
         type==='flash'?'구구단 번개!':'숫자 사냥!', () => {
     S.phase=type; PI().forEach(p=>renderPanel(p,type)); updateScores();
-    if(type==='hunt' && S.players.filter(P=>!P.isBot).length===1) say(S.q[0].title);
     runCountdown(sec); botEvent(type, sec);
   });
 }
@@ -1478,16 +1534,16 @@ function keypad(p, badge){
 function slotsHtml(p){ const A=S.aud; return A.seq.map((d,i)=> i<A.pos[p] ? `<span class="slot">${d}</span>` : '<span class="slot">&nbsp;</span>').join(''); }
 function startAudio(){
   evInit();
-  const gmin=Math.min(...S.players.filter(P=>!P.isBot).map(P=>gradeOf(P.idx))), len = gmin<=3 ? 3 : gmin<=6 ? 6 : gmin<=9 ? 8 : 10;   // 초1~3: 3자리, 초4~6: 6자리, 중1~3: 8자리, 고등: 10자리 (원장님 지시 2026-11-28)
+  const gmin=Math.min(...S.players.filter(P=>!P.isBot).map(P=>gradeOf(P.idx))), len = gmin===1 ? 4 : gmin===2 ? 5 : gmin<=6 ? 6 : gmin<=9 ? 8 : 10;   // v1.4.0: 초1 4, 초2 5, 초3~6 6자리 (원장님 지시 2026-12-01)   // 초1~3: 3자리, 초4~6: 6자리, 중1~3: 8자리, 고등: 10자리 (원장님 지시 2026-11-28)
   const seq=[]; while(seq.length<len){ const d=R(1,9); if(d!==seq[seq.length-1]) seq.push(d); }
   S.aud={seq, pos:PI().map(()=>0)};
   intro('👂','소리 숫자 기억!',`숫자 ${len}개를 소리로만 들려 드려요. 잘 듣고 순서대로!`,'소리 숫자 기억! 잘 들으세요', () => {
     S.phase='audio-listen';
     PI().forEach(p => { keypad(p,'👂 소리'); const qe=$(`#panel${p} .q`); qe.style.fontSize='min(22cqh,15cqw)'; qe.innerHTML='<span class="ear">👂</span>'; setSub(p,'잘 들어 보세요 🔊'); });
     loadDigits(); const showD = S.opt.showDigits || !S.opt.sound || (!digitsReady() && !TTS_OK());
-    seq.forEach((d,i) => later(900+i*1200, () => { if(!sayDigit(d)) say(String(d)); tone(400+d*90,.08,'sine',.05); vib(40); pulse();
+    seq.forEach((d,i) => later(1300+i*1300, () => { if(!sayDigit(d)) ttsSay(['영','일','이','삼','사','오','육','칠','팔','구'][d]); tone(400+d*90,.08,'sine',.05); vib(40); pulse();
       if(showD) PI().forEach(p => { const qe=$(`#panel${p} .q`); qe.innerHTML=`<span class="slot">${d}</span>`; setTimeout(()=>{ if(S.phase==='audio-listen') qe.innerHTML='<span class="ear">👂</span>'; }, 800); }); }));
-    later(900+len*1200+300, () => {
+    later(1300+len*1300+300, () => {
       S.phase='audio';
       PI().forEach(p => { const qe=$(`#panel${p} .q`); qe.style.fontSize=`min(16cqh, ${(78/len).toFixed(1)}cqw)`; qe.innerHTML=slotsHtml(p); setBtns(p,true); setSub(p,'이제 들은 순서대로 누르세요!'); });
       say('이제 누르세요'); updateScores(); runCountdown(Math.round(6+len*1.5)+(S.opt.slow?4:0)); botAudio();
@@ -1512,7 +1568,7 @@ function botAudio(){ const bi=botIdx(); if(bi<0) return;
 
 /* ----- 🥁 구구단 박자 놀이 ----- */
 function rhTable(p){ const P=S.players[p], g=gradeOf(P.idx);
-  if(g===1) return pick([2,5]); if(g===2) return P.idx%4<2 ? R(2,5) : R(2,9); if(g<=4) return R(3,9); return R(6,9); }
+  if(g===1) return pick([2,5]); if(g===2) return stepOf(P.idx)<3 ? R(2,5) : R(2,9); if(g<=4) return R(3,9); return R(6,9); }
 // 박자 소리: 휴대폰 스피커가 잘 내는 높은 '딱' 소리 + 짧은 손뼉 소리
 function drum(accent){ tone(accent?1000:1500,.09,'square',accent?.35:.22); tone(accent?2000:2600,.05,'triangle',.25); clap(1,0); }
 function startRhythm(){
@@ -1545,7 +1601,7 @@ function rhBeat(){
     S.q[p].choices.forEach(v => { const b=document.createElement('button'); b.className='ch'; b.textContent=v; b.dataset.v=v; b.disabled=S.players[p].isBot;
       b.onclick=()=>{ vib(15); onPick(p,v,b,false); }; box.appendChild(b); });
   });
-  if(S.players.filter(P=>!P.isBot).length===1) say(`${r.t[0]} ${r.start[0]+r.i}은`);
+  if(S.players.filter(P=>!P.isBot).length===1) 0;
   const t0=Date.now(); clearInterval(S.iv);
   S.iv=setInterval(() => { const left=Math.max(0,1-(Date.now()-t0)/r.ms); $$('.timer i').forEach(i=>i.style.width=(left*100)+'%'); }, 60);
   later(Math.round(r.ms/2), () => tone(2400,.04,'square',.12));
@@ -1693,7 +1749,7 @@ function showEnd(){
     const winNames = winners.map(memNames).join(', ');
     if(losers.length) html += `<div class="clapbox glass"><p>👏 <b>패자의 박수</b><br>${losers.map(x=>esc(x.P.name)).join(', ')}, 승자 <b>${winNames}</b>에게 큰 박수를 보내 주세요!</p>
       <button class="clapbtn" id="btnClap">👏 박수 보내기</button><div class="clapcount" id="clapCount"></div></div>`;
-    if(botLost) html += `<div class="clapbox glass"><p>🐰 토끼 친구가 박수를 보냅니다! 👏👏👏<br>"정말 잘하셨어요!"</p></div>`;
+    if(botLost) html += `<div class="clapbox glass"><p>${(S.bot||BOTS.rabbit).icon} ${(S.bot||BOTS.rabbit).name}가 박수를 보냅니다! 👏👏👏<br>"정말 잘하셨어요!"</p></div>`;
     if(wins.length && (losers.length || botLost)) html += `<div class="clapbox glass"><p>🙇 <b>승자의 답례</b><br>${wins.map(x=>esc(x.P.name)).join(', ')}, 박수에 인사로 답해 주세요</p>
       <button class="clapbtn bowbtn" id="btnBow">🙇 고맙습니다!</button><div class="clapcount" id="bowNote"></div></div>`;
   } else html += `<div class="clapbox glass"><p>🤝 서로에게 박수를 보내 주세요!</p><button class="clapbtn" id="btnClap">👏 박수 보내기</button><div class="clapcount" id="clapCount"></div></div>`;
@@ -1711,7 +1767,7 @@ function showEnd(){
   const masters=humans.filter(x=>x.P.mastered);
   if(masters.length){
     $('#levels').insertAdjacentHTML('afterbegin', `<div class="lvbox glass" style="--pc:#FFD60A"><div class="lvl">👑 최고 단계 완주!</div>
-      <div class="lvs"><b>${masters.map(x=>esc(x.P.name)).join(', ')}</b>님이 초1부터 고1·2까지 40단계를 모두 끝냈어요!<br>명예의 전당에 기록되었고, 더 어려운 단계는 다음 업그레이드에서 열립니다.</div></div>`);
+      <div class="lvs"><b>${masters.map(x=>esc(x.P.name)).join(', ')}</b>님이 초1부터 고1·2까지 43단계를 모두 끝냈어요!<br>명예의 전당에 기록되었고, 더 어려운 단계는 다음 업그레이드에서 열립니다.</div></div>`);
     later(2800, () => say(`${masters.map(x=>x.P.name).join(', ')}님, 최고 단계 완주를 축하합니다! 명예의 전당에 올랐어요`));
   } else if(humans.length===1) later(2800, () => say(`${humans[0].P.name}님의 지금 단계는 ${spokenLevel(humans[0].P.idx)}입니다`));
   const ebr=$('#btnEndReview'), ebs=$('#btnEndSimilar'); ebr.style.display='none'; ebs.style.display='none';
@@ -1742,7 +1798,7 @@ function showRecords(){
       <span>${h.sides.map(sd=>`${sd.win?'🏆 ':''}<b>${esc(sd.name)}</b>${sd.members.length>1?` (${sd.members.map(m=>esc(m.name)).join('·')})`:''} ${sd.score}점`).join(' : ')}</span></div>`).join('')
     : '<p>최근 경기가 없어요.</p>';
   const hall=load(STORE.hall,[]);
-  $('#recHall').innerHTML = `<h3 class="step">👑 명예의 전당 (40단계 완주)</h3><div class="hist glass">${hall.length
+  $('#recHall').innerHTML = `<h3 class="step">👑 명예의 전당 (43단계 완주)</h3><div class="hist glass">${hall.length
     ? hall.map((h,i)=>`<div class="hrow"><span>${i+1}등</span><b>${esc(h.name)}</b>${h.rel&&h.rel!==h.name?`<span class="hmode">${esc(h.rel)}</span>`:''}<span class="hdate">${fmtDate(h.t)} 완주 · ${h.games}판만에</span></div>`).join('')
     : '<p>아직 완주한 사람이 없어요. 첫 주인공에 도전해 보세요! (고1·2 · 4단계에서 5번 연속 정답)</p>'}</div>`;
   $$('.dbtn').forEach(b => b.onclick = () => showDetail(b.dataset.name));
@@ -1834,7 +1890,7 @@ function showDetail(name){
     : '<p>아직 뚜렷하게 막히는 곳이 없어요! (같은 단계 문제를 3개 이상 풀면 분석돼요)</p>');
   const last=tl.slice(-20);
   h+=sec('📈 수준 변화 (최근 경기)', last.length
-    ? `<div class="lvchart">${last.map(g=>`<div class="${g.res==='win'?'win':''}" style="height:${Math.max(6,(g.to+1)/LADDER.length*100)}%" title="${fmtDate(g.t)}"><span>${gradeName(gradeOf(g.to))}-${g.to%4+1}</span></div>`).join('')}</div>
+    ? `<div class="lvchart">${last.map(g=>`<div class="${g.res==='win'?'win':''}" style="height:${Math.max(6,(g.to+1)/LADDER.length*100)}%" title="${fmtDate(g.t)}"><span>${gradeName(gradeOf(g.to))}-${stepOf(g.to)+1}</span></div>`).join('')}</div>
        <p style="color:#CFE3FF;font-size:.95rem">막대 높이 = 경기가 끝났을 때 수준, 초록 = 이긴 경기</p>` : '<p>경기 기록이 없어요.</p>');
   h+=sec('수준별 기록', Object.keys(lv).length ? head+Object.keys(lv).map(Number).sort((a,b)=>a-b).map(k=>aggRow(levelLabel(k), LEVEL_NAMES[k], lv[k])).join('') : '<p>기록 없음</p>');
   h+=sec('계산 유형별 기록', Object.keys(cat).length ? head+Object.entries(cat).sort((a,b)=>b[1].n-a[1].n).map(([k,a])=>aggRow(k,'',a)).join('') : '<p>기록 없음</p>');
@@ -1861,7 +1917,7 @@ $('#btnDetailBack').onclick = showRecords;
 /* ================= 토끼 속도 · 오답 노트 ================= */
 // 토끼 친구는 사람의 최근 평균 답 시간의 1.3배 정도로 답합니다 (최소 4초, 최대 20초)
 function botDelay(){ const pc=S.pace||[]; const avg=pc.length ? pc.reduce((a,b)=>a+b,0)/pc.length : 8000;
-  const bm=Math.min(20000, Math.max(4000, avg*1.3)); return R(Math.round(bm*0.75), Math.round(bm*1.3)); }
+  const b=S.bot||BOTS.rabbit, bm=Math.min(b.max, Math.max(b.min, avg*b.speed)); return R(Math.round(bm*0.8), Math.round(bm*1.25)); }
 function seedPace(){ const H=S.players.filter(P=>!P.isBot); if(H.length!==1) return []; const pr=load(STORE.prof,{})[H[0].name];
   if(!pr || !pr.lv) return []; let ms=0, mc=0; Object.values(pr.lv).forEach(a=>{ ms+=a.ms||0; mc+=a.mc||0; }); return mc ? [ms/mc] : []; }
 const wq = (q, lv) => ({text:q.text, full:!!q.full, answer:q.answer, choices:[...q.choices], lv, c:q.cat||catOf(q.text), t:Date.now()});
@@ -1903,7 +1959,7 @@ function reviewNext(){
   $('#panel0 .badge').textContent = w.sim ? `🧩 비슷한 문제 ${w.no}/5` : `📕 틀린 문제 ${RV.list.slice(0,RV.i+1).filter(x=>!x.sim).length}`;
   setSub(0, w.sim ? `${levelLabel(w.lv)} · 앞 문제와 같은 유형` : `${levelLabel(w.lv)} · 전에 ${w.n||1}번 틀린 문제`);
   $('#roundInfo').textContent=`${RV.i+1}/${RV.list.length} · 한 번에 맞힘 ${RV.first}`; $('#btnSkip').disabled=false;
-  sWhoosh(); say(speakable(S.qText[0]));
+  sWhoosh();
 }
 function pickReview(p,v,btn){
   if(!S.active) return; const RV=S.review, w=RV.list[RV.i];
@@ -1961,7 +2017,7 @@ const FBQ=[
   {k:'fun', q:'재미있었나요?', o:['😀 아주 재미있어요','🙂 재미있어요','😐 보통이에요','🙁 별로예요']},
   {k:'diff', q:'문제 난이도는?', o:['너무 쉬워요','조금 쉬워요','딱 좋아요','조금 어려워요','너무 어려워요']},
   {k:'size', q:'글씨와 버튼 크기는?', o:['작아요','딱 좋아요','커요']},
-  {k:'best', q:'가장 좋았던 놀이 (여러 개 가능)', multi:true, o:['숫자 탁구','구구단 번개','숫자 사냥','소리 숫자 기억','구구단 박자','오답 복습','팀전','기록 분석']},
+  {k:'best', q:'가장 좋았던 놀이 (여러 개 가능)', multi:true, o:['빠른 계산 경쟁','구구단 번개','숫자 사냥','소리 숫자 기억','구구단 박자','오답 복습','팀전','기록 분석']},
   {k:'src', q:'어떻게 알게 되셨나요?', o:['수학의 지름길 블로그','지에스몽 블로그','유튜브','가족·지인 소개','기타']},
   {k:'again', q:'또 하고 싶으세요?', o:['네','아마도요','아니요']}
 ];
