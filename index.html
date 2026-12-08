@@ -472,7 +472,7 @@
 
 <script>
 /* ================= 버전 · 구글 폼 연결 ================= */
-const APP_VERSION = 'v1.5.0 (2026-12-08)';
+const APP_VERSION = 'v1.5.1 (2026-12-08)';
 const KAKAO_OPENCHAT = 'https://pf.kakao.com/_WCVeX';   // 카카오톡 채널 '수학퍼즐게임' (검색 ID 수학의지름길). 오픈채팅을 만들면 그 링크로 바꿔도 됨
 const CFG = {
   // 의견 설문 폼: "가족 퍼즐 숫자 게임 - 의견 (수학의 지름길)" (원장님 구글 계정)
@@ -2073,7 +2073,7 @@ function sendForm(cfg, data){
   fetch(cfg.action, {method:'POST', mode:'no-cors', body:fd}).catch(()=>{}); return true;
 }
 function sendLogs(dur){
-  if(!S.opt.share || !CFG.log.action) return;
+  if(/[?&]notrack/.test(location.search) || !S.opt.share || !CFG.log.action) return;   // v1.5.1: 시험 모드(?notrack)는 결과도 보내지 않음
   const hum=S.players.filter(P=>!P.isBot);
   hum.forEach(P => { const st=pstat(P), c={}; P.log.forEach(l=>{ if(l.r!=='ok') c[l.c]=(c[l.c]||0)+1; });
     const weak=Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>x[0]).join(', ');
