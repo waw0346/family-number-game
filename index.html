@@ -10,7 +10,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="수학의 지름길">
 <meta property="og:title" content="가족 퍼즐 숫자 게임 · 수학의 지름길">
-<meta property="og:description" content="개인정보에 안전한, 온 가족이 즐기는 수학퍼즐 가족게임. 다운로드·설치 없이, 개인정보 노출 없이, 온 가족이 수학을 즐겁게. 초1~고1·2 43단계, 평생 무료">
+<meta property="og:description" content="개인정보에 안전한, 온 가족이 즐기는 수학퍼즐 가족게임. 다운로드·설치 없이, 개인정보 노출 없이, 온 가족이 수학을 즐겁게. 초1~고1·2 53단계, 평생 무료">
 <meta property="og:image" content="https://waw0346.github.io/family-number-game/og.png">
 <meta property="og:url" content="https://waw0346.github.io/family-number-game/">
 <meta name="twitter:card" content="summary_large_image">
@@ -355,7 +355,7 @@
   </div>
 
   <h3 class="step" id="nameStep">③ 이름(이니셜도 좋아요)과 수준</h3>
-  <p class="hint">어르신은 <b>초3이나 초4</b>로 시작해 보세요. 초1부터 고1·2(지수·로그·삼각함수)까지 모두 43단계이고, 실력에 맞게 저절로 오르내리며 다음에는 이어서 할 수 있어요.</p>
+  <p class="hint">어르신은 <b>초3이나 초4</b>로 시작해 보세요. 초1부터 고1·2(지수·로그·삼각함수)까지 모두 53단계이고, 실력에 맞게 저절로 오르내리며 다음에는 이어서 할 수 있어요.</p>
   <div id="combos"></div>
   <div class="players" id="cards"></div>
   <datalist id="nameList"></datalist>
@@ -472,7 +472,7 @@
 
 <script>
 /* ================= 버전 · 구글 폼 연결 ================= */
-const APP_VERSION = 'v1.4.0 (2026-12-01)';
+const APP_VERSION = 'v1.5.0 (2026-12-08)';
 const KAKAO_OPENCHAT = 'https://pf.kakao.com/_WCVeX';   // 카카오톡 채널 '수학퍼즐게임' (검색 ID 수학의지름길). 오픈채팅을 만들면 그 링크로 바꿔도 됨
 const CFG = {
   // 의견 설문 폼: "가족 퍼즐 숫자 게임 - 의견 (수학의 지름길)" (원장님 구글 계정)
@@ -521,16 +521,16 @@ const div = (a,b) => Q(`${a*b} ${D} ${a}`, b, [b+1, a]);                 // (a×
 
 /* ================= 학년별 단계 사다리 (6학년 × 4단계 = 24단계) ================= */
 const GRADE_DESC = {
-  1:'5단계: 덧셈 → 뺄셈 → 받아올림·받아내림 → 구구단 2단 → 구구단 3단 (숫자 기억 4자리)',
-  2:'5단계: 두 자리 덧셈 → 두 자리 뺄셈 → 구구단 2~5단 → 6~9단 → 구구단 전체 (숫자 기억 5자리)',
-  3:'5단계: 세 자리 덧셈·뺄셈 → 구구단 전체 → 두 자리 × 한 자리 → 곱셈·나눗셈 (숫자 기억 6자리)',
-  4:'혼합 계산: 곱셈·나눗셈 먼저! (예: 3 + 4 × 5)',
-  5:'3~4자리 혼합 계산 (예: 1000 − 25 × 8)',
-  6:'분수 계산, 정수(음수) 계산, 도형의 넓이 (삼각형·사다리꼴·원 등)',
-  7:'중1: 정수 계산, 거듭제곱·식의 값, 일차방정식, 입체도형 부피',
-  8:'중2: 지수법칙·부등식, 연립방정식, 연립방정식 활용(문장제), 일차함수',
-  9:'중3: 제곱근·곱셈공식, 인수분해, 피타고라스 정리, 이차방정식·이차함수',
-  10:'고1·2: 지수·지수방정식, 로그·로그방정식, 삼각함수의 값, 삼각함수 그래프·방정식'
+  1:'6단계: 덧셈 → 뺄셈 → 받아올림·받아내림 → 구구단 2단 → 구구단 3단 → 수 규칙(짝수·홀수 찾기) (숫자 기억 4자리)',
+  2:'6단계: 두 자리 덧셈 → 두 자리 뺄셈 → 구구단 2~5단 → 6~9단 → 구구단 전체 → 수 규칙(3의 배수 찾기) (숫자 기억 5자리)',
+  3:'6단계: 세 자리 덧셈 → 세 자리 뺄셈 → 구구단 전체 → 두 자리 × 한 자리 → 곱셈·나눗셈 → 수 규칙(7의 배수 찾기) (숫자 기억 6자리)',
+  4:'혼합 계산: 곱셈·나눗셈 먼저! (예: 3 + 4 × 5) → 수 규칙(11의 배수 찾기)',
+  5:'3~4자리 혼합 계산 (예: 1000 − 25 × 8) → 수 규칙(13의 배수 찾기)',
+  6:'분수 계산, 정수(음수) 계산, 도형의 넓이 → 수 규칙(17·19의 배수 찾기)',
+  7:'중1: 정수 계산, 거듭제곱·식의 값, 일차방정식, 입체도형 부피 → 수 규칙(서로소·약수·제곱수·소수 찾기)',
+  8:'중2: 지수법칙·부등식, 연립방정식, 문장제, 일차함수 → 수 규칙(소수·제곱수·나머지)',
+  9:'중3: 제곱근·곱셈공식, 인수분해, 피타고라스, 이차방정식·이차함수 → 수 규칙(제곱근·세제곱수·서로소)',
+  10:'고1·2: 지수·로그, 삼각함수의 값·그래프·방정식 → 수 규칙(거듭제곱·로그)'
 };
 const LADDER = [
   // 초1: 1~2자리 수
@@ -780,7 +780,52 @@ const G3_5 = [
   () => Math.random()<.6 ? mul(R(11,99), R(2,9)) : div(R(2,9), R(11,30))                  // 5 두 자리 × 한 자리 + 나눗셈
 ];
 { const OLD=LADDER.slice(); LADDER.length=0; LADDER.push(...G1_5, ...G2_5, ...G3_5, ...OLD.slice(12)); }
-const GRADE_STEPS=[5,5,5,4,4,4,4,4,4,4], GRADE_START=[0,5,10,15,19,23,27,31,35,39];
+// v1.5.0 (2026-12-08 원장님 지시): 학년마다 마지막에 '수 규칙' 단계(짝수·홀수, 배수, 서로소, 약수, 제곱수 찾기)를 하나씩 더함 → 전체 53단계
+const S43_STEPS=[5,5,5,4,4,4,4,4,4,4], S43_START=[0,5,10,15,19,23,27,31,35,39];
+const gcdN=(a,b)=>{ while(b){ [a,b]=[b,a%b]; } return a; };
+const primeN = n => { if(n<2) return false; for(let i=2;i*i<=n;i++) if(n%i===0) return false; return true; };
+const sqN = v => Number.isInteger(Math.sqrt(v)), cbN = v => Math.round(Math.cbrt(v))**3===v;
+const powOf = (b,v) => { if(v<b) return false; while(v%b===0) v/=b; return v===1; };
+const wa = n => [2,4,5,9].includes(n%10) ? '와' : '과';   // 숫자 뒤 조사 (12와, 18과)
+// '조건에 맞는 수 하나 + 아닌 수 셋' 4지선다. not=true면 '아닌 것' 하나를 고르는 문제
+function ruleQ(text, isT, lo, hi, near=[1,-1,2,-2,3,-3], not=false){
+  const T=[], F=[]; for(let v=lo; v<=hi; v++) (isT(v)?T:F).push(v);
+  const good = not ? F : T, bad = not ? T : F, okBad = v => v>=lo && v<=hi && (not ? isT(v) : !isT(v));
+  const a=pick(good), set=new Set();
+  shuffle(near.map(o=>a+o)).forEach(v => { if(set.size<2 && okBad(v)) set.add(v); });
+  let g=0; while(set.size<3 && g++<500){ const v=pick(bad); if(v!==a) set.add(v); }
+  return {text, full:true, answer:N(a), choices:shuffle([a,...set]).map(N), cat:'수 규칙'};
+}
+const RULE = {
+  1: () => Math.random()<.5 ? ruleQ('짝수는 어느 것?', v=>v%2===0, 1, 20) : ruleQ('홀수는 어느 것?', v=>v%2===1, 1, 20),
+  2: () => { const r=Math.random(); return r<.55 ? ruleQ('3의 배수는?', v=>v%3===0, 1, 40) : r<.8 ? ruleQ('3의 배수가 아닌 것은?', v=>v%3===0, 3, 36, [1,-1,2,-2], true)
+                                    : (Math.random()<.5 ? ruleQ('짝수는 어느 것?', v=>v%2===0, 11, 50) : ruleQ('홀수는 어느 것?', v=>v%2===1, 11, 50)); },
+  3: () => Math.random()<.7 ? ruleQ('7의 배수는?', v=>v%7===0, 1, 100, [1,-1,2,-2,10,-10]) : ruleQ('7의 배수가 아닌 것은?', v=>v%7===0, 7, 98, [1,-1,3,-3], true),
+  4: () => Math.random()<.7 ? ruleQ('11의 배수는?', v=>v%11===0, 10, 200, [1,-1,10,-10,2,-2]) : ruleQ('11의 배수가 아닌 것은?', v=>v%11===0, 11, 198, [1,-1,10,-10], true),
+  5: () => Math.random()<.7 ? ruleQ('13의 배수는?', v=>v%13===0, 10, 200, [1,-1,3,-3,10,-10]) : ruleQ('13의 배수가 아닌 것은?', v=>v%13===0, 13, 195, [1,-1,2,-2], true),
+  6: () => { const k=pick([17,19]); return Math.random()<.7 ? ruleQ(k+'의 배수는?', v=>v%k===0, 10, 300, [1,-1,2,-2,10,-10]) : ruleQ(k+'의 배수가 아닌 것은?', v=>v%k===0, k, k*15, [1,-1,2,-2], true); },
+  7: () => { const r=Math.random();
+    if(r<.35){ const n=pick([12,15,18,20,24,30]); return ruleQ(n+wa(n)+' 서로소인 수는?', v=>gcdN(v,n)===1, 2, 40); }
+    if(r<.65){ const n=pick([24,36,48,60,72]); return ruleQ(n+'의 약수는?', v=>n%v===0, 2, n-1); }
+    if(r<.85) return ruleQ('제곱수는?', sqN, 10, 150);
+    return ruleQ('소수는?', primeN, 10, 60); },
+  8: () => { const r=Math.random();
+    if(r<.4) return ruleQ('소수는?', primeN, 20, 100);
+    if(r<.7) return ruleQ('제곱수는?', sqN, 50, 300, [1,-1,2,-2,10,-10]);
+    const k=pick([3,4,5]), m=R(1,k-1); return ruleQ(k+'로 나누면 나머지가 '+m+'인 수는?', v=>v%k===m, 10, 80); },
+  9: () => { const r=Math.random();
+    if(r<.4) return ruleQ('√□ 가 자연수가 되는 □는?', sqN, 50, 400, [1,-1,4,-4,10,-10]);
+    if(r<.7) return ruleQ('세제곱수는? (예: 2×2×2)', cbN, 2, 220, [1,-1,2,-2,9,-9]);
+    const n=pick([36,42,45,56,60]); return ruleQ(n+wa(n)+' 서로소인 수는?', v=>gcdN(v,n)===1, 10, 70); },
+  10: () => { const r=Math.random();
+    if(r<.35) return ruleQ('2의 거듭제곱은?', v=>powOf(2,v), 8, 1100, [2,-2,4,-4,8,-8]);
+    if(r<.65) return ruleQ('log₂ x 가 자연수인 x는?', v=>powOf(2,v), 2, 600, [2,-2,4,-4]);
+    return ruleQ('log₃ x 가 자연수인 x는?', v=>powOf(3,v), 3, 800, [3,-3,6,-6,1,-1]); }
+};
+const GRADE_STEPS=[6,6,6,5,5,5,5,5,5,5], GRADE_START=[0,6,12,18,23,28,33,38,43,48];
+{ const OLD=LADDER.slice(); LADDER.length=0;
+  for(let g=1; g<=10; g++){ const s0=S43_START[g-1], prev=OLD.slice(s0, s0+S43_STEPS[g-1]);
+    LADDER.push(...prev, () => Math.random()<.75 ? RULE[g]() : pick(prev)()); } }   // 수 규칙 75% + 그 학년 복습 25%
 const gradeOf = idx => { let g=1; for(let k=1;k<GRADE_START.length;k++) if(idx>=GRADE_START[k]) g=k+1; return g; };
 const stepOf = idx => idx-GRADE_START[gradeOf(idx)-1];
 const isLastStep = idx => stepOf(idx)===GRADE_STEPS[gradeOf(idx)-1]-1;
@@ -796,6 +841,17 @@ const mapOldIdx = o => (typeof o!=='number' || o<0) ? o : o<12 ? Math.floor(o/4)
   const Hh=JSON.parse(localStorage.getItem('fnpg_history')||'null');
   if(Hh){ Hh.forEach(h=>(h.sides||[]).forEach(sd=>(sd.members||[]).forEach(m=>{ m.from=mapOldIdx(m.from); m.to=mapOldIdx(m.to); }))); localStorage.setItem('fnpg_history', JSON.stringify(Hh)); }
   localStorage.setItem('fng_ladder43','1'); }catch(e){} })();
+const map53 = o => { if(typeof o!=='number' || o<0) return o; let g=0; for(let k=1;k<10;k++) if(o>=S43_START[k]) g=k; return GRADE_START[g] + (o-S43_START[g]); };
+(function migrate53(){ try{ if(localStorage.getItem('fng_ladder53')) return;
+  const P=JSON.parse(localStorage.getItem('fnpg_profiles')||'null');
+  if(P){ Object.values(P).forEach(pr => { if(!pr) return; pr.idx=map53(pr.idx); pr.best=map53(pr.best);
+      if(pr.lv){ const nl={}; Object.entries(pr.lv).forEach(([k,v])=>{ nl[isNaN(+k)?k:map53(+k)]=v; }); pr.lv=nl; }
+      (pr.raw||[]).forEach(r=>{ r.lv=map53(r.lv); }); (pr.wrong||[]).forEach(w=>{ w.lv=map53(w.lv); });
+      (pr.tl||[]).forEach(t=>{ t.from=map53(t.from); t.to=map53(t.to); }); });
+    localStorage.setItem('fnpg_profiles', JSON.stringify(P)); }
+  const Hh=JSON.parse(localStorage.getItem('fnpg_history')||'null');
+  if(Hh){ Hh.forEach(h=>(h.sides||[]).forEach(sd=>(sd.members||[]).forEach(m=>{ m.from=map53(m.from); m.to=map53(m.to); }))); localStorage.setItem('fnpg_history', JSON.stringify(Hh)); }
+  localStorage.setItem('fng_ladder53','1'); }catch(e){} })();
 const gradeName = g => g<=6 ? `초${g}` : g<=9 ? `중${g-6}` : '고1·2';
 const levelLabel = idx => `${gradeName(gradeOf(idx))} · ${stepOf(idx)+1}단계`;
 const spokenLevel = idx => { const g=gradeOf(idx); return (g<=6 ? `초등 ${g}학년` : g<=9 ? `중학교 ${g-6}학년` : '고등학교') + ` ${stepOf(idx)+1}단계`; };
@@ -831,9 +887,18 @@ function huntSet(title, sub, isT, lo, hi){
 const huntPrime = () => huntSet('소수를 모두 찾으세요', '1과 자기 자신으로만 나누어떨어지는 수', isPrime, 2, 50);
 function genHunt(p){
   const g=gradeOf(S.players[p].idx);
-  if(g>=7){ const r=Math.random(); if(r<.4) return huntPrime();
+  if(g===7){ const r=Math.random(); if(r<.3){ const n=pick([12,18,20,24,30]); return huntSet(`${n}${[2,4,5,9].includes(n%10)?'와':'과'} 서로소인 수를 모두 찾으세요`, '최대공약수가 1인 수', v=>gcdN(v,n)===1, 2, 40); }
+    if(r<.6){ const n=pick([36,48,60]); return huntSet(`${n}의 약수를 모두 찾으세요`, `${n}을 나누어떨어지게 하는 수`, v=>n%v===0, 2, n); }
+    if(r<.85) return huntSet('제곱수를 모두 찾으세요','같은 수를 두 번 곱한 수 (예: 7 × 7)', v=>Number.isInteger(Math.sqrt(v)), 2, 100);
+    return huntPrime(); }
+  if(g>=8){ const r=Math.random(); if(r<.4) return huntPrime();
     if(r<.7) return huntSet('제곱수를 모두 찾으세요','같은 수를 두 번 곱한 수 (예: 7 × 7)', v=>Number.isInteger(Math.sqrt(v)), 2, 100);
     return huntSet('2의 거듭제곱을 모두 찾으세요','2를 여러 번 곱한 수', v=>(v&(v-1))===0, 2, 130); }
+  if(g===2 && Math.random()<.6) return huntSet('3의 배수를 모두 찾으세요', '3으로 나누어떨어지는 수 (3, 6, 9 …)', v=>v%3===0, 1, 40);
+  if(g===3 && Math.random()<.6) return huntSet('7의 배수를 모두 찾으세요', '7로 나누어떨어지는 수 (7, 14, 21 …)', v=>v%7===0, 1, 80);
+  if(g===4 && Math.random()<.6) return huntSet('11의 배수를 모두 찾으세요', '11로 나누어떨어지는 수 (11, 22, 33 …)', v=>v%11===0, 2, 130);
+  if(g===5 && Math.random()<.5) return huntSet('13의 배수를 모두 찾으세요', '13으로 나누어떨어지는 수 (13, 26, 39 …)', v=>v%13===0, 2, 150);
+  if(g===6 && Math.random()<.6){ const k=pick([17,19]); return huntSet(`${k}의 배수를 모두 찾으세요`, `${k}로 나누어떨어지는 수 (${k}, ${k*2}, ${k*3} …)`, v=>v%k===0, 2, k*10); }
   if(g<=2){ return Math.random()<.5 ? huntSet('짝수를 모두 찾으세요','2로 나누어떨어지는 수 (둘씩 짝이 되는 수)', v=>v%2===0, 1, 30)
                                     : huntSet('홀수를 모두 찾으세요','2로 나누면 하나가 남는 수', v=>v%2===1, 1, 30); }
   if(g===3){ const k=R(3,9); return huntSet(`${k}단에 나오는 수를 찾으세요`, `${k} × 1 부터 ${k} × 9 까지`, v=>v%k===0 && v<=k*9, 2, k*9); }
@@ -1191,7 +1256,7 @@ function renderSetup(){
   $('#fmtBox').style.display = '';
   $('#fmtTitle').textContent = SETUP.n===1 ? '② 상대 친구 고르기' : SETUP.n>=3 ? '② 경기 방식과 팀 색' : '② 팀 색 고르기';
   $('#fmtRow').style.display = (SETUP.n>=3 || SETUP.n===1) ? '' : 'none';
-  if(SETUP.n===1){ SETUP.bot = SETUP.bot || (load(STORE.setup,{})||{}).bot || 'rabbit';
+  if(SETUP.n===1){ SETUP.bot = SETUP.bot || (load(STORE.setup,{})||{}).bot || 'turtle';
     $('#fmtRow').innerHTML = Object.entries(BOTS).map(([k,b]) => `<button class="tog${SETUP.bot===k?' sel':''}" data-b="${k}">${b.icon} ${b.name}<br><small>${b.desc}</small></button>`).join('');
     $$('#fmtRow .tog').forEach(b => b.onclick = () => { SETUP.bot=b.dataset.b; renderSetup(); }); }
   $('#nameStep').textContent = '③ 이름(이니셜도 좋아요)과 수준';
@@ -1203,7 +1268,7 @@ function renderSetup(){
 }
 const BOTS={rabbit:{name:'토끼 친구', icon:'🐰', desc:'빠르고 정확해요 (도전!)', speed:.9, acc:.9, min:2500, max:15000},
             turtle:{name:'거북이 친구', icon:'🐢', desc:'느긋하고 가끔 틀려요 (편하게)', speed:1.8, acc:.6, min:6000, max:25000}};
-const curBot = () => BOTS[(SETUP && SETUP.bot) || 'rabbit'] || BOTS.rabbit;
+const curBot = () => BOTS[(SETUP && SETUP.bot) || 'turtle'] || BOTS.turtle;
 function updateFmtHint(){
   if(SETUP.n<2){ $('#fmtHint').textContent = SETUP.n===1 ? `${curBot().icon} ${curBot().name}와 겨뤄요. ${curBot().desc}` : ''; return; }
   const smallScr = Math.min(innerWidth, innerHeight) < 600;
@@ -1305,7 +1370,7 @@ function startGame(){
   const n=S.players.length;
   S.q=Array(n).fill(null); S.qText=Array(n).fill(''); S.locked=Array(n).fill(false); S.done=Array(n).fill(false); S.peekUsed=Array(n).fill(false);
   buildGame();
-  S.round=1; S.lastEv=0; S.t0=Date.now(); S.first=null; S.review=null; S.reviewMode=false; S.pace=seedPace();
+  S.round=1; S.lastEv=0; S.t0=Date.now(); S.quit=false; S.quitSent=false; S.first=null; S.review=null; S.reviewMode=false; S.pace=seedPace();
   S.relLabel=S.players.filter(P=>!P.isBot && P.rel && P.rel!=='기타').map(P=>P.rel).join('·');
   show('game'); keepAwake();
   track('▶ 경기 시작', {rel:S.modeLabel, n:S.players.filter(P=>!P.isBot).length, what:S.players.filter(P=>!P.isBot).map(P=>levelLabel(P.idx)).join(' / ')});
@@ -1638,7 +1703,12 @@ function toast(msg){ const t=$('#saveToast'); t.textContent=msg; t.style.display
 const inGame = () => $('#game').classList.contains('active') && S.phase!=='end' && S.phase!=='idle';
 const answeredAny = () => S.players.some(P=>!P.isBot && ((P.log&&P.log.length)||(P.evlog&&P.evlog.length)));
 // 게임을 기록과 함께 끝내기. then: 끝 화면 대신 보여 줄 화면(기록 보기·의견)
+function quitTrack(kind){ if(!S || S.quitSent || !S.t0) return; S.quitSent=true; if(kind.startsWith('🏁')) S.quit=true;
+  const hum=S.players.filter(P=>!P.isBot);
+  track(kind, {rel:S.modeLabel, n:hum.length, dur:Math.round((Date.now()-S.t0)/1000),
+    what:`${S.round||0}라운드 · `+hum.map(P=>`${levelLabel(P.idx)} 정답 ${P.correct||0}`).join(' / ')}); }
 function finishNow(then){
+  if(inGame()) quitTrack('🏁 중도 종료');
   $('#ov').classList.remove('show');
   if(S.phase==='review' && S.review){ reviewEnd(); if(then) then(); return; }
   newPhase(); S.phase='end';
@@ -1767,7 +1837,7 @@ function showEnd(){
   const masters=humans.filter(x=>x.P.mastered);
   if(masters.length){
     $('#levels').insertAdjacentHTML('afterbegin', `<div class="lvbox glass" style="--pc:#FFD60A"><div class="lvl">👑 최고 단계 완주!</div>
-      <div class="lvs"><b>${masters.map(x=>esc(x.P.name)).join(', ')}</b>님이 초1부터 고1·2까지 43단계를 모두 끝냈어요!<br>명예의 전당에 기록되었고, 더 어려운 단계는 다음 업그레이드에서 열립니다.</div></div>`);
+      <div class="lvs"><b>${masters.map(x=>esc(x.P.name)).join(', ')}</b>님이 초1부터 고1·2까지 53단계를 모두 끝냈어요!<br>명예의 전당에 기록되었고, 더 어려운 단계는 다음 업그레이드에서 열립니다.</div></div>`);
     later(2800, () => say(`${masters.map(x=>x.P.name).join(', ')}님, 최고 단계 완주를 축하합니다! 명예의 전당에 올랐어요`));
   } else if(humans.length===1) later(2800, () => say(`${humans[0].P.name}님의 지금 단계는 ${spokenLevel(humans[0].P.idx)}입니다`));
   const ebr=$('#btnEndReview'), ebs=$('#btnEndSimilar'); ebr.style.display='none'; ebs.style.display='none';
@@ -1798,7 +1868,7 @@ function showRecords(){
       <span>${h.sides.map(sd=>`${sd.win?'🏆 ':''}<b>${esc(sd.name)}</b>${sd.members.length>1?` (${sd.members.map(m=>esc(m.name)).join('·')})`:''} ${sd.score}점`).join(' : ')}</span></div>`).join('')
     : '<p>최근 경기가 없어요.</p>';
   const hall=load(STORE.hall,[]);
-  $('#recHall').innerHTML = `<h3 class="step">👑 명예의 전당 (43단계 완주)</h3><div class="hist glass">${hall.length
+  $('#recHall').innerHTML = `<h3 class="step">👑 명예의 전당 (53단계 완주)</h3><div class="hist glass">${hall.length
     ? hall.map((h,i)=>`<div class="hrow"><span>${i+1}등</span><b>${esc(h.name)}</b>${h.rel&&h.rel!==h.name?`<span class="hmode">${esc(h.rel)}</span>`:''}<span class="hdate">${fmtDate(h.t)} 완주 · ${h.games}판만에</span></div>`).join('')
     : '<p>아직 완주한 사람이 없어요. 첫 주인공에 도전해 보세요! (고1·2 · 4단계에서 5번 연속 정답)</p>'}</div>`;
   $$('.dbtn').forEach(b => b.onclick = () => showDetail(b.dataset.name));
@@ -2008,7 +2078,7 @@ function sendLogs(dur){
   hum.forEach(P => { const st=pstat(P), c={}; P.log.forEach(l=>{ if(l.r!=='ok') c[l.c]=(c[l.c]||0)+1; });
     const weak=Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>x[0]).join(', ');
     sendForm(CFG.log, {ver:APP_VERSION, mode:S.modeLabel, n:hum.length, rel:P.rel||'', start:levelLabel(P.startIdx), end:levelLabel(P.idx),
-      result:{win:'승',lose:'패',draw:'무'}[P.result]||'', acc:st.acc, avg:st.avg?(st.avg/1000).toFixed(1):'', dur:Math.round(dur/1000),
+      result:({win:'승',lose:'패',draw:'무'}[P.result]||'')+(S.quit?' (중도 종료)':''), acc:st.acc, avg:st.avg?(st.avg/1000).toFixed(1):'', dur:Math.round(dur/1000),
       ev:`${P.evOk}/${P.evTry}`, weak, dev:deviceInfo(), q:P.log.length}); });
 }
 const FBQ=[
@@ -2083,7 +2153,7 @@ $('#btnEndRecords').onclick = showRecords;
 $('#btnRecBack').onclick = () => { renderSetup(); show('start'); };
 $('#btnQuit').onclick = () => { newPhase(); S.phase='idle'; $('#ov').classList.remove('show'); renderSetup(); show('start'); };
 $('#btnSkip').onclick = () => { if(S.phase==='review'){ S.review.i++; reviewNext(); return; } if(S.phase==='normal'){ if(S.active) finalizeRound(); S.round++; newRound(); } };
-initSetup((load(STORE.setup,null)||{}).n || 2);
+initSetup((load(STORE.setup,null)||{}).n || 1);   // v1.5.0: 처음 온 분은 '나 혼자 + 거북이 친구'
 
 /* ================= 방문·관심도 기록 (v1.3.0, 2026-12-01 원장님 지시) =================
    이름·연락처 없이 '방문, 경기 시작, 버튼 클릭, 머문 시간'만 익명 경기 통계 시트(시트2)에 한 줄씩 남긴다.
@@ -2114,7 +2184,7 @@ document.addEventListener('click', e => { const el=e.target.closest('button, a')
     || (el.classList.contains('kakao') ? '카카오톡 채널' : '') || (el.dataset.ev ? '돌발 체험: '+el.textContent.trim() : '') || (el.dataset.n ? '인원 '+el.dataset.n+'명' : '');
   if(!name || VISIT.sentClick[name]) return; VISIT.sentClick[name]=1; track('👆 클릭', {what:name}); }, true);
 // 머문 시간: 화면을 떠날 때 한 번
-let LEFT=false; function sendStay(){ if(LEFT) return; LEFT=true; const sec=Math.round((Date.now()-T0)/1000);
+let LEFT=false; function sendStay(){ if(LEFT) return; LEFT=true; try{ if(inGame()) quitTrack('🚪 경기 중 나감'); }catch(e){} const sec=Math.round((Date.now()-T0)/1000);
   track('⏱ 머문 시간', {dur:sec, what: S.round ? `경기 ${S.round}라운드까지` : '경기 안 함', rel:VISIT.again}); }
 document.addEventListener('visibilitychange', () => { if(document.visibilityState==='hidden') sendStay(); });
 window.addEventListener('pagehide', sendStay);
