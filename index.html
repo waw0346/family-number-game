@@ -191,6 +191,14 @@
   #ov .oi{font-size:28vmin; line-height:1; animation:pop .5s ease-out}
   #ov .ot{font-size:clamp(2.6rem,12vw,5.5rem); font-weight:900; color:#FFD60A; text-shadow:0 5px 0 #8A6A00,0 10px 30px rgba(0,0,0,.6)}
   #ov .os{font-size:clamp(1.2rem,5.4vw,2rem); font-weight:700; margin-top:10px; padding:0 16px}
+  /* v1.9.0 돌발 퀴즈 경보: 빨간 테두리 깜박임 · '⚠ 돌발 퀴즈!' 띠 · 걸린 점수 · 3·2·1 */
+  #ov.ev{box-shadow:inset 0 0 0 1.4vmin #FF3B3B; animation:ovflash .3s steps(2) 3, evedge .5s steps(2) 4}
+  @keyframes evedge{50%{box-shadow:inset 0 0 0 1.4vmin rgba(255,59,59,0)}}
+  #ov .owarn{display:none; font-size:clamp(1.1rem,5vw,1.8rem); font-weight:900; color:#fff; background:#E03131; padding:4px 18px; border-radius:99px; margin-bottom:6px; letter-spacing:.04em}
+  #ov.ev .owarn{display:block}
+  #ov .orv{font-size:clamp(1.1rem,5vw,1.8rem); font-weight:900; color:#FF8A3D; margin-top:10px; padding:0 16px; word-break:keep-all}
+  #ov .ocd{font-size:clamp(2.4rem,14vw,5rem); font-weight:900; color:#fff; min-height:1.2em; margin-top:4px}
+  #ov .ocd.go{animation:pop .45s ease-out}
   @keyframes pop{0%{transform:scale(.2)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
   #count{position:fixed; left:50%; top:50%; z-index:45; pointer-events:none; transform:translate(-50%,-50%); font-size:24vmin; font-weight:900; color:#fff; opacity:0; text-shadow:0 0 30px rgba(255,255,255,.7),0 8px 0 #333}
   #count.hot{font-size:46vmin; color:#FF4D4D; text-shadow:0 0 40px rgba(255,60,60,.9),0 10px 0 #600}
@@ -414,7 +422,7 @@
     ⚖ <b>공평한 규칙</b>: 한 문제에 <b>한 번만</b> 누를 수 있어요. 틀리면 그 문제는 다른 사람에게 기회가 넘어갑니다. 그러니 아무거나 빨리 누르기보다 <b>잘 생각하고 누르는 게 유리</b>해요. 원하는 사람만 '⚔ 틀리면 1점 감점'을 켤 수 있어요(사람마다 따로).<br>
     2. <b>팀전</b>에서는 같은 팀 누구든 먼저 맞히면 팀 점수! 인원이 적은 팀은 맞힐 때 상대 인원만큼 점수를 받습니다(1 대 3이면 3점).<br>
     3. 문제는 몇 초 뒤 <b>사라집니다</b>. 잘 기억했다가 고르세요. (👀 다시 보기 1번)<br>
-    4. 돌발 이벤트: <b>⚡구구단 번개</b>(5초), <b>🔍숫자 사냥</b>(소수·약수 찾기), <b>👂소리 숫자 기억</b>, <b>🥁구구단 박자</b>.<br>
+    4. 돌발 이벤트: <b>⚡구구단 번개</b>(5초), <b>🔍숫자 사냥</b>(소수·약수 찾기), <b>👂소리 숫자 기억</b>, <b>🥁구구단 박자</b>. 못 맞히면 다음 돌발 퀴즈에서 <b>🔥역전의 기회</b>: 같은 종류 퀴즈를 맞히면 상대 점수 +1점이 됩니다.<br>
     5. 3번 연속 맞히면 한 단계 올라가고, 학년 마지막 단계에서는 <b>5번 연속</b> 맞혀야 다음 학년으로 올라갑니다.<br>
     6. 🌳 <b>두뇌나무 · 🧠 두뇌파워</b>: 단계가 오를 때마다 두뇌파워가 5씩 커지고, 학년이 오르면 두뇌나무가 씨앗 🌰 → 새싹 🌱 → … → 황금 나무 🌟로 자랍니다. 가장 높이 오른 단계 기준이라 쉬운 단계로 함께 해도 줄지 않아요.<br>
     7. 🔥 <b>연속 정답 칭찬</b>: 10번 연속 정답이면 '참 잘했어요', 20번 '수학 재능', 30번 '수학 지니어스', 40번 '전설의 집중력'! 연속 기록은 이름별로 다음 판까지 이어집니다.<br>
@@ -443,7 +451,7 @@
 
 <div id="saveToast"></div>
 <div id="restartOv" style="display:none"><div class="glass rbox"><div style="font-size:3rem">🔄</div><div class="rt">새로고침 완료!</div><div class="rs">기록은 저장되어 있어요.<br>지난 단계에서 다시 시작합니다.</div><button class="big" id="btnRestartGo">▶ 다시 시작</button><button class="sbtn" id="btnRestartHome" style="margin-top:10px">처음 화면으로</button></div></div>
-<div id="ov"><div class="oi"></div><div class="ot"></div><div class="os"></div></div>
+<div id="ov"><div class="owarn">⚠ 돌발 퀴즈!</div><div class="oi"></div><div class="ot"></div><div class="os"></div><div class="orv"></div><div class="ocd"></div></div>
 <div id="count"></div>
 
 <!-- 끝 화면 -->
@@ -511,7 +519,7 @@
 
 <script>
 /* ================= 버전 · 구글 폼 연결 ================= */
-const APP_VERSION = 'v1.8.0 (2026-12-16)';
+const APP_VERSION = 'v1.9.0 (2026-12-16)';
 const KAKAO_OPENCHAT = 'https://pf.kakao.com/_yxbVeX';   // v1.5.2: 분당 정자동 '수학의 지름길 학원' 카카오톡 채널(인증 채널, 상담)로 연결
 const CFG = {
   // 의견 설문 폼: "가족 퍼즐 숫자 게임 - 의견 (수학의 지름길)" (원장님 구글 계정)
@@ -1001,6 +1009,7 @@ const sGood  = st => { const i=Math.min(Math.max(st,0),7); tone(SCALE[i],.14,'tr
 const sBad   = () => tone(170,.3,'sawtooth',.1);
 const sAlarm = () => [0,.12,.24,.36,.48].forEach((t,i)=>tone(i%2?1400:1000,.1,'square',.09,t));
 const sTick  = k => { tone(k<=3?900:520,.12,'square',k<=3?.2:.1); tone(k<=3?600:440,.12,'triangle',.35); };
+const heartbeat = () => { tone(110,.12,'sine',.5); tone(220,.08,'triangle',.16); tone(95,.14,'sine',.42,.2); tone(190,.08,'triangle',.13,.2); };   // v1.9.0 두근두근
 const sDing  = () => { tone(1568,.5,'sine',.2); tone(2093,.6,'sine',.12,.05); };
 function sWhoosh(){ if(!S.opt.sound) return; try{ const A=ac(), o=A.createOscillator(), g=A.createGain(); o.type='sine';
   o.frequency.setValueAtTime(180,A.currentTime); o.frequency.exponentialRampToValueAtTime(900,A.currentTime+.35);
@@ -1246,7 +1255,7 @@ const allDone = () => S.done.every(Boolean);
 const sideOf = p => S.sides[S.players[p].side];
 const botIdx = () => S.players.findIndex(P=>P.isBot);
 function later(ms, fn){ const tok=S.token; const id=setTimeout(()=>{ if(tok===S.token) fn(); }, ms); S.tids.push(id); return id; }
-function newPhase(){ S.token++; S.tids.forEach(clearTimeout); S.tids=[]; clearInterval(S.iv); S.iv=null; $('.vignette').classList.remove('alert'); }
+function newPhase(){ $$('.timer i').forEach(i=>i.style.background=''); S.token++; S.tids.forEach(clearTimeout); S.tids=[]; clearInterval(S.iv); S.iv=null; $('.vignette').classList.remove('alert'); }
 
 /* ================= 저장소 ================= */
 const STORE={prof:'fnpg_profiles', hist:'fnpg_history', setup:'fnpg_setup', hall:'fnpg_hall'};
@@ -1433,7 +1442,7 @@ function startGame(){
     S.sides=S.players.map((P,i)=>({name:P.name, tname:PAL[SETUP.pcol[i]].name, color:PAL[SETUP.pcol[i]].c, members:[i]}));
     S.modeLabel = SETUP.n===2 ? '빠른 계산 경쟁 (1 대 1)' : `빠른 계산 경쟁 (${SETUP.n}명)`;
   }
-  S.team=team;
+  S.team=team; S.inEv=false; S.rv=[]; S.players.forEach(P=>P.rvPend=null);
   const maxM=Math.max(...S.sides.map(s=>s.members.length));
   S.sides.forEach((sd,si) => { sd.score=0; sd.pts=(team && S.opt.handicap) ? Math.round(maxM/sd.members.length) : 1; sd.members.forEach(p=>S.players[p].side=si); });
   const n=S.players.length;
@@ -1496,6 +1505,9 @@ function ballTo(si){ const b=$('#ball'); if(!b) return;
     setTimeout(()=>{ b.style.transform='translate(-50%,-50%)'; }, 750); return; } b.style.left = si===0 ? '88%' : '12%'; b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit'); setTimeout(()=>b.style.left='50%', 900); }
 function award(p){ const sd=sideOf(p); sd.score+=sd.pts; return sd.pts; }
 function evAward(p){ const P=S.players[p], sd=sideOf(p); P.evOk++;
+  if((S.rv||[]).includes(p)){ const before=sd.score, base=sd.score+(S.awarded[P.side]?0:sd.pts), goal=Math.min(maxOther(P.side)+1, S.target-1);
+    sd.score=Math.max(base, goal); S.awarded[P.side]=true; P.rvWin=(P.rvWin||0)+1; S.rv=S.rv.filter(x=>x!==p);
+    return sd.score>before ? `🔥 역전의 기회 성공! +${sd.score-before}점` : '🔥 역전의 기회 성공!'; }
   if(!S.awarded[P.side]){ S.awarded[P.side]=true; sd.score+=sd.pts; return `+${sd.pts}점`; }
   return '(팀 보너스는 이미 받았어요)'; }
 
@@ -1598,16 +1610,39 @@ function nextStep(){
   const since=S.round-S.lastEv, evs=[];
   if(S.opt.flash) evs.push('flash'); if(S.opt.hunt) evs.push('hunt');
   if(S.opt.audio && S.opt.sound) evs.push('audio'); if(S.opt.rhythm) evs.push('rhythm');
-  if(evs.length && S.round>=4 && since>=3 && (Math.random()<.45 || since>=5)) launchEvent(pick(evs)); else newRound();
+  const rvP=S.players.find(P=>!P.isBot && P.rvPend && evs.includes(P.rvPend));   // 역전의 기회가 있으면 같은 종류 퀴즈로
+  if(evs.length && S.round>=4 && since>=3 && (Math.random()<.45 || since>=5)) launchEvent(rvP ? rvP.rvPend : pick(evs)); else newRound();
 }
 
 /* ----- 돌발 이벤트 공통 ----- */
-function launchEvent(type){ S.evType=type; if(type==='audio'||type==='rhythm') bgmHoldOn(true); if(type==='audio') startAudio(); else if(type==='rhythm') startRhythm(); else startEvent(type); }
+function launchEvent(type){ S.evType=type; S.inEv=true;
+  // v1.9.0 역전의 기회: 지난 돌발 퀴즈에서 못 맞힌 사람은 같은 종류 퀴즈에서 다시 도전, 성공하면 1등(상대) 점수 +1점이 됨
+  S.rv=PI().filter(p => { const P=S.players[p]; return !P.isBot && P.rvPend===type; }); S.rv.forEach(p => S.players[p].rvPend=null); if(type==='audio'||type==='rhythm') bgmHoldOn(true); if(type==='audio') startAudio(); else if(type==='rhythm') startRhythm(); else startEvent(type); }
 function evInit(){ S.evBefore=S.players.map(P=>P.evOk); newPhase(); S.phase='intro'; S.lastEv=S.round; S.evEnded=false; S.done=PI().map(()=>false); S.awarded=S.sides.map(()=>false); $('#btnSkip').disabled=true; }
 function intro(icon, title, sub, speech, cb){
-  $('#ov .oi').textContent=icon; $('#ov .ot').textContent=title; $('#ov .os').textContent=sub;
-  $('#ov').classList.add('show'); sAlarm(); vib([100,60,100,60,250]); say(speech);
-  later(1900, () => { $('#ov').classList.remove('show'); cb(); });
+  const ov=$('#ov'), ev=!!S.inEv, cd=ov.querySelector('.ocd');
+  ov.querySelector('.oi').textContent=icon; ov.querySelector('.ot').textContent=title; ov.querySelector('.os').textContent=sub;
+  ov.querySelector('.orv').textContent= ev ? stakeLine() : ''; cd.textContent='';
+  ov.classList.toggle('ev', ev); ov.classList.add('show'); sAlarm(); vib([100,60,100,60,250]); say(speech);
+  // 돌발 퀴즈는 3·2·1 뒤에 시작(박자 놀이는 자체 '하나·둘·셋'이 있어서 빼요)
+  const count = ev && S.evType!=='rhythm', wait = count ? 1500 : 1900;
+  if(count) [3,2,1].forEach((k,i) => later(wait+i*550, () => { cd.textContent=k; cd.classList.remove('go'); void cd.offsetWidth; cd.classList.add('go'); tone(660+i*110,.12,'triangle',.3); vib(60); }));
+  later(count ? wait+3*550 : wait, () => { ov.classList.remove('show','ev'); cb(); if(ev) evStakes(); });
+}
+// 돌발 퀴즈에 걸린 점수: 뒤진 사람에게는 따라잡기 찬스, 역전의 기회 대상에게는 '1등 점수 +1점'
+function maxOther(si){ let m=-Infinity; S.sides.forEach((sd,i)=>{ if(i!==si) m=Math.max(m,sd.score); }); return m; }
+function behind(p){ const si=S.players[p].side; return S.sides[si].score < maxOther(si); }
+function stakeLine(){
+  const rv=(S.rv||[]).map(p=>S.players[p].name||'선수').join('·');
+  if(rv) return `🔥 ${rv}님 역전의 기회! 성공하면 상대 점수 +1점이 돼요`;
+  if(PI().some(p=>!S.players[p].isBot && behind(p))) return '⚡ 뒤진 사람은 따라잡기 찬스! 성공하면 보너스 점수';
+  return '성공하면 보너스 점수!';
+}
+function evStakes(){
+  PI().forEach(p => { const P=S.players[p]; if(P.isBot) return; const pts=sideOf(p).pts;
+    if((S.rv||[]).includes(p)) setFb(p,'🔥 역전의 기회! 성공하면 상대 점수 +1점',true);
+    else if(behind(p)) setFb(p,`⚡ 따라잡기 찬스! 성공하면 +${pts}점`,true);
+    else setFb(p,`성공하면 +${pts}점!`,true); });
 }
 function pulse(){ PI().forEach(i => { const el=$(`#panel${i}`); el.classList.remove('beat'); void el.offsetWidth; el.classList.add('beat'); }); }
 function startEvent(type){
@@ -1624,13 +1659,14 @@ function startEvent(type){
 }
 function runCountdown(sec){
   const t0=Date.now();
-  S.iv=setInterval(() => { const left=Math.max(0, sec-(Date.now()-t0)/1000); $$('.timer i').forEach(i=>i.style.width=(left/sec*100)+'%'); }, 100);
+  S.iv=setInterval(() => { const left=Math.max(0, sec-(Date.now()-t0)/1000), f=left/sec, col= f>.5?'#2FBF71':f>.25?'#FFD60A':'#FF3B3B';
+    $$('.timer i').forEach(i=>{ i.style.width=(f*100)+'%'; i.style.background=col; }); }, 100);
   for(let k=sec; k>=1; k--) later((sec-k)*1000, () => tick(k));
   later(sec*1000, eventTimeout);
 }
 function tick(k){
-  const c=$('#count'); c.textContent=k; c.className=(k<=3?'hot':''); void c.offsetWidth; c.classList.add('go'); sTick(k);
-  if(k<=3){ vib(120); say(['하나','둘','셋'][k-1]); $('.vignette').classList.add('alert'); } else vib(40);
+  const c=$('#count'); c.textContent=k; c.className=(k<=3?'hot':''); void c.offsetWidth; c.classList.add('go'); if(k<=3) heartbeat(); else sTick(k);
+  if(k<=3){ vib([70,90,70]); say(['하나','둘','셋'][k-1]); $('.vignette').classList.add('alert'); } else vib(40);
 }
 function eventTimeout(){
   PI().forEach(p => { if(S.done[p]) return; S.done[p]=true; S.players[p].evTry++; setBtns(p,false);
@@ -1663,7 +1699,11 @@ function botEvent(type, sec){
   });
 }
 function endEvent(hold=2200){
-  if(S.evEnded) return; S.evEnded=true; if(BGM.hold){ BGM.hold=false; } newPhase(); logEvents(); updateScores();
+  if(S.evEnded) return; S.evEnded=true; S.inEv=false;
+  if(S.evBefore && !S.review) PI().forEach(p => { const P=S.players[p]; if(P.isBot) return;
+    if(P.evOk>S.evBefore[p]) P.rvPend=null; else if(!(S.rv||[]).includes(p)) P.rvPend=S.evType; });
+  S.rv=[]; if(BGM.hold){ BGM.hold=false; } newPhase(); logEvents(); updateScores();
+  if(PI().some(p=>S.players[p].rvPend===S.evType)) later(Math.min(hold-300,1600), () => PI().forEach(p => { if(S.players[p].rvPend===S.evType) setSub(p,'🔥 다음 돌발 퀴즈는 역전의 기회!'); }));
   later(hold, () => { PI().forEach(p=>$(`#panel${p}`).classList.remove('eventmode')); if(checkWin()) return; S.round++; newRound(); });
 }
 function keypad(p, badge){
