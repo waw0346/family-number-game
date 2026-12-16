@@ -307,9 +307,9 @@
   .brain .bp b{color:#7CF29A; font-size:1.5rem}
   @keyframes treegrow{0%{transform:scale(.3); opacity:0}70%{transform:scale(1.15)}100%{transform:none; opacity:1}}
   .smsg{font-size:1.15rem; font-weight:900; color:#FFE58A; word-break:keep-all}
-  #runToast{position:fixed; left:50%; top:18%; transform:translateX(-50%) scale(.6); z-index:60; pointer-events:none; opacity:0;
+  #runToast{position:fixed; left:50%; top:4px; transform:translateX(-50%) scale(.6); z-index:60; pointer-events:none; opacity:0;
     background:rgba(10,20,50,.92); border:3px solid #FFD60A; border-radius:22px; padding:14px 20px; text-align:center; width:max-content; max-width:92vw;
-    font-weight:900; color:#FFD60A; font-size:clamp(1.4rem,7vw,2.2rem); line-height:1.3; word-break:keep-all; transition:opacity .25s, transform .25s}
+    font-weight:900; color:#FFD60A; font-size:clamp(1.2rem,5.5vw,1.9rem); line-height:1.25; word-break:keep-all; transition:opacity .25s, transform .25s}
   #runToast small{display:block; font-size:.55em; color:#fff}
   #runToast.on{opacity:1; transform:translateX(-50%) scale(1)}
   .closing{font-size:1.25rem; font-weight:900; color:#FFE58A; margin:14px 0 6px; line-height:1.8}
@@ -413,7 +413,7 @@
     3. 문제는 몇 초 뒤 <b>사라집니다</b>. 잘 기억했다가 고르세요. (👀 다시 보기 1번)<br>
     4. 돌발 이벤트: <b>⚡구구단 번개</b>(5초), <b>🔍숫자 사냥</b>(소수·약수 찾기), <b>👂소리 숫자 기억</b>, <b>🥁구구단 박자</b>.<br>
     5. 3번 연속 맞히면 한 단계 올라가고, 학년 마지막 단계에서는 <b>5번 연속</b> 맞혀야 다음 학년으로 올라갑니다.<br>
-    6. 🌳 <b>두뇌나무 · 🧠 두뇌파워</b>: 단계가 오를 때마다 두뇌파워가 5씩 커지고, 학년이 오르면 두뇌나무가 씨앗 🌰 → 새싹 🌱 → … → 황금 나무 🌟로 자랍니다.<br>
+    6. 🌳 <b>두뇌나무 · 🧠 두뇌파워</b>: 단계가 오를 때마다 두뇌파워가 5씩 커지고, 학년이 오르면 두뇌나무가 씨앗 🌰 → 새싹 🌱 → … → 황금 나무 🌟로 자랍니다. 가장 높이 오른 단계 기준이라 쉬운 단계로 함께 해도 줄지 않아요.<br>
     7. 🔥 <b>연속 정답 칭찬</b>: 10번 연속 정답이면 '참 잘했어요', 20번 '수학 재능', 30번 '수학 지니어스', 40번 '전설의 집중력'! 연속 기록은 이름별로 다음 판까지 이어집니다.<br>
     8. 경기가 끝나면 <b>승자는 영광의 트로피</b>, 진 사람은 <b>승자에게 박수</b>를 보내 주세요. 승패와 수준은 이름별로 저장됩니다.
   </div>
@@ -524,14 +524,15 @@ const CFG = {
 /* ================= v1.7.0 두뇌나무 · 두뇌파워 · 연속 정답 칭찬 (2026-12-16 원장님 지시) =================
    두뇌나무: 학년(10단계)마다 한 모양씩 자라고, 같은 학년 안에서도 단계가 오를수록 조금씩 커진다. 완주하면 왕관 나무.
    두뇌파워: 100 + 단계×5 (초1·1단계 100 → 고1·2 마지막 단계 360, 완주 +40 = 400). IQ 검사가 아닌 놀이 점수다.
+   두뇌나무·두뇌파워는 '지금까지 오른 가장 높은 단계' 기준이라 줄지 않는다(쉬운 단계로 내려가 가족과 함께 해도 그대로).
    연속 정답: 일반 문제만 센다(돌발 이벤트·복습 제외). 10·20·30·40번에 칭찬, 40번 넘으면 10번마다 '전설의 집중력'. */
-const TREE=[['🌰','씨앗'],['🌱','새싹'],['🌿','떡잎 나무'],['🪴','작은 나무'],['🌳','나무'],['🌳','큰 나무'],['🌸','꽃 핀 나무'],['🍎','열매 나무'],['🍊','열매 가득 나무'],['🌟','황금 나무']];
+const TREE=[['🌰','씨앗'],['🌱','새싹'],['🌿','떡잎 나무'],['🪴','작은 나무'],['🌳','튼튼한 나무'],['🌲','큰 나무'],['🌸','꽃 핀 나무'],['🍎','열매 나무'],['🍊','열매 가득 나무'],['🌟','황금 나무']];
 function brainTree(idx, mastered){ idx=Math.max(0, idx|0); if(mastered) return {e:'👑🌟', name:'왕관 황금 나무', g:11, size:1};
   const g=gradeOf(idx), st=stepOf(idx), n=GRADE_STEPS[g-1], t=TREE[g-1]; return {e:t[0], name:t[1], g, size: n>1 ? st/(n-1) : 1}; }
 function brainPower(idx, mastered){ return 100 + Math.max(0, idx|0)*5 + (mastered ? 40 : 0); }
 const RUN_PRAISE={10:['🔥 10번 연속 정답!','참 잘했어요!'], 20:['⭐ 20번 연속 정답!','수학 재능이 보여요!'], 30:['🧠 30번 연속 정답!','수학 지니어스!'], 40:['👑 40번 연속 정답!','전설의 집중력!']};
 function runPraise(n){ if(RUN_PRAISE[n]) return RUN_PRAISE[n]; if(n>40 && n%10===0) return [`👑 ${n}번 연속 정답!`,'전설의 집중력!']; return null; }
-function scoreMsg(sc){ if(sc>=100) return '💯 완벽해요! 모두 한 번에 맞혔어요';
+function scoreMsg(sc){ if(sc>=100) return '🎉 완벽해요! 모두 한 번에 맞혔어요';
   if(sc>=80) return '👍 참 잘했어요! 실력이 탄탄해요'; if(sc>=70) return '💪 조금만 더 하면 80점! 한 판 더 해 볼까요?';
   if(sc>=60) return '🌱 꾸준히 하면 쑥쑥 늘어요. 틀린 문제를 다시 풀어 봐요'; return '🤝 함께 천천히 다시 해 봐요. 한 단계 쉽게 시작해도 좋아요'; }
 /* ================= 도구 ================= */
@@ -1359,7 +1360,7 @@ function maxGradeOf(prof){ if(!prof) return 1; const b=Math.max(prof.best||0, pr
 function renderProf(i){
   const c=SETUP.cards[i], nm=c.name.trim(), prof=load(STORE.prof,{})[nm], box=$(`#prof${i}`);
   if(prof){
-    box.innerHTML=`<div class="profbox">📌 <b>${esc(nm)}</b>님 기록: ${prof.games}판 <b>${prof.wins}승</b> ${prof.losses||0}패 · 최고 ${levelLabel(prof.best)}<br>${brainTree(prof.idx, prof.mastered).e} 두뇌나무 ${brainTree(prof.idx, prof.mastered).name} · 🧠 두뇌파워 <b>${brainPower(prof.idx, prof.mastered)}</b>${prof.run>=3?` · 🔥 연속 정답 ${prof.run}번째 이어 가는 중`:''}</div>
+    box.innerHTML=`<div class="profbox">📌 <b>${esc(nm)}</b>님 기록: ${prof.games}판 <b>${prof.wins}승</b> ${prof.losses||0}패 · 최고 ${levelLabel(prof.best)}<br>${brainTree(Math.max(prof.best||0,prof.idx||0), prof.mastered).e} 두뇌나무 ${brainTree(Math.max(prof.best||0,prof.idx||0), prof.mastered).name} · 🧠 두뇌파워 <b>${brainPower(Math.max(prof.best||0,prof.idx||0), prof.mastered)}</b>${prof.run>=3?` · 🔥 지금 ${prof.run}번 연속 정답 중 (이어서 세요)`:''}</div>
       <button class="tog resume${c.resume?' sel':''}">▶ 지난번에 이어서 (${levelLabel(prof.idx)})</button>
       ${SETUP.n===1 && prof.wrong && prof.wrong.length ? `<button class="tog review">📕 틀린 문제만 다시 풀기 (${prof.wrong.length}개)</button><button class="tog review simbtn">🧩 틀린 문제 + 비슷한 문제 5개씩 연습</button>` : ''}`;
     box.querySelector('.resume').onclick=()=>{ c.resume=true; renderProf(i); };
@@ -1400,7 +1401,8 @@ function startGame(){
     if(used[nm]){ used[nm]++; nm=nm+used[nm]; } else used[nm]=1;
     const prof=profs[nm];
     const P=mkPlayer(nm, (c.resume && prof) ? prof.idx : GRADE_START[Math.min(c.grade, maxGradeOf(prof))-1]); P.rel=c.rel||'';
-    P.run=(prof && prof.run) || 0; P.runStart=P.run; P.wasMaster=!!(prof && prof.mastered); return P;   // v1.7.0: 연속 정답은 이름별로 다음 판까지 이어 센다
+    P.run=(prof && prof.run) || 0; P.runStart=P.run; P.wasMaster=!!(prof && prof.mastered);
+    P.top0=Math.max((prof && prof.best)||0, P.idx); P.top=P.top0; return P;   // 두뇌나무·두뇌파워 기준(최고 단계)   // v1.7.0: 연속 정답은 이름별로 다음 판까지 이어 센다
   });
   save(STORE.setup, {n:SETUP.n, bot:SETUP.bot, fmt:SETUP.fmt, teams:SETUP.teams, tcol:SETUP.tcol, pcol:SETUP.pcol, rels:SETUP.cards.map(c=>c.rel), names:SETUP.cards.map(c=>c.name.trim()), grades:SETUP.cards.map(c=>c.grade)});
   if(SETUP.n===1){
@@ -1484,7 +1486,7 @@ function evAward(p){ const P=S.players[p], sd=sideOf(p); P.evOk++;
 function renderPanel(p, mode){
   const P=S.players[p], q=S.q[p], pn=$(`#panel${p}`);
   pn.classList.toggle('eventmode', mode!=='normal');
-  pn.querySelector('.badge').textContent = mode==='flash' ? '⚡ 번개' : mode==='hunt' ? '🔍 사냥' : `${brainTree(P.idx, P.mastered||P.wasMaster).e} ${levelLabel(P.idx)}`;
+  pn.querySelector('.badge').textContent = mode==='flash' ? '⚡ 번개' : mode==='hunt' ? '🔍 사냥' : `${brainTree(P.top==null?P.idx:P.top, P.mastered||P.wasMaster).e} ${levelLabel(P.idx)}`;
   const qe=pn.querySelector('.q'), text = mode==='hunt' ? q.title : S.qText[p];
   qe.innerHTML=fmt(text); qe.style.fontSize = mode==='hunt' ? 'min(12cqh, 8.5cqw)' : qSize(text);
   pn.querySelector('.qwrap').style.height = String(text).split('\n').length>=3 ? '40cqh' : String(text).includes('\n') ? '34cqh' : '';
@@ -2248,18 +2250,20 @@ window.addEventListener('pagehide', sendStay);
 /* v1.7.0: 단계 오름 · 연속 정답 알림, 끝 화면 두뇌나무 */
 const isM = P => !!(P.mastered || P.wasMaster);
 const euro = w => { const c=w.charCodeAt(w.length-1)-0xAC00; return (c>=0 && c<11172 && c%28 && c%28!==8) ? '으로' : '로'; };  // 새싹으로, 나무로
-function growMsg(P, lv0, m0){ if(P.idx<=lv0 && isM(P)===m0) return '';
-  const up=P.idx-lv0; let m = up>0 ? ` 🧠 두뇌파워 +${up*5}` : '';
-  const a=brainTree(lv0,m0), b=brainTree(P.idx,isM(P)); if(isM(P) && !m0) m += ' 🧠 두뇌파워 +40';
+window.addEventListener('resize', () => { try{ if(SETUP && $('#padHint')) $('#padHint').style.display = (SETUP.n>=3 && Math.min(innerWidth, innerHeight)<600) ? '' : 'none'; }catch(e){} });
+function growMsg(P, lv0, m0){ const t0=(P.top==null?lv0:P.top), t1=Math.max(t0, P.idx); P.top=t1;
+  if(t1<=t0 && isM(P)===m0) return '';
+  const up=t1-t0; let m = up>0 ? ` 🧠 두뇌파워 +${up*5}` : '';
+  const a=brainTree(t0,m0), b=brainTree(t1,isM(P)); if(isM(P) && !m0) m += ' 🧠 두뇌파워 +40';
   if(b.name!==a.name){ const ro=b.name+euro(b.name); m += ` ${b.e} 두뇌나무가 ${ro} 자랐어요!`; showToast(`${a.e} → ${b.e}`, `${S.players.filter(Q=>!Q.isBot).length>1?esc(P.name)+'님의 ':''}두뇌나무가 ${ro} 자랐어요!`); }
   return m; }
 function runUp(p){ const P=S.players[p]; P.run=(P.run||0)+1; P.runBest=Math.max(P.runBest||0, P.run); const pr=runPraise(P.run); if(!pr) return;
   const multi=S.players.filter(Q=>!Q.isBot).length>1;
   showToast(pr[0], (multi?esc(P.name)+'님, ':'')+pr[1]); try{ confetti(); }catch(e){} later(700, ()=>say((multi?P.name+'님, ':'')+P.run+'번 연속 정답! '+pr[1])); }
-let TOAST_T=0; function showToast(big, small){ const t=$('#runToast'); if(!t) return; t.innerHTML=`${big}<small>${small}</small>`; t.classList.add('on'); clearTimeout(TOAST_T); TOAST_T=setTimeout(()=>t.classList.remove('on'), 2600); }
-function brainHtml(P){ const t=brainTree(P.idx, isM(P)), bp=brainPower(P.idx, isM(P)), bp0=brainPower(P.startIdx, !!P.wasMaster), d=bp-bp0;
+let TOAST_T=0; function showToast(big, small){ const t=$('#runToast'); if(!t) return; t.innerHTML=`${big}<small>${small}</small>`; t.classList.add('on'); clearTimeout(TOAST_T); TOAST_T=setTimeout(()=>t.classList.remove('on'), 1400); }
+function brainHtml(P){ const top=(P.top==null?P.idx:P.top), t=brainTree(top, isM(P)), bp=brainPower(top, isM(P)), bp0=brainPower(P.top0==null?P.startIdx:P.top0, !!P.wasMaster), d=bp-bp0;
   const px=Math.round(54 + t.size*30 + (t.g>=10?10:0));
-  return `<div class="brain"><div class="tree" style="font-size:${px}px">${t.e}</div><div class="bp">🌳 두뇌나무: <b style="font-size:1.15rem">${t.name}</b><br>🧠 두뇌파워 <b>${bp}</b>${d>0?` <span style="color:#7CF29A">(+${d} 쑥!)</span>`:''}<br>🔥 연속 정답 ${P.run||0}번째${(P.runBest||0)>=10?` · 이번 최고 ${P.runBest}번`:''}</div></div>`; }
+  return `<div class="brain"><div class="tree" style="font-size:${px}px">${t.e}</div><div class="bp">${t.e} 두뇌나무: <b style="font-size:1.15rem">${t.name}</b><br>🧠 두뇌파워 <b>${bp}</b>${d>0?` <span style="color:#7CF29A">(+${d} 쑥!)</span>`:''}${P.run?`<br>🔥 지금 ${P.run}번 연속 정답 중`:''}${(P.runBest||0)>=10?`<br>⭐ 이번 경기 최고 ${P.runBest}번 연속`:''}</div></div>`; }
 /* v1.6.0 (2026-12-16 원장님 지시)
    ① 유튜브로 들어온 분: 첫 화면 위에 '바로 혼자 해 보기'(나 혼자 + 거북이 친구, 설정 없이 시작)
    ③ 끝 화면 반응 버튼: 한 번 누르면 익명 경기 통계 시트에 '😊 반응' 한 줄(이름 없이 반응 글자만). 폼 주소·칸 번호는 그대로 쓴다. */
