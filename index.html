@@ -1768,6 +1768,7 @@ function rhFinish(){
   PI().forEach(p => { const P=S.players[p]; P.evTry++; S.done[p]=true; setBtns(p,false); setSub(p, rhDots(p));
     const w=(r.wrongN||[])[p]||0, l=(r.late||[])[p]||0, why=[w?`틀림 ${w}`:'', l?`시간 지남 ${l}`:''].filter(Boolean).join(' · ');
     if(r.hits[p]>=r.beats) setFb(p,`🥁 5문제 모두 정답, 성공! ${evAward(p)}`,true);
+    else if(P.isBot) setFb(p,`5개 중 ${r.hits[p]}개 정답`,false);   // 로봇에게는 연습 안내를 띄우지 않고 기다리지도 않음
     else { fail=true; const miss=r.res[p].map((v,i)=>v===true?'':(r.qs&&r.qs[p][i])).filter(Boolean);
       setFb(p,`5개 중 ${r.hits[p]}개 정답, 다음엔 성공!`,false);
       // 안내 칸이 작아서, 문제 칸에는 짧게, 가장 넓은 답 버튼 자리에 연습 안내와 다시 볼 문제를 크게 보여 줌
