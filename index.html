@@ -285,6 +285,15 @@
   .perks{display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin:8px 0 4px}
   .perks span{font-size:clamp(.9rem,3.8vw,1.05rem); font-weight:700; padding:6px 10px; border-radius:99px; background:rgba(255,214,10,.16); border:1.5px solid rgba(255,214,10,.5); color:#FFF3B0}
   .tog.locked{opacity:.38; filter:grayscale(1); cursor:not-allowed}
+  /* v1.6.0: 유튜브로 온 분 '바로 혼자 해 보기' · 끝 화면 한 번 누르는 반응 */
+  #quickBox{margin:10px auto 4px; text-align:center}
+  #quickBox .big{margin:0 auto; white-space:nowrap; font-size:clamp(1.35rem,7vw,2.2rem); padding:18px 14px}
+  #quickBox p{margin:6px 0 0; font-size:.95rem; color:#CFE3FF}
+  .react{margin:12px auto 6px; padding:12px 10px; text-align:center; max-width:460px}
+  .react p{margin:0 0 8px; font-weight:900; color:#FFE58A}
+  .react .rrow{display:flex; gap:6px; justify-content:center; flex-wrap:wrap}
+  .react .rrow button{flex:1 1 90px; min-width:0; font-size:1.05rem; padding:10px 6px}
+  .react .rthanks{margin:8px 0 0; font-size:.95rem; color:#BFFFCB; min-height:1.2em}
   .closing{font-size:1.25rem; font-weight:900; color:#FFE58A; margin:14px 0 6px; line-height:1.8}
   .closing a{color:#9FD0FF; font-size:1.05rem}
   .brand{font-size:1.05rem; font-weight:700; color:#FFE58A; margin:6px 0 0; letter-spacing:1px}
@@ -333,6 +342,7 @@
 <section id="start" class="screen active">
  <div class="wrap">
   <div class="toprow" style="gap:8px;flex-wrap:wrap"><a class="sbtn" id="btnKakao" target="_blank" rel="noopener" style="display:none;text-decoration:none;background:#FEE500;color:#191919;border-color:#FEE500">💬 카카오톡 채널</a><button class="sbtn" id="btnFb">📝 의견 보내기</button><button class="sbtn" id="btnRecords">📊 기록 보기</button></div>
+  <div id="quickBox" style="display:none"><button class="big" id="btnQuick">🐰 바로 혼자 해 보기</button><p>이름·설정 없이 거북이 친구와 바로 시작해요</p></div>
   <p class="brand">개인정보에 안전한, 온 가족이 즐기는 수학퍼즐 가족게임</p>
   <h1 class="title">가족 퍼즐<br><b>숫자 게임</b></h1>
   <div class="perks"><span>📲 다운로드·설치 없이</span><span>🔒 개인정보 노출 없이</span><span>👨‍👩‍👧 온 가족이 수학을 즐겁게</span><span>🎁 평생 무료</span></div>
@@ -422,6 +432,9 @@
   <p class="hint" style="text-align:center" id="savedNote">✅ 기록이 저장되었어요</p>
   <p class="closing">👍 좋아요와 구독은 가족에게 관심입니다 ❤️<br>
     <a href="https://www.youtube.com/channel/UCqln3yXeEkGujCRGghYI7eQ?sub_confirmation=1" target="_blank" rel="noopener">유튜브 구독하기</a> · <a href="https://pf.kakao.com/_yxbVeX" target="_blank" rel="noopener">카카오톡 채널 추가</a></p>
+  <div class="react glass" id="reactBox"><p>오늘 게임 어땠어요? 한 번만 눌러 주세요</p>
+    <div class="rrow"><button class="tog" data-r="재밌었어요">😊 재밌었어요</button><button class="tog" data-r="보통이에요">🙂 보통</button><button class="tog" data-r="어려웠어요">😅 어려웠어요</button></div>
+    <p class="rthanks" id="reactThanks"></p></div>
   <button class="big" id="btnAgain">한 판 더!</button>
   <div class="recbtns"><button class="sbtn" id="btnEndReview" style="display:none">📕 틀린 문제 다시 풀기</button><button class="sbtn" id="btnEndSimilar" style="display:none">🧩 비슷한 문제 5개씩 연습</button><button class="sbtn" id="btnEndFb">💬 의견 보내기</button><button class="sbtn" id="btnEndRecords">📊 기록 보기</button><button class="sbtn" id="btnHome">처음 화면으로</button></div>
   <div class="footnav" data-where="end"></div>
@@ -472,7 +485,7 @@
 
 <script>
 /* ================= 버전 · 구글 폼 연결 ================= */
-const APP_VERSION = 'v1.5.2 (2026-12-08)';
+const APP_VERSION = 'v1.6.0 (2026-12-16)';
 const KAKAO_OPENCHAT = 'https://pf.kakao.com/_yxbVeX';   // v1.5.2: 분당 정자동 '수학의 지름길 학원' 카카오톡 채널(인증 채널, 상담)로 연결
 const CFG = {
   // 의견 설문 폼: "가족 퍼즐 숫자 게임 - 의견 (수학의 지름길)" (원장님 구글 계정)
@@ -1824,6 +1837,7 @@ function showEnd(){
       <button class="clapbtn bowbtn" id="btnBow">🙇 고맙습니다!</button><div class="clapcount" id="bowNote"></div></div>`;
   } else html += `<div class="clapbox glass"><p>🤝 서로에게 박수를 보내 주세요!</p><button class="clapbtn" id="btnClap">👏 박수 보내기</button><div class="clapcount" id="clapCount"></div></div>`;
   $('#claps').innerHTML=html;
+  resetReact();
   let claps=0;
   const cb=$('#btnClap'); if(cb) cb.onclick=()=>{ claps++; clap(6,.07); vib([20,40,20,40,20]); floatClap(cb); $('#clapCount').textContent=`👏 박수 ${claps}번! ${claps>=5?'정말 멋진 박수예요!':''}`; };
   const bb=$('#btnBow'); if(bb) bb.onclick=()=>{ tone(784,.2,'triangle',.2); tone(1047,.3,'triangle',.2,.15); floatClap(bb,'💖'); vib(40); $('#bowNote').textContent='"박수 고맙습니다! 다음에도 같이 해요!"'; say('고맙습니다! 다음에도 같이 해요'); };
@@ -2178,7 +2192,7 @@ const VISIT = {src:visitSource(), again:'처음', sentClick:{}};
   if(first) setTimeout(()=>track('📥 방문', {rel:VISIT.again}), 1200); })();
 // 버튼 클릭 (같은 버튼은 한 번 들어올 때 1번만 기록)
 const TRACK_BTN = {btnKakao:'카카오톡 채널(시작)', btnFb:'의견 보내기(시작)', btnRecords:'기록 보기(시작)', btnSoundTest:'소리 시험', btnBgmTest:'배경음악 미리 듣기',
-  btnAgain:'한 판 더', btnEndReview:'오답 복습', btnEndSimilar:'비슷한 문제 연습', btnEndFb:'의견 보내기(끝)', btnRefresh:'새로고침', btnExport:'기록 파일 저장'};
+  btnAgain:'한 판 더', btnQuick:'바로 혼자 해 보기', btnEndReview:'오답 복습', btnEndSimilar:'비슷한 문제 연습', btnEndFb:'의견 보내기(끝)', btnRefresh:'새로고침', btnExport:'기록 파일 저장'};
 document.addEventListener('click', e => { const el=e.target.closest('button, a'); if(!el) return;
   let name = TRACK_BTN[el.id] || (el.dataset.act ? ({save:'기록 저장하기', end:'끝내기', rec:'기록 보기', fb:'의견 보내기', bgm:'음악 켜기/끄기'})[el.dataset.act] : '')
     || (el.classList.contains('kakao') ? '카카오톡 채널' : '') || (el.dataset.ev ? '돌발 체험: '+el.textContent.trim() : '') || (el.dataset.n ? '인원 '+el.dataset.n+'명' : '');
@@ -2188,6 +2202,17 @@ let LEFT=false; function sendStay(){ if(LEFT) return; LEFT=true; try{ if(inGame(
   track('⏱ 머문 시간', {dur:sec, what: S.round ? `경기 ${S.round}라운드까지` : '경기 안 함', rel:VISIT.again}); }
 document.addEventListener('visibilitychange', () => { if(document.visibilityState==='hidden') sendStay(); });
 window.addEventListener('pagehide', sendStay);
+/* v1.6.0 (2026-12-16 원장님 지시)
+   ① 유튜브로 들어온 분: 첫 화면 위에 '바로 혼자 해 보기'(나 혼자 + 거북이 친구, 설정 없이 시작)
+   ③ 끝 화면 반응 버튼: 한 번 누르면 익명 경기 통계 시트에 '😊 반응' 한 줄(이름 없이 반응 글자만). 폼 주소·칸 번호는 그대로 쓴다. */
+function fromYoutube(){ return /유튜브|youtube|youtu\.be/i.test(VISIT.src); }
+if(fromYoutube()){ $('#quickBox').style.display=''; }
+$('#btnQuick').onclick = () => { ttsUnlock(); tone(523,.1); initSetup(1); SETUP.bot='turtle'; renderSetup(); startGame(); };
+function resetReact(){ $('#reactThanks').textContent=''; $$('#reactBox .tog').forEach(b => { b.disabled=false; b.classList.remove('sel'); }); }
+$$('#reactBox .tog').forEach(b => b.onclick = () => {
+  $$('#reactBox .tog').forEach(x => x.disabled=true); b.classList.add('sel');
+  track('😊 반응', {what:b.dataset.r, rel:VISIT.again, n:(S.players||[]).filter(P=>!P.isBot).length||''});
+  $('#reactThanks').textContent='고맙습니다! 더 좋은 게임으로 보답할게요 💖'; tone(784,.15,'triangle',.2); });
 </script>
 </body>
 </html>
