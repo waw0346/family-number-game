@@ -2136,6 +2136,7 @@ function similarQ(w){
 // 100점 만점 축하 화면
 function celebrate100(names){
   const who=names.join(', ');
+  $('#ov').classList.remove('ev'); $('#ov .orv').textContent=''; $('#ov .ocd').textContent='';   // v1.9.0: 돌발 퀴즈 안내가 남지 않게
   $('#ov .oi').textContent='💯'; $('#ov .ot').textContent='100점 만점!'; $('#ov .os').textContent=`${who}님, 정말 대단해요! 축하합니다 🎉`;
   $('#ov').classList.add('show'); confetti(); setTimeout(confetti,700); fanfare(); vib([80,60,80,60,200]);
   setTimeout(()=>say(`${who}님, 백 점! 축하합니다`), 300);
@@ -2286,7 +2287,7 @@ $('#btnHome').onclick = () => { renderSetup(); show('start'); };
 $('#btnRecords').onclick = showRecords;
 $('#btnEndRecords').onclick = showRecords;
 $('#btnRecBack').onclick = () => { renderSetup(); show('start'); };
-$('#btnQuit').onclick = () => { newPhase(); S.phase='idle'; $('#ov').classList.remove('show'); renderSetup(); show('start'); };
+$('#btnQuit').onclick = () => { newPhase(); S.phase='idle'; S.inEv=false; $('#ov').classList.remove('show','ev'); renderSetup(); show('start'); };
 $('#btnSkip').onclick = () => { if(S.phase==='review'){ S.review.i++; reviewNext(); return; } if(S.phase==='normal'){ if(S.active) finalizeRound(); S.round++; newRound(); } };
 initSetup((load(STORE.setup,null)||{}).n || 1);   // v1.5.0: 처음 온 분은 '나 혼자 + 거북이 친구'
 
