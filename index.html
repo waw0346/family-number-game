@@ -290,9 +290,10 @@
   #quickBox .big{margin:0 auto; white-space:nowrap; font-size:clamp(1.35rem,7vw,2.2rem); padding:18px 14px}
   #quickBox p{margin:6px 0 0; font-size:.95rem; color:#CFE3FF}
   .react{margin:12px auto 6px; padding:12px 10px; text-align:center; max-width:460px}
-  .react p{margin:0 0 8px; font-weight:900; color:#FFE58A}
-  .react .rrow{display:flex; gap:6px; justify-content:center; flex-wrap:wrap}
-  .react .rrow button{flex:1 1 90px; min-width:0; font-size:1.05rem; padding:10px 6px}
+  .react p{margin:0 0 8px; font-weight:900; color:#FFE58A; word-break:keep-all}
+  .react .rrow{display:flex; gap:6px; justify-content:center}
+  .react .rrow button{flex:1 1 0; min-width:0; font-size:clamp(.9rem,4vw,1.05rem); padding:8px 4px; word-break:keep-all; white-space:nowrap; line-height:1.3}
+  .react .rrow .re{display:block; font-size:1.6em}
   .react .rthanks{margin:8px 0 0; font-size:.95rem; color:#BFFFCB; min-height:1.2em}
   .closing{font-size:1.25rem; font-weight:900; color:#FFE58A; margin:14px 0 6px; line-height:1.8}
   .closing a{color:#9FD0FF; font-size:1.05rem}
@@ -426,15 +427,15 @@
   <div id="glory"></div>
   <h2 id="winText"></h2>
   <div class="board glass" id="board"></div>
+  <div class="react glass" id="reactBox"><p>오늘 게임 어땠어요? 한 번만 눌러 주세요</p>
+    <div class="rrow"><button class="tog" data-r="재밌었어요"><span class="re">😊</span>재밌었어요</button><button class="tog" data-r="보통이에요"><span class="re">🙂</span>보통</button><button class="tog" data-r="어려웠어요"><span class="re">😅</span>어려웠어요</button></div>
+    <p class="rthanks" id="reactThanks"></p></div>
   <div id="levels"></div>
   <div id="claps"></div>
   <div class="stats" id="stats"></div>
   <p class="hint" style="text-align:center" id="savedNote">✅ 기록이 저장되었어요</p>
   <p class="closing">👍 좋아요와 구독은 가족에게 관심입니다 ❤️<br>
     <a href="https://www.youtube.com/channel/UCqln3yXeEkGujCRGghYI7eQ?sub_confirmation=1" target="_blank" rel="noopener">유튜브 구독하기</a> · <a href="https://pf.kakao.com/_yxbVeX" target="_blank" rel="noopener">카카오톡 채널 추가</a></p>
-  <div class="react glass" id="reactBox"><p>오늘 게임 어땠어요? 한 번만 눌러 주세요</p>
-    <div class="rrow"><button class="tog" data-r="재밌었어요">😊 재밌었어요</button><button class="tog" data-r="보통이에요">🙂 보통</button><button class="tog" data-r="어려웠어요">😅 어려웠어요</button></div>
-    <p class="rthanks" id="reactThanks"></p></div>
   <button class="big" id="btnAgain">한 판 더!</button>
   <div class="recbtns"><button class="sbtn" id="btnEndReview" style="display:none">📕 틀린 문제 다시 풀기</button><button class="sbtn" id="btnEndSimilar" style="display:none">🧩 비슷한 문제 5개씩 연습</button><button class="sbtn" id="btnEndFb">💬 의견 보내기</button><button class="sbtn" id="btnEndRecords">📊 기록 보기</button><button class="sbtn" id="btnHome">처음 화면으로</button></div>
   <div class="footnav" data-where="end"></div>
@@ -1770,7 +1771,9 @@ function floatClap(el, emoji='👏'){ const r=el.getBoundingClientRect();
     document.body.appendChild(s); setTimeout(()=>s.remove(),1700); } }
 function addAgg(obj, key, r, ms){ const a=obj[key]||(obj[key]={n:0,ok:0,wrong:0,late:0,ms:0,mc:0}); a.n++; a[r]=(a[r]||0)+1; if(ms!=null){ a.ms+=ms; a.mc++; } }
 // 판마다 100점 만점 점수: 직접 푼 문제 중 한 번에 맞힌 비율 (다른 사람이 먼저 맞힌 문제는 빼고 계산)
-function gameScore(P){ const ans=P.log.filter(l=>l.r!=='late'), ok=ans.filter(l=>l.r==='ok').length; return {n:ans.length, ok, sc: ans.length ? Math.round(ok/ans.length*100) : 0}; }
+// v1.6.0: 100점은 전부 맞혔을 때만. 하나라도 틀리면 반올림해도 최대 99점
+function pct100(ok, n){ if(!n) return 0; if(ok>=n) return 100; return Math.min(99, Math.round(ok/n*100)); }
+function gameScore(P){ const ans=P.log.filter(l=>l.r!=='late'), ok=ans.filter(l=>l.r==='ok').length; return {n:ans.length, ok, sc: pct100(ok, ans.length)}; }
 function pstat(P){ const ok=P.log.filter(l=>l.r==='ok').length, ms=P.log.filter(l=>l.ms!=null);
   return {acc:P.log.length?Math.round(ok/P.log.length*100):0, avg:ms.length?Math.round(ms.reduce((s,l)=>s+l.ms,0)/ms.length):null}; }
 function saveRecords(max, draw){
@@ -2060,8 +2063,8 @@ function pickReview(p,v,btn){
   }
 }
 function reviewEnd(){
-  newPhase(); S.phase='end'; const RV=S.review, profs=load(STORE.prof,{}), pr=profs[RV.name];
-  const tot=RV.list.length, origN=RV.list.filter(x=>!x.sim).length, simN=tot-origN, score=tot?Math.round(RV.first/tot*100):0;
+  newPhase(); S.phase='end'; $('#reactBox').style.display='none'; const RV=S.review, profs=load(STORE.prof,{}), pr=profs[RV.name];
+  const tot=RV.list.length, origN=RV.list.filter(x=>!x.sim).length, simN=tot-origN, score=pct100(RV.first, tot);
   if(pr){ pr.wrong=(pr.wrong||[]).filter(w=>!RV.cleared.includes(w.text)); pr.reviews=(pr.reviews||0)+1; pr.reviewOk=(pr.reviewOk||0)+RV.ok;
     pr.simTry=(pr.simTry||0)+simN; pr.simOk=(pr.simOk||0)+RV.simOk; save(STORE.prof, profs); }
   const left=pr ? pr.wrong.length : 0;
@@ -2205,10 +2208,11 @@ window.addEventListener('pagehide', sendStay);
 /* v1.6.0 (2026-12-16 원장님 지시)
    ① 유튜브로 들어온 분: 첫 화면 위에 '바로 혼자 해 보기'(나 혼자 + 거북이 친구, 설정 없이 시작)
    ③ 끝 화면 반응 버튼: 한 번 누르면 익명 경기 통계 시트에 '😊 반응' 한 줄(이름 없이 반응 글자만). 폼 주소·칸 번호는 그대로 쓴다. */
-function fromYoutube(){ return /유튜브|youtube|youtu\.be/i.test(VISIT.src); }
+function fromYoutube(){ let yt=/유튜브|youtube|youtu\.be/i.test(VISIT.src);
+  try{ if(yt) sessionStorage.setItem('fng_yt','1'); else if(VISIT.src==='게임 안' && sessionStorage.getItem('fng_yt')) yt=true; }catch(e){} return yt; }
 if(fromYoutube()){ $('#quickBox').style.display=''; }
 $('#btnQuick').onclick = () => { ttsUnlock(); tone(523,.1); initSetup(1); SETUP.bot='turtle'; renderSetup(); startGame(); };
-function resetReact(){ $('#reactThanks').textContent=''; $$('#reactBox .tog').forEach(b => { b.disabled=false; b.classList.remove('sel'); }); }
+function resetReact(){ $('#reactBox').style.display=''; $('#reactThanks').textContent=''; $$('#reactBox .tog').forEach(b => { b.disabled=false; b.classList.remove('sel'); }); }
 $$('#reactBox .tog').forEach(b => b.onclick = () => {
   $$('#reactBox .tog').forEach(x => x.disabled=true); b.classList.add('sel');
   track('😊 반응', {what:b.dataset.r, rel:VISIT.again, n:(S.players||[]).filter(P=>!P.isBot).length||''});
