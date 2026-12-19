@@ -390,6 +390,7 @@
   <div id="fmtBox">
     <h3 class="step" id="fmtTitle">② 경기 방식</h3>
     <div class="row" id="fmtRow"></div>
+    <div id="meBox" style="display:none"><h3 class="step" style="margin-top:14px">내 캐릭터 고르기</h3><div class="row" id="meRow"></div></div>
     <div class="tcolors" id="teamColors"></div>
     <p class="hint" id="fmtHint"></p>
   </div>
@@ -519,7 +520,7 @@
 
 <script>
 /* ================= 버전 · 구글 폼 연결 ================= */
-const APP_VERSION = 'v1.9.0 (2026-12-16)';
+const APP_VERSION = 'v2.0.0 (2026-12-18)';
 const KAKAO_OPENCHAT = 'https://pf.kakao.com/_yxbVeX';   // v1.5.2: 분당 정자동 '수학의 지름길 학원' 카카오톡 채널(인증 채널, 상담)로 연결
 const CFG = {
   // 의견 설문 폼: "가족 퍼즐 숫자 게임 - 의견 (수학의 지름길)" (원장님 구글 계정)
@@ -1332,6 +1333,10 @@ function renderSetup(){
   if(SETUP.n===1){ SETUP.bot = SETUP.bot || (load(STORE.setup,{})||{}).bot || 'turtle';
     $('#fmtRow').innerHTML = Object.entries(BOTS).map(([k,b]) => `<button class="tog${SETUP.bot===k?' sel':''}" data-b="${k}">${b.icon} ${b.name}<br><small>${b.desc}</small></button>`).join('');
     $$('#fmtRow .tog').forEach(b => b.onclick = () => { SETUP.bot=b.dataset.b; renderSetup(); }); }
+  { const mb=$('#meBox'); if(mb){ mb.style.display = SETUP.n===1 ? '' : 'none';
+    if(SETUP.n===1){ SETUP.me = SETUP.me || (load(STORE.setup,{})||{}).me || MEPICKS[0];
+      $('#meRow').innerHTML = MEPICKS.map(e=>`<button class="tog${SETUP.me===e?' sel':''}" data-e="${e}" style="flex:0 0 auto;font-size:1.8rem;padding:8px 14px">${e}</button>`).join('');
+      $$('#meRow .tog').forEach(b => b.onclick = () => { SETUP.me=b.dataset.e; renderSetup(); }); } } }
   $('#nameStep').textContent = '③ 이름(이니셜도 좋아요)과 수준';
   $('#padHint').style.display = (SETUP.n>=3 && Math.min(innerWidth, innerHeight)<600) ? '' : 'none';   // v1.7.0: 작은 화면에서 3·4인이면 패드 안내
   if(SETUP.n>=3){
@@ -1341,7 +1346,12 @@ function renderSetup(){
   renderCombos(); renderTeamColors(); updateFmtHint(); renderCards();
 }
 const BOTS={rabbit:{name:'토끼 친구', icon:'🐰', desc:'빠르고 정확해요 (도전!)', speed:.9, acc:.9, min:2500, max:15000},
-            turtle:{name:'거북이 친구', icon:'🐢', desc:'느긋하고 가끔 틀려요 (편하게)', speed:1.8, acc:.6, min:6000, max:25000}};
+            turtle:{name:'거북이 친구', icon:'🐢', desc:'느긋하고 가끔 틀려요 (편하게)', speed:1.8, acc:.6, min:6000, max:25000, cheer:['천천히 해도 괜찮아요!','잘하고 있어요~','느긋하게 가요!'], oops:['괜찮아요, 천천히 다시!','나도 자주 틀려요 ㅎㅎ']},
+            bear:{name:'곰 친구', icon:'🐻', desc:'포근하고 느긋해요 (응원 대장)', speed:1.4, acc:.7, min:4500, max:20000, cheer:['우와, 멋져요!','짝짝짝! 잘했어요!','든든해요!'], oops:['괜찮아요, 안아 줄게요!','다음엔 꼭 맞힐 거예요!']},
+            fox:{name:'여우 친구', icon:'🦊', desc:'꾀 많고 빨라요 (두근두근)', speed:1.1, acc:.8, min:3000, max:16000, cheer:['오~ 제법인데요?','빠른데요!','나도 질 수 없죠!'], oops:['앗, 아깝다!','다시 해 봐요, 할 수 있어요!']},
+            owl:{name:'올빼미 박사', icon:'🦉', desc:'차분하고 정확해요 (고수)', speed:1.3, acc:.95, min:5000, max:20000, cheer:['정확해요!','훌륭한 계산이에요!','박사도 놀랐어요!'], oops:['실수에서 배우는 거예요!','차근차근 다시 봐요!']}};
+const MEPICKS=['🐶','🐱','🐼','🦁','🐸','🐵','🐰','🐧'];
+let AUTO_T=0;
 const curBot = () => BOTS[(SETUP && SETUP.bot) || 'turtle'] || BOTS.turtle;
 function updateFmtHint(){
   if(SETUP.n<2){ $('#fmtHint').textContent = SETUP.n===1 ? `${curBot().icon} ${curBot().name}와 겨뤄요. ${curBot().desc}` : ''; return; }
@@ -1429,9 +1439,9 @@ function startGame(){
     P.run=(prof && prof.run) || 0; P.runStart=P.run; P.wasMaster=!!(prof && prof.mastered);
     P.top0=Math.max((prof && prof.best)||0, P.idx); P.top=P.top0; P.penalty=!!c.penalty; P.penN=0; return P;   // 두뇌나무·두뇌파워 기준(최고 단계)   // v1.7.0: 연속 정답은 이름별로 다음 판까지 이어 센다
   });
-  save(STORE.setup, {n:SETUP.n, bot:SETUP.bot, fmt:SETUP.fmt, teams:SETUP.teams, tcol:SETUP.tcol, pcol:SETUP.pcol, rels:SETUP.cards.map(c=>c.rel), names:SETUP.cards.map(c=>c.name.trim()), grades:SETUP.cards.map(c=>c.grade), pens:SETUP.cards.map(c=>!!c.penalty)});
+  save(STORE.setup, {n:SETUP.n, bot:SETUP.bot, me:SETUP.me, fmt:SETUP.fmt, teams:SETUP.teams, tcol:SETUP.tcol, pcol:SETUP.pcol, rels:SETUP.cards.map(c=>c.rel), names:SETUP.cards.map(c=>c.name.trim()), grades:SETUP.cards.map(c=>c.grade), pens:SETUP.cards.map(c=>!!c.penalty)});
   if(SETUP.n===1){
-    const bt=curBot(); S.bot=bt; S.players.push(mkPlayer(bt.name, S.players[0].idx, true));
+    const bt=curBot(); S.bot=bt; S.players[0].av=SETUP.me||MEPICKS[0]; S.players.push(mkPlayer(bt.name, S.players[0].idx, true));
     S.sides=[{name:S.players[0].name, color:COLORS[0], members:[0]}, {name:bt.icon+' '+bt.name, color:COLORS[1], members:[1]}];
     S.modeLabel=`혼자 (${bt.name.replace(' 친구','')}와 대결)`;
   } else if(team){
@@ -1466,7 +1476,7 @@ function buildGame(){
   const humans=S.players.filter(P=>!P.isBot).length, pn=$('#panels');
   pn.className = (duel ? 'panels duel' : `panels n${humans}`)+(S.opt.face?' face':'');
   const panelHtml = (P,i) => `<div class="panel${P.isBot?' hidden':''}" id="panel${i}" style="--pc:${S.sides[P.side].color};--pct:${textOn(S.sides[P.side].color)}">
-    <div class="phead"><span class="pname">${P.penalty?'<span title="틀리면 1점 감점">⚔</span>':''}${esc(P.name)}${P.rel && P.rel!==P.name && P.rel!=='기타' ? `<span class="rel">${esc(P.rel)}</span>` : ''}${S.team?`<small>${S.sides[P.side].name}</small>`:S.sides[P.side].tname?`<small>${S.sides[P.side].tname}</small>`:''}</span><span class="pright"><button class="peek" data-p="${i}">👀 다시 보기</button><span class="badge"></span></span></div>
+    <div class="phead"><span class="pname">${P.penalty?'<span title="틀리면 1점 감점">⚔</span>':''}${P.av?P.av+' ':''}${esc(P.name)}${P.rel && P.rel!==P.name && P.rel!=='기타' ? `<span class="rel">${esc(P.rel)}</span>` : ''}${S.team?`<small>${S.sides[P.side].name}</small>`:S.sides[P.side].tname?`<small>${S.sides[P.side].tname}</small>`:''}</span><span class="pright"><button class="peek" data-p="${i}">👀 다시 보기</button><span class="badge"></span></span></div>
     <div class="qwrap"><div class="q"></div><div class="sub"></div></div><div class="timer"><i></i></div><div class="choices"></div><div class="fb"></div></div>`;
   if(duel){
     const half = si => `<div class="half" id="half${si}" style="--m:${S.sides[si].members.length}">${S.sides[si].members.map(p=>panelHtml(S.players[p],p)).join('')}</div>`;
@@ -1487,7 +1497,13 @@ const fmt = s => { const parts=[];
 function qSize(text){ const lines=String(text).replace(/[\^_]\{([^}]*)\}/g,'$1').replace(/(\d+)\/(\d+)/g,'$1').split('\n');
   const len=Math.max(...lines.map(l=>l.length)), nl=lines.length;
   return `min(${(nl>1 ? 26/(nl*1.2) : 26).toFixed(1)}cqh, ${Math.min(17,150/Math.max(len,1)).toFixed(1)}cqw)`; }
-function setFb(p, t, good){ const f=$(`#panel${p} .fb`); if(!f) return; f.textContent=t; f.className='fb '+(good?'good':'badc'); }
+function charSay(p,t,good){ try{ const P=S.players&&S.players[p], b=S.bot;
+    if(!b||!P||P.isBot||p!==0||S.players.filter(Q=>!Q.isBot).length!==1) return t;
+    const pick=a=>a[Math.floor(Math.random()*a.length)];
+    if(/^정답!/.test(t)&&b.cheer) return `${P.av||''} ${t}  ${b.icon} "${pick(b.cheer)}"`;
+    if(/^❌/.test(t)&&b.oops) return `${t}  ${b.icon} "${pick(b.oops)}"`;
+  }catch(e){} return t; }
+function setFb(p, t, good){ t=charSay(p,t,good); const f=$(`#panel${p} .fb`); if(!f) return; f.textContent=t; f.className='fb '+(good?'good':'badc'); }
 function setSub(p, t){ const e=$(`#panel${p} .sub`); if(e) e.textContent=t; }
 function setBtns(p, en){ $$(`#panel${p} .ch`).forEach(b => { if(!b.classList.contains('wrong') && !b.classList.contains('found')) b.disabled = !en || S.players[p].isBot; }); }
 function markRight(p){ $$(`#panel${p} .ch`).forEach(b => { if(S.q[p] && b.dataset.v===S.q[p].answer) b.classList.add('right'); }); }
@@ -1928,6 +1944,11 @@ function saveRecords(max, draw){
   $('#savedNote').textContent = ok ? '✅ 이름별 승패와 수준이 저장되었어요. 다음에 같은 이름으로 이어서 할 수 있어요.' : '⚠ 이 브라우저에서는 기록을 저장할 수 없어요.';
   return notes;
 }
+function autoNext(on){ clearInterval(AUTO_T); const btn=$('#btnAgain'), end=$('#end'); if(!on||!btn) return;
+  let n=10; const stop=()=>{ clearInterval(AUTO_T); btn.textContent='한 판 더!'; end.removeEventListener('pointerdown',stop); end.removeEventListener('keydown',stop); };
+  end.addEventListener('pointerdown',stop); end.addEventListener('keydown',stop);
+  btn.textContent=`▶ ${n}초 뒤 다음 판 자동 시작 (화면을 누르면 멈춰요)`;
+  AUTO_T=setInterval(()=>{ if(!end.classList.contains('active')){ stop(); return; } n--; if(n<=0){ stop(); btn.click(); } else btn.textContent=`▶ ${n}초 뒤 다음 판 자동 시작 (화면을 누르면 멈춰요)`; },1000); }
 function showEnd(){
   S.reviewMode=false; $('#btnAgain').textContent='한 판 더!';
   const max=Math.max(...S.sides.map(s=>s.score)), winners=S.sides.filter(s=>s.score===max), draw=winners.length===S.sides.length;
@@ -1957,11 +1978,11 @@ function showEnd(){
       <button class="clapbtn bowbtn" id="btnBow">🙇 고맙습니다!</button><div class="clapcount" id="bowNote"></div></div>`;
   } else html += `<div class="clapbox glass"><p>🤝 서로에게 박수를 보내 주세요!</p><button class="clapbtn" id="btnClap">👏 박수 보내기</button><div class="clapcount" id="clapCount"></div></div>`;
   $('#claps').innerHTML=html;
-  resetReact();
+  resetReact(); autoNext(humans.length===1 && !!S.bot);
   let claps=0;
   const cb=$('#btnClap'); if(cb) cb.onclick=()=>{ claps++; clap(6,.07); vib([20,40,20,40,20]); floatClap(cb); $('#clapCount').textContent=`👏 박수 ${claps}번! ${claps>=5?'정말 멋진 박수예요!':''}`; };
   const bb=$('#btnBow'); if(bb) bb.onclick=()=>{ tone(784,.2,'triangle',.2); tone(1047,.3,'triangle',.2,.15); floatClap(bb,'💖'); vib(40); $('#bowNote').textContent='"박수 고맙습니다! 다음에도 같이 해요!"'; say('고맙습니다! 다음에도 같이 해요'); };
-  $('#stats').innerHTML = humans.map(({P,i})=>`<div class="stat glass" style="--pc:${S.sides[P.side].color}"><div class="snm">${esc(P.name)} <span class="res ${P.result}">${P.result==='win'?'🏆 승':P.result==='lose'?'👏 패':'🤝 무'}</span></div>
+  $('#stats').innerHTML = humans.map(({P,i})=>`<div class="stat glass" style="--pc:${S.sides[P.side].color}"><div class="snm">${P.av?P.av+' ':''}${esc(P.name)} <span class="res ${P.result}">${P.result==='win'?'🏆 승':P.result==='lose'?'👏 패':'🤝 무'}</span></div>
     맞힌 문제 ${P.correct}개 · 돌발 ${P.evOk}/${P.evTry} 성공<br>${notes[i]||''}</div>`).join('');
   $('#levels').innerHTML = humans.map(({P}) => { const tot=LADDER.length, n=P.idx+1, pct=Math.round(n/tot*100);
     const ch = P.idx>P.startIdx ? `📈 이번 경기에서 ${P.idx-P.startIdx}단계 올랐어요! (${levelLabel(P.startIdx)} → ${levelLabel(P.idx)})` : P.idx<P.startIdx ? `조금 쉬운 단계로 조정했어요 (${levelLabel(P.startIdx)} → ${levelLabel(P.idx)})` : '단계 유지';
