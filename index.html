@@ -371,7 +371,7 @@
 <section id="start" class="screen active">
  <div class="wrap">
   <div class="toprow" style="gap:8px;flex-wrap:wrap"><a class="sbtn" id="btnKakao" target="_blank" rel="noopener" style="display:none;text-decoration:none;background:#FEE500;color:#191919;border-color:#FEE500">💬 게임 소식 받기 (카카오톡)</a><button class="sbtn" id="btnFb">📝 의견 보내기</button><button class="sbtn" id="btnRecords">📊 기록 보기</button></div>
-  <div id="quickBox" style="display:none"><button class="big" id="btnQuick">🐰 바로 혼자 해 보기</button><p>이름·설정 없이 거북이 친구와 바로 시작해요</p></div>
+  <div id="quickBox"><button class="big" id="btnQuick">🐢 바로 혼자 해 보기</button><p>이름·설정 없이 거북이 친구와 바로 시작해요</p></div>
   <p class="brand">개인정보에 안전한, 온 가족이 즐기는 수학퍼즐 가족게임</p>
   <h1 class="title">가족 수학퍼즐<br><b>두뇌나무 게임</b></h1>
   <p class="alias">🧠 가족 수학퍼즐 <b>두뇌파워 게임</b> · 🌳 단계가 오르면 두뇌나무가 자라요</p>
@@ -521,7 +521,7 @@
 
 <script>
 /* ================= 버전 · 구글 폼 연결 ================= */
-const APP_VERSION = 'v2.0.3 (2026-12-22)';
+const APP_VERSION = 'v2.0.4 (2026-12-22)';
 const KAKAO_OPENCHAT = 'https://pf.kakao.com/_yxbVeX';   // v2.0.1: 채널 채팅방 메뉴 '퍼즐게임소식'에서 게임 주소 안내
    // v1.5.2: 분당 정자동 '수학의 지름길 학원' 카카오톡 채널(인증 채널, 상담)로 연결
 const CFG = {
@@ -2370,7 +2370,7 @@ function brainHtml(P){ const top=(P.top==null?P.idx:P.top), t=brainTree(top, isM
    ③ 끝 화면 반응 버튼: 한 번 누르면 익명 경기 통계 시트에 '😊 반응' 한 줄(이름 없이 반응 글자만). 폼 주소·칸 번호는 그대로 쓴다. */
 function fromYoutube(){ let yt=/유튜브|youtube|youtu\.be/i.test(VISIT.src);
   try{ if(yt) sessionStorage.setItem('fng_yt','1'); else if(VISIT.src==='게임 안' && sessionStorage.getItem('fng_yt')) yt=true; }catch(e){} return yt; }
-if(fromYoutube()){ $('#quickBox').style.display=''; }
+// v2.0.4: '바로 혼자 해 보기'는 모든 손님에게 보임 (전에는 유튜브로 온 분만)
 $('#btnQuick').onclick = () => { ttsUnlock(); tone(523,.1); initSetup(1); SETUP.bot='turtle'; renderSetup(); startGame(); };
 function resetReact(){ $('#reactBox').style.display=''; $('#reactThanks').textContent=''; $$('#reactBox .tog').forEach(b => { b.disabled=false; b.classList.remove('sel'); }); }
 $$('#reactBox .tog').forEach(b => b.onclick = () => {
