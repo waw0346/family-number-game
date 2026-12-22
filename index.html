@@ -45,6 +45,39 @@
   .vignette.alert{animation:alert 1s ease-out infinite}
   @keyframes alert{0%{box-shadow:inset 0 0 18vmin 7vmin rgba(255,40,40,.8)}100%{box-shadow:inset 0 0 4vmin 0 rgba(255,40,40,.1)}}
 
+  /* ===== v2.1.0: 연말 시즌 배경 (12/1~1/15 자동) - 눈 내리는 크리스마스 카페 ===== */
+  #xmas{display:none}
+  body.xmas #space{background:radial-gradient(ellipse at 50% 108%, #7A3E12 0%, #3A1F2E 32%, #141A3A 62%, #070B1C 100%)}
+  body.xmas #floorL, body.xmas #stars2{display:none}
+  body.xmas #stars1{opacity:.45}
+  body.xmas #floaters span{color:rgba(255,226,170,.16); text-shadow:0 0 22px rgba(255,170,80,.45)}
+  body.xmas #xmas{display:block}
+  #xmas .layer{pointer-events:none}
+  .bokeh i{position:absolute; border-radius:50%; animation:bokeh 6s ease-in-out infinite alternate; mix-blend-mode:screen}
+  @keyframes bokeh{from{opacity:.35; transform:scale(.92)} to{opacity:.85; transform:scale(1.06)}}
+  .snowL{position:absolute; left:0; right:0; top:-100vh; height:200vh; animation:snowfall linear infinite}
+  .snowL b{position:absolute; left:0; top:100vh; border-radius:50%; background:transparent}
+  .snowL b + b{top:0}
+  #snow1 .snowL{animation-duration:26s} #snow2 .snowL{animation-duration:16s} #snow3 .snowL{animation-duration:10s}
+  #snow1 .snowL b{width:2px; height:2px} #snow2 .snowL b{width:4px; height:4px} #snow3 .snowL b{width:7px; height:7px}
+  @keyframes snowfall{from{transform:translate3d(0,0,0)} 50%{transform:translate3d(14px,50vh,0)} to{transform:translate3d(0,100vh,0)}}
+  .fairy{position:absolute; left:-2%; right:-2%; top:0; height:64px}
+  .fairy svg{width:100%; height:100%; display:block; overflow:visible}
+  .fairy .bulb{animation:twinkle 1.6s ease-in-out infinite alternate}
+  .sill{position:absolute; left:-4%; right:-4%; bottom:0; height:6vh; min-height:34px;
+    background:linear-gradient(#FFFFFF 0, #EAF2FF 18%, #CFDDF2 30%, #6B3D22 31%, #4A2915 70%, #2E180C 100%);
+    border-radius:40% 40% 0 0 / 22% 22% 0 0; box-shadow:0 -10px 40px rgba(255,190,110,.18)}
+  #cafeL{opacity:.62}
+  .tree{position:absolute; left:1%; bottom:4.5vh; height:min(22vh,30vw); filter:drop-shadow(0 0 18px rgba(255,200,90,.35))}
+  .mug{position:absolute; right:3%; bottom:4.8vh; height:min(8vh,14vw)}
+  .tree .lt{animation:twinkle 1.2s ease-in-out infinite alternate}
+  .tree .lt:nth-child(2n){animation-delay:.6s} .fairy .bulb:nth-child(3n){animation-delay:.5s} .fairy .bulb:nth-child(3n+1){animation-delay:1s}
+  .mug .steam{animation:steam 3.2s ease-in-out infinite; transform-origin:50% 100%}
+  .mug .steam:nth-of-type(2){animation-delay:1.1s}
+  @keyframes steam{0%{opacity:0; transform:translateY(6px) scaleY(.8)} 40%{opacity:.7} 100%{opacity:0; transform:translateY(-14px) scaleY(1.1)}}
+  body.still .snowL, body.still .bokeh i, body.still .fairy .bulb, body.still .tree .lt, body.still .mug .steam{animation-play-state:paused}
+  @media (prefers-reduced-motion: reduce){ .snowL, .bokeh i, .mug .steam{animation:none} }
+
   /* ===== 화면 공통 ===== */
   .screen{position:relative; z-index:1; display:none; height:100vh}
   @supports (height:100dvh){ .screen{height:100dvh} }
@@ -79,6 +112,9 @@
   .grades{display:grid; grid-template-columns:repeat(3,1fr); gap:8px}
   .grades .tog{font-size:1.5rem; font-weight:900; padding:10px 4px}
   .gdesc{font-size:1.02rem; color:#CFE3FF; margin-top:8px; min-height:2.6em; line-height:1.45}
+  .shp{width:1em; height:1em; vertical-align:-.14em; margin:0 .05em; overflow:visible}
+  .ch .shp{width:1.15em; height:1.15em}
+  .q .shp.big{width:2em; height:2em; margin-top:.1em}
   .hint{font-size:1.08rem; color:#FFE58A; margin:4px 0 8px; font-weight:700; text-align:left}
   .opts{display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:10px; margin:8px 0}
   .opt{font-size:1.12rem; font-weight:700; padding:14px; border-radius:14px; border:3px solid rgba(255,255,255,.25); background:rgba(255,255,255,.08); color:#fff; text-align:left}
@@ -362,6 +398,27 @@
   <div class="layer" id="stars1"><div class="starsL"></div></div>
   <div class="layer" id="stars2"><div class="starsL"></div></div>
   <div class="layer" id="floorL"><div class="floor"></div></div>
+  <div id="xmas">
+    <div class="layer bokeh" id="bokehL"></div>
+    <div class="layer" id="snow1"><div class="snowL"><b></b><b></b></div></div>
+    <div class="layer" id="snow2"><div class="snowL"><b></b><b></b></div></div>
+    <div class="layer fairyL" id="fairyL"><div class="fairy"><svg viewBox="0 0 1200 60" preserveAspectRatio="none"><path d="M0 10 Q 120 44 240 36 T 480 14 T 720 36 T 960 14 T 1200 26" fill="none" stroke="#3B2A22" stroke-width="2"/><circle class="bulb" cx="40" cy="18" r="5" fill="#FF5A5A"/><circle class="bulb" cx="120" cy="30" r="5" fill="#FFD15C"/><circle class="bulb" cx="200" cy="36" r="5" fill="#5CFF9A"/><circle class="bulb" cx="280" cy="33" r="5" fill="#6FB8FF"/><circle class="bulb" cx="360" cy="23" r="5" fill="#FF8AD8"/><circle class="bulb" cx="440" cy="16" r="5" fill="#FFD15C"/><circle class="bulb" cx="520" cy="24" r="5" fill="#FF5A5A"/><circle class="bulb" cx="600" cy="33" r="5" fill="#5CFF9A"/><circle class="bulb" cx="680" cy="36" r="5" fill="#FFD15C"/><circle class="bulb" cx="760" cy="31" r="5" fill="#6FB8FF"/><circle class="bulb" cx="840" cy="22" r="5" fill="#FF5A5A"/><circle class="bulb" cx="920" cy="16" r="5" fill="#FF8AD8"/><circle class="bulb" cx="1000" cy="24" r="5" fill="#5CFF9A"/><circle class="bulb" cx="1080" cy="33" r="5" fill="#FFD15C"/><circle class="bulb" cx="1160" cy="26" r="5" fill="#FF5A5A"/></svg></div></div>
+    <div class="layer" id="cafeL">
+      <svg class="tree" viewBox="0 0 120 230" aria-hidden="true"><polygon points="60,6 64,18 77,18 67,26 71,39 60,31 49,39 53,26 43,18 56,18" fill="#FFD84D"/>
+        <polygon points="60,34 96,92 76,90 108,144 84,142 116,198 4,198 36,142 12,144 44,90 24,92" fill="#1F6B45"/>
+        <polygon points="60,34 96,92 76,90 108,144 84,142 116,198 60,198" fill="#17573A"/>
+        <path d="M30 120 Q60 132 92 112 M18 170 Q60 184 104 162" stroke="#FFD84D" stroke-width="3" fill="none" opacity=".75"/>
+        <rect x="50" y="198" width="20" height="26" rx="3" fill="#6B3D22"/><circle class="lt" cx="52" cy="62" r="4" fill="#FFD15C"/><circle class="lt" cx="70" cy="78" r="4" fill="#FF5A5A"/><circle class="lt" cx="40" cy="96" r="4" fill="#6FB8FF"/><circle class="lt" cx="78" cy="112" r="4" fill="#FFD15C"/><circle class="lt" cx="48" cy="128" r="4" fill="#FF8AD8"/><circle class="lt" cx="30" cy="150" r="4" fill="#FF5A5A"/><circle class="lt" cx="66" cy="146" r="4" fill="#5CFF9A"/><circle class="lt" cx="92" cy="160" r="4" fill="#FFD15C"/><circle class="lt" cx="22" cy="176" r="4" fill="#FFD15C"/><circle class="lt" cx="56" cy="180" r="4" fill="#6FB8FF"/><circle class="lt" cx="98" cy="186" r="4" fill="#FF5A5A"/></svg>
+      <svg class="mug" viewBox="0 0 90 100" aria-hidden="true">
+        <path class="steam" d="M32 34 q-8 -10 0 -18 q8 -8 0 -16" stroke="#FFFFFF" stroke-opacity=".7" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path class="steam" d="M48 34 q-8 -10 0 -18 q8 -8 0 -16" stroke="#FFFFFF" stroke-opacity=".7" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M14 40 h56 v38 q0 18 -18 18 h-20 q-18 0 -18 -18z" fill="#D9363E"/><path d="M14 40 h56 v8 h-56z" fill="#F4F6FA"/>
+        <path d="M70 50 q16 0 16 14 q0 14 -16 14" stroke="#D9363E" stroke-width="7" fill="none"/>
+        <text x="42" y="80" font-size="22" text-anchor="middle" fill="#FFF">❄</text></svg>
+      <div class="sill"></div>
+    </div>
+    <div class="layer" id="snow3"><div class="snowL"><b></b><b></b></div></div>
+  </div>
   <div class="layer" id="floaters"></div>
 </div>
 <div class="vignette"></div>
@@ -471,6 +528,7 @@
   <div class="clapbox glass" style="text-align:center"><p>💬 <b>카카오톡 채널을 추가하면</b><br>🧠 두뇌퍼즐게임 · 📝 무료 진단 테스트<br>📚 블로그 최신 글 · ▶ 유튜브 최신 영상<br>채팅방 메뉴에서 <b>한 번에</b> 열려요!</p><a class="fn kakao" href="https://pf.kakao.com/_yxbVeX" target="_blank" rel="noopener" style="display:inline-block;padding:12px 20px;border-radius:14px;font-weight:800;text-decoration:none"><b>💬</b> 카카오톡 채널 추가하기</a></div>
   <p class="closing">👍 좋아요와 구독은 가족에게 관심입니다 ❤️<br>
     <a href="https://www.youtube.com/channel/UCqln3yXeEkGujCRGghYI7eQ?sub_confirmation=1" target="_blank" rel="noopener">유튜브 구독하기</a> · <a class="fn kakao" style="background:none;border:0;color:inherit;display:inline;padding:0" href="https://pf.kakao.com/_yxbVeX" target="_blank" rel="noopener">카카오톡 채널 추가 (게임 소식 받기)</a></p>
+  <div class="glass famInvite" id="famInvite" style="display:none;text-align:center;padding:12px 10px;margin:8px 0"><p style="margin:0 0 8px;font-weight:700">👨‍👩‍👧 이번엔 가족과 함께 겨뤄 볼까요?<br><span style="font-weight:500;font-size:.92rem;color:#CFE3FF">엄마·아빠, 할머니·할아버지와 1 대 1 · 한 화면에서 함께 해요</span></p><button class="sbtn" id="btnFamily" style="background:#FFD60A;color:#191919;border-color:#FFD60A;font-weight:900">👫 가족과 2인 대결 하기</button></div>
   <button class="big" id="btnAgain">한 판 더!</button>
   <div class="recbtns"><button class="sbtn" id="btnEndReview" style="display:none">📕 틀린 문제 다시 풀기</button><button class="sbtn" id="btnEndSimilar" style="display:none">🧩 비슷한 문제 5개씩 연습</button><button class="sbtn" id="btnEndFb">💬 의견 보내기</button><button class="sbtn" id="btnEndRecords">📊 기록 보기</button><button class="sbtn" id="btnHome">처음 화면으로</button></div>
   <div class="footnav" data-where="end"></div>
@@ -521,7 +579,7 @@
 
 <script>
 /* ================= 버전 · 구글 폼 연결 ================= */
-const APP_VERSION = 'v2.0.4 (2026-12-22)';
+const APP_VERSION = 'v2.1.0 (2026-12-22)';
 const KAKAO_OPENCHAT = 'https://pf.kakao.com/_yxbVeX';   // v2.0.1: 채널 채팅방 메뉴 '퍼즐게임소식'에서 게임 주소 안내
    // v1.5.2: 분당 정자동 '수학의 지름길 학원' 카카오톡 채널(인증 채널, 상담)로 연결
 const CFG = {
@@ -585,7 +643,7 @@ const div = (a,b) => Q(`${a*b} ${D} ${a}`, b, [b+1, a]);                 // (a×
 
 /* ================= 학년별 단계 사다리 (6학년 × 4단계 = 24단계) ================= */
 const GRADE_DESC = {
-  1:'6단계: 덧셈 → 뺄셈 → 받아올림·받아내림 → 구구단 2단 → 구구단 3단 → 수 규칙(짝수·홀수 찾기) (숫자 기억 4자리)',
+  1:'6단계: 덧셈 → 뺄셈 → 받아올림·받아내림 → 구구단 2단 → 구구단 3단 → 수 규칙·모양 찾기(짝수·홀수, 세모·네모·동그라미·오각형) (숫자 기억 4자리)',
   2:'6단계: 두 자리 덧셈 → 두 자리 뺄셈 → 구구단 2~5단 → 6~9단 → 구구단 전체 → 수 규칙(3의 배수 찾기) (숫자 기억 5자리)',
   3:'6단계: 세 자리 덧셈 → 세 자리 뺄셈 → 구구단 전체 → 두 자리 × 한 자리 → 곱셈·나눗셈 → 수 규칙(7의 배수 찾기) (숫자 기억 6자리)',
   4:'혼합 계산: 곱셈·나눗셈 먼저! (예: 3 + 4 × 5) → 수 규칙(11의 배수 찾기)',
@@ -860,8 +918,40 @@ function ruleQ(text, isT, lo, hi, near=[1,-1,2,-2,3,-3], not=false){
   let g=0; while(set.size<3 && g++<500){ const v=pick(bad); if(v!==a) set.add(v); }
   return {text, full:true, answer:N(a), choices:shuffle([a,...set]).map(N), cat:'수 규칙'};
 }
+/* v2.1.0 (2026-12-22 원장님 지시): 초1 '모양 찾기' - 세모·네모·동그라미·오각형
+   문제 속 모양은 [[종류.색.회전]] 표시로 쓰고, 화면에서 그림(SVG)으로 바꿔 보여 줌 */
+const SHAPE_GROUP = {tri:'tri', sq:'quad', rect:'quad', circ:'circ', pent:'pent'};
+const SHAPE_NAME = {tri:'세모', quad:'네모', circ:'동그라미', pent:'오각형'};
+const SHAPE_EUN = {tri:'는', quad:'는', circ:'는', pent:'은'};            // 세모는, 오각형은
+const SHAPE_COL = ['#FF5A5A','#FFD15C','#4DA3FF','#3DDC84','#FF8AD8','#B07CFF'];
+const shapeRot = k => k==='tri' ? pick([-30,-15,0,0,15,30,180]) : k==='sq' ? pick([-10,0,0,10]) : k==='rect' ? pick([0,0,90]) : k==='pent' ? pick([-20,0,0,20]) : 0;
+const groupKind = g => g==='quad' ? pick(['sq','rect']) : g;
+const shTok = (k, c=R(0,5)) => `[[${k}.${c}.${shapeRot(k)}]]`;
+const tokGroup = t => SHAPE_GROUP[(String(t).match(/^\[\[(\w+)\./)||[])[1]];
+function shapeSvg(k, c, r, big=false){
+  const f=SHAPE_COL[c]||SHAPE_COL[0], st=`fill="${f}" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round"`;
+  const body = k==='tri' ? `<polygon points="50,8 93,86 7,86" ${st}/>` : k==='sq' ? `<rect x="13" y="13" width="74" height="74" ${st}/>`
+    : k==='rect' ? `<rect x="5" y="25" width="90" height="50" ${st}/>` : k==='circ' ? `<circle cx="50" cy="50" r="42" ${st}/>`
+    : `<polygon points="50,6 93,37 77,88 23,88 7,37" ${st}/>`;
+  return `<svg class="shp${big?' big':''}" viewBox="0 0 100 100" role="img" aria-label="${SHAPE_NAME[SHAPE_GROUP[k]]}" style="transform:rotate(${r}deg)">${body}</svg>`; }
+const GROUPS = ['tri','quad','circ','pent'];
+function shapeQ(){
+  const r=Math.random(), g=pick(GROUPS), others=shuffle(GROUPS.filter(x=>x!==g));
+  if(r<.4){   // 이름 보고 찾기: "세모 모양은 어느 것?"
+    const ans=shTok(groupKind(g)), ch=[ans, ...others.map(o=>shTok(groupKind(o)))];
+    return {text:`${SHAPE_NAME[g]}${SHAPE_EUN[g]} 어느 것?`, full:true, answer:ans, choices:shuffle(ch), cat:'모양 찾기'}; }
+  if(r<.7){   // 같은 모양 찾기 (색·방향이 달라도 같은 모양)
+    const k=groupKind(g), c=R(0,5), ref=shTok(k,c), ans=shTok(k, (c+R(1,5))%6);
+    const ch=[ans, ...others.map((o,i)=>shTok(groupKind(o), i===0 ? c : R(0,5)))];   // 하나는 일부러 같은 색
+    return {text:`같은 모양은?\n${ref.replace(']]','.L]]')}`, full:true, answer:ans, choices:shuffle(ch), cat:'모양 찾기'}; }
+  // 세어 보기: "세모는 몇 개?"
+  const total=R(5,7), cnt=R(1,Math.min(4,total-2)), toks=[];
+  for(let i=0;i<cnt;i++) toks.push(shTok(groupKind(g)));
+  for(let i=cnt;i<total;i++) toks.push(shTok(groupKind(others[i%3])));
+  const q=Q(`${SHAPE_NAME[g]}${SHAPE_EUN[g]} 몇 개?\n${shuffle(toks).join('')}`, cnt, [cnt+1, cnt-1, total], {min:1, max:total});
+  q.full=true; q.cat='모양 찾기'; return q; }
 const RULE = {
-  1: () => Math.random()<.5 ? ruleQ('짝수는 어느 것?', v=>v%2===0, 1, 20) : ruleQ('홀수는 어느 것?', v=>v%2===1, 1, 20),
+  1: () => Math.random()<.5 ? shapeQ() : Math.random()<.5 ? ruleQ('짝수는 어느 것?', v=>v%2===0, 1, 20) : ruleQ('홀수는 어느 것?', v=>v%2===1, 1, 20),
   2: () => { const r=Math.random(); return r<.55 ? ruleQ('3의 배수는?', v=>v%3===0, 1, 40) : r<.8 ? ruleQ('3의 배수가 아닌 것은?', v=>v%3===0, 3, 36, [1,-1,2,-2], true)
                                     : (Math.random()<.5 ? ruleQ('짝수는 어느 것?', v=>v%2===0, 11, 50) : ruleQ('홀수는 어느 것?', v=>v%2===1, 11, 50)); },
   3: () => Math.random()<.7 ? ruleQ('7의 배수는?', v=>v%7===0, 1, 100, [1,-1,2,-2,10,-10]) : ruleQ('7의 배수가 아닌 것은?', v=>v%7===0, 7, 98, [1,-1,3,-3], true),
@@ -1274,7 +1364,19 @@ const fmtDate = t => t ? new Date(t).toLocaleString('ko-KR',{year:'2-digit',mont
   const sym=['1','2','3','4','5','6','7','8','9','×','+','÷','−','='];
   for(let i=0;i<14;i++){ const s=document.createElement('span'); s.textContent=pick(sym);
     s.style.left=R(4,88)+'%'; s.style.top=R(8,70)+'%'; s.style.animationDuration=R(11,20)+'s'; s.style.animationDelay=(-R(0,20))+'s'; $('#floaters').appendChild(s); }
+  // v2.1.0: 연말(12/1~1/15)에는 눈 내리는 크리스마스 카페 배경. 시험용 주소 ?theme=xmas / ?theme=space
+  const th=new URLSearchParams(location.search).get('theme'), dt=new Date(), mo=dt.getMonth()+1, dy=dt.getDate();
+  const XMAS = th==='xmas' || (th!=='space' && (mo===12 || (mo===1 && dy<=15)));
+  if(XMAS){ document.body.classList.add('xmas');
+    const snow = (n, a, blur) => Array.from({length:n}, () => `${R(0,100)}vw ${R(0,100)}vh ${blur}px 0 rgba(255,255,255,${(Math.random()*.35+a).toFixed(2)})`).join(',');
+    [['#snow1',70,.35,1],['#snow2',38,.55,2],['#snow3',14,.7,4]].forEach(([id,n,a,bl]) => { const sh=snow(n,a,bl); $$(id+' .snowL b').forEach(b=>b.style.boxShadow=sh); });
+    const cols=['255,190,100','255,140,70','255,90,90','120,230,150','255,220,150','140,190,255'];
+    for(let i=0;i<16;i++){ const b=document.createElement('i'), sz=R(40,150), c=pick(cols);
+      b.style.cssText=`left:${R(-5,95)}%;top:${R(15,85)}%;width:${sz}px;height:${sz}px;background:radial-gradient(circle, rgba(${c},.55) 0%, rgba(${c},.18) 45%, rgba(${c},0) 70%);animation-delay:${-R(0,6)}s;animation-duration:${R(4,9)}s`;
+      $('#bokehL').appendChild(b); } }
   const par = (x,y) => { if(!S.opt.motion) return;
+    if(XMAS){ $('#bokehL').style.transform=`translate(${x*-8}px,${y*-6}px)`; $('#snow1').style.transform=`translate(${x*-5}px,0)`; $('#snow2').style.transform=`translate(${x*-14}px,0)`;
+      $('#fairyL').style.transform=`translate(${x*-10}px,0)`; $('#cafeL').style.transform=`translate(${x*-20}px,${y*-6}px)`; $('#snow3').style.transform=`translate(${x*-34}px,0)`; }
     $('#stars1').style.transform=`translate(${x*-6}px,${y*-6}px)`; $('#stars2').style.transform=`translate(${x*-12}px,${y*-12}px)`;
     $('#floorL').style.transform=`translate(${x*-22}px,0)`; $('#floaters').style.transform=`translate(${x*-34}px,${y*-18}px)`; };
   window.addEventListener('mousemove', e => par((e.clientX/innerWidth-.5)*2, (e.clientY/innerHeight-.5)*2));
@@ -1493,12 +1595,12 @@ function updateScores(){
 }
 // 지수 ^{..} → 위첨자, 밑 _{..} → 아래첨자, a/b → 분수, 줄바꿈 → <br>
 const fmt = s => { const parts=[];
-  let t=String(s).replace(/\^\{([^}]*)\}/g,(m,x)=>{ parts.push(`<sup>${x}</sup>`); return `§${parts.length-1}§`; })
+  let t=String(s).replace(/\[\[(tri|sq|rect|circ|pent)\.(\d)\.(-?\d+)(\.L)?\]\]/g,(m,k,c,r,L)=>{ parts.push(shapeSvg(k,+c,+r,!!L)); return `§${parts.length-1}§`; }).replace(/\^\{([^}]*)\}/g,(m,x)=>{ parts.push(`<sup>${x}</sup>`); return `§${parts.length-1}§`; })
                  .replace(/_\{([^}]*)\}/g,(m,x)=>{ parts.push(`<sub>${x}</sub>`); return `§${parts.length-1}§`; });
   t=t.replace(/(√?\d+|\d*π)\/(\d+)/g,'<span class="fr"><span>$1</span><span>$2</span></span>').replace(/\n/g,'<br>');
   return t.replace(/§(\d+)§/g,(m,i)=>parts[+i]); };
-function qSize(text){ const lines=String(text).replace(/[\^_]\{([^}]*)\}/g,'$1').replace(/(\d+)\/(\d+)/g,'$1').split('\n');
-  const len=Math.max(...lines.map(l=>l.length)), nl=lines.length;
+function qSize(text){ const lines=String(text).replace(/\[\[[^\]]*\]\]/g,'●●').replace(/[\^_]\{([^}]*)\}/g,'$1').replace(/(\d+)\/(\d+)/g,'$1').split('\n');
+  const len=Math.max(...lines.map(l=>l.length + 0.25*(l.match(/[가-힣]/g)||[]).length)), nl=lines.length;   // v2.1.0: 한글은 조금 넓게 셈
   return `min(${(nl>1 ? 26/(nl*1.2) : 26).toFixed(1)}cqh, ${Math.min(17,150/Math.max(len,1)).toFixed(1)}cqw)`; }
 function charSay(p,t,good){ try{ const P=S.players&&S.players[p], b=S.bot;
     if(!b||!P||P.isBot||p!==0||S.players.filter(Q=>!Q.isBot).length!==1) return t;
@@ -1507,6 +1609,10 @@ function charSay(p,t,good){ try{ const P=S.players&&S.players[p], b=S.bot;
     if(/^❌/.test(t)&&b.oops) return `${t}  ${b.icon} "${pick(b.oops)}"`;
   }catch(e){} return t; }
 function setFb(p, t, good){ t=charSay(p,t,good); const f=$(`#panel${p} .fb`); if(!f) return; f.textContent=t; f.className='fb '+(good?'good':'badc'); }
+// v2.1.0: 초1 곱셈(2단·3단)은 초2에서 배우는 내용이라, 문제 아래에 '같은 수를 여러 번 더하기' 도움말을 보여 줌 (정답은 알려 주지 않음)
+const NUM_EUL = n => [0,1,3,6,7,8].includes(n%10) ? '을' : '를';   // 1일·3삼·6육·7칠·8팔·0영 → 을
+function mulHint(P, text){ if(!P || gradeOf(P.idx)!==1) return ''; const m=String(text||'').match(/^(\d+) × (\d+)(?: = \?)?$/); if(!m) return '';
+  const a=+m[1], b=+m[2]; return b===1 ? `💡 ${a}${NUM_EUL(a)} 한 번만 세요` : `💡 ${a}${NUM_EUL(a)} ${b}번 더해요: ${Array(b).fill(a).join(' + ')}`; }
 function setSub(p, t){ const e=$(`#panel${p} .sub`); if(e) e.textContent=t; }
 function setBtns(p, en){ $$(`#panel${p} .ch`).forEach(b => { if(!b.classList.contains('wrong') && !b.classList.contains('found')) b.disabled = !en || S.players[p].isBot; }); }
 function markRight(p){ $$(`#panel${p} .ch`).forEach(b => { if(S.q[p] && b.dataset.v===S.q[p].answer) b.classList.add('right'); }); }
@@ -1538,7 +1644,7 @@ function renderPanel(p, mode){
   qe.innerHTML=fmt(text); qe.style.fontSize = mode==='hunt' ? 'min(12cqh, 8.5cqw)' : qSize(text);
   pn.querySelector('.qwrap').style.height = String(text).split('\n').length>=3 ? '40cqh' : String(text).includes('\n') ? '34cqh' : '';
   qe.className='q'; void qe.offsetWidth; qe.classList.add('enter');
-  setSub(p, mode==='hunt' ? q.sub : ''); pn.querySelector('.peek').style.display='none'; setFb(p,'',true);
+  setSub(p, mode==='hunt' ? q.sub : (mode==='normal' ? mulHint(P, text) : '')); pn.querySelector('.peek').style.display='none'; setFb(p,'',true);
   const box=pn.querySelector('.choices'); box.className='choices'+(mode==='hunt'?' g9':''); box.innerHTML='';
   (mode==='hunt' ? q.nums.map(String) : q.choices).forEach(v => {
     const b=document.createElement('button'); b.className='ch'; b.innerHTML=fmt(v); b.dataset.v=v; b.disabled=P.isBot;
@@ -1948,12 +2054,15 @@ function saveRecords(max, draw){
   return notes;
 }
 function autoNext(on){ clearInterval(AUTO_T); const btn=$('#btnAgain'), end=$('#end'); if(!on||!btn) return;
-  let n=10; const stop=()=>{ clearInterval(AUTO_T); btn.textContent='한 판 더!'; end.removeEventListener('pointerdown',stop); end.removeEventListener('keydown',stop); };
-  end.addEventListener('pointerdown',stop); end.addEventListener('keydown',stop);
+  // v2.1.0: 버튼을 누를 때는 손을 뗀 뒤(click)에 멈춤. 누르는 순간 글자가 줄어 화면이 밀리면 패드에서 버튼이 안 눌리던 문제 수정
+  let n=10; const down=e=>{ if(!(e.target.closest && e.target.closest('button, a'))) stop(); };
+  const stop=()=>{ clearInterval(AUTO_T); btn.textContent='한 판 더!'; end.removeEventListener('pointerdown',down); end.removeEventListener('click',stop,true); end.removeEventListener('keydown',stop); };
+  end.addEventListener('pointerdown',down); end.addEventListener('click',stop,true); end.addEventListener('keydown',stop);
   btn.textContent=`▶ ${n}초 뒤 다음 판 자동 시작 (화면을 누르면 멈춰요)`;
   AUTO_T=setInterval(()=>{ if(!end.classList.contains('active')){ stop(); return; } n--; if(n<=0){ stop(); btn.click(); } else btn.textContent=`▶ ${n}초 뒤 다음 판 자동 시작 (화면을 누르면 멈춰요)`; },1000); }
 function showEnd(){
   S.reviewMode=false; $('#btnAgain').textContent='한 판 더!';
+  $('#famInvite').style.display = S.players.filter(P=>!P.isBot).length===1 ? '' : 'none';   // v2.1.0: 혼자 한 뒤 가족과 함께 권하기
   const max=Math.max(...S.sides.map(s=>s.score)), winners=S.sides.filter(s=>s.score===max), draw=winners.length===S.sides.length;
   S.players.forEach(P => { const sd=S.sides[P.side]; P.result = draw ? 'draw' : sd.score===max ? 'win' : 'lose'; });
   const notes=saveRecords(max, draw);
@@ -2061,6 +2170,13 @@ const LEVEL_NAMES=['한 자리 덧셈','한 자리 뺄셈','받아올림·받아
   '지수법칙 · 일차부등식','연립방정식','연립방정식 활용 (문장제)','일차함수',
   '제곱근 · 곱셈공식','인수분해','피타고라스 정리','이차방정식 · 이차함수',
   '지수 계산 · 지수방정식','로그 계산 · 로그방정식','삼각함수의 값','삼각함수 그래프 · 방정식'];
+{ const OLDN=LEVEL_NAMES.slice(12);   // 초4~고: 학년마다 4개 + 수 규칙 1개
+  const RN=['수 규칙(11의 배수)','수 규칙(13의 배수)','수 규칙(17·19의 배수)','수 규칙(서로소·약수·제곱수·소수)','수 규칙(소수·제곱수·나머지)','수 규칙(제곱근·세제곱수·서로소)','수 규칙(거듭제곱·로그)'];
+  const NEW=['한 자리 덧셈','한 자리 뺄셈','받아올림·받아내림','구구단 2단','구구단 3단','수 규칙·모양 찾기',
+    '두 자리 덧셈','두 자리 뺄셈','구구단 2~5단','구구단 6~9단','구구단 전체','수 규칙(3의 배수)',
+    '세 자리 덧셈','세 자리 뺄셈','구구단 전체','두 자리 × 한 자리','곱셈·나눗셈','수 규칙(7의 배수)'];
+  for(let g=0; g<7; g++) NEW.push(...OLDN.slice(g*4, g*4+4), RN[g]);
+  LEVEL_NAMES.length=0; LEVEL_NAMES.push(...NEW); }
 const EVN={flash:'⚡ 구구단 번개', hunt:'🔍 숫자 사냥', audio:'👂 소리 숫자 기억', rhythm:'🥁 구구단 박자'};
 const fmtSec = ms => `${(ms/1000).toFixed(1)}초`;
 const fmtDur = ms => { const s=Math.round(ms/1000); return `${Math.floor(s/60)}분 ${s%60}초`; };
@@ -2126,7 +2242,7 @@ function showDetail(name){
   h+=sec('돌발 이벤트 기록', Object.keys(ev).length ? head+Object.entries(ev).map(([k,a])=>aggRow(evLabel(k),'',{n:a.n, ok:a.ok, ms:0, mc:0})).join('') : '<p>기록 없음</p>');
   const wl=(pr.wrong||[]).slice().sort((a,b)=>(b.n||1)-(a.n||1) || b.t-a.t);
   h+=sec(`📕 오답 노트 (${wl.length}개)`, wl.length
-    ? wl.slice(0,20).map(w=>`<div class="wrow"><span><b>${fmt(w.text+(w.full?'':' = '+w.answer))}</b>${w.full?` <small>(답 ${esc(w.answer)})</small>`:''}<br><small>${levelLabel(w.lv)} · ${esc(w.c||'')}</small></span><span>${w.n||1}번 틀림</span></div>`).join('')
+    ? wl.slice(0,20).map(w=>`<div class="wrow"><span><b>${fmt(w.text+(w.full?'':' = '+w.answer))}</b>${w.full?` <small>(답 ${fmt(esc(w.answer))})</small>`:''}<br><small>${levelLabel(w.lv)} · ${esc(w.c||'')}</small></span><span>${w.n||1}번 틀림</span></div>`).join('')
       + `<button class="big" id="btnDetailReview" style="font-size:1.6rem">📕 틀린 문제만 다시 풀기</button><button class="big" id="btnDetailSimilar" style="font-size:1.4rem;background:linear-gradient(#9FD0FF,#4DA3FF);box-shadow:0 9px 0 #2A6FB8">🧩 비슷한 문제 5개씩 연습</button>`
     : '<p>틀린 문제가 없어요! 👏</p>');
   h+=sec('최근 경기', tl.length ? tl.slice(-15).reverse().map(g=>`<div class="hrow"><span class="hdate">${fmtDate(g.t)}</span><span class="res ${g.res}">${g.res==='win'?'🏆 승':g.res==='lose'?'👏 패':'🤝 무'}</span>
@@ -2306,6 +2422,7 @@ $('#btnSoundTest').onclick = () => {
   setTimeout(()=>{ if(!TTS_OK() && !digitsReady() && !VOICE_BUF){ S.opt.showDigits=true; $$('#opts .opt').forEach(b=>{ if(/화면에도/.test(b.textContent)) b.classList.add('on'); });
       $('#soundMsg').textContent='이 휴대폰 브라우저는 말소리 기능이 없어요. 소리 숫자 놀이에서 숫자를 화면에도 보여 드릴게요. (크롬 브라우저를 쓰면 말소리가 나올 수 있어요)'; } }, 2600);
 };
+$('#btnFamily').onclick = () => { tone(523,.1); show('start'); initSetup(2); setTimeout(() => { const c=$('#countRow'); if(c) c.scrollIntoView({behavior:'smooth', block:'start'}); }, 80); };
 $('#btnAgain').onclick = () => { if(S.reviewMode && S.review){ startReview(S.review.name, S.review.similar); return; } SETUP.cards.forEach(c=>c.resume=true); renderSetup(); startGame(); };
 $('#btnHome').onclick = () => { renderSetup(); show('start'); };
 $('#btnRecords').onclick = showRecords;
@@ -2338,7 +2455,7 @@ const VISIT = {src:visitSource(), again:'처음', sentClick:{}};
   if(first) setTimeout(()=>track('📥 방문', {rel:VISIT.again}), 1200); })();
 // 버튼 클릭 (같은 버튼은 한 번 들어올 때 1번만 기록)
 const TRACK_BTN = {btnKakao:'카카오톡 채널(시작)', btnFb:'의견 보내기(시작)', btnRecords:'기록 보기(시작)', btnSoundTest:'소리 시험', btnBgmTest:'배경음악 미리 듣기',
-  btnAgain:'한 판 더', btnQuick:'바로 혼자 해 보기', btnEndReview:'오답 복습', btnEndSimilar:'비슷한 문제 연습', btnEndFb:'의견 보내기(끝)', btnRefresh:'새로고침', btnExport:'기록 파일 저장'};
+  btnAgain:'한 판 더', btnFamily:'가족과 2인 대결(끝)', btnQuick:'바로 혼자 해 보기', btnEndReview:'오답 복습', btnEndSimilar:'비슷한 문제 연습', btnEndFb:'의견 보내기(끝)', btnRefresh:'새로고침', btnExport:'기록 파일 저장'};
 document.addEventListener('click', e => { const el=e.target.closest('button, a'); if(!el) return;
   let name = TRACK_BTN[el.id] || (el.dataset.act ? ({save:'기록 저장하기', end:'끝내기', rec:'기록 보기', fb:'의견 보내기', bgm:'음악 켜기/끄기'})[el.dataset.act] : '')
     || (el.classList.contains('kakao') ? '카카오톡 채널' : '') || (el.dataset.ev ? '돌발 체험: '+el.textContent.trim() : '') || (el.dataset.n ? '인원 '+el.dataset.n+'명' : '');
