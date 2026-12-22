@@ -521,7 +521,7 @@
 
 <script>
 /* ================= 버전 · 구글 폼 연결 ================= */
-const APP_VERSION = 'v2.0.2 (2026-12-19)';
+const APP_VERSION = 'v2.0.3 (2026-12-22)';
 const KAKAO_OPENCHAT = 'https://pf.kakao.com/_yxbVeX';   // v2.0.1: 채널 채팅방 메뉴 '퍼즐게임소식'에서 게임 주소 안내
    // v1.5.2: 분당 정자동 '수학의 지름길 학원' 카카오톡 채널(인증 채널, 상담)로 연결
 const CFG = {
@@ -1347,6 +1347,7 @@ function renderSetup(){
   }
   renderCombos(); renderTeamColors(); updateFmtHint(); renderCards();
 }
+const wagwa = w => { const c=w.charCodeAt(w.length-1)-0xAC00; return (c>=0 && c<11172 && c%28) ? '과' : '와'; };  // v2.0.3: 곰과, 토끼와
 const BOTS={rabbit:{name:'토끼 친구', icon:'🐰', desc:'빠르고 정확해요 (도전!)', speed:.9, acc:.9, min:2500, max:15000},
             turtle:{name:'거북이 친구', icon:'🐢', desc:'느긋하고 가끔 틀려요 (편하게)', speed:1.8, acc:.6, min:6000, max:25000, cheer:['천천히 해도 괜찮아요!','잘하고 있어요~','느긋하게 가요!'], oops:['괜찮아요, 천천히 다시!','나도 자주 틀려요 ㅎㅎ']},
             bear:{name:'곰 친구', icon:'🐻', desc:'포근하고 느긋해요 (응원 대장)', speed:1.4, acc:.7, min:4500, max:20000, cheer:['우와, 멋져요!','짝짝짝! 잘했어요!','든든해요!'], oops:['괜찮아요, 안아 줄게요!','다음엔 꼭 맞힐 거예요!']},
@@ -1356,7 +1357,7 @@ const MEPICKS=['🐶','🐱','🐼','🦁','🐸','🐵','🐰','🐧'];
 let AUTO_T=0;
 const curBot = () => BOTS[(SETUP && SETUP.bot) || 'turtle'] || BOTS.turtle;
 function updateFmtHint(){
-  if(SETUP.n<2){ $('#fmtHint').textContent = SETUP.n===1 ? `${curBot().icon} ${curBot().name}와 겨뤄요. ${curBot().desc}` : ''; return; }
+  if(SETUP.n<2){ $('#fmtHint').textContent = SETUP.n===1 ? `${curBot().icon} ${curBot().name}${wagwa(curBot().name)} 겨뤄요. ${curBot().desc}` : ''; return; }
   const smallScr = Math.min(innerWidth, innerHeight) < 600;
   if(SETUP.n>=3 && smallScr){ setTimeout(()=>{ $('#fmtHint').textContent = '📱 3~4명은 화면이 작아 글씨가 작아져요. 태블릿이나 큰 화면을 추천합니다. ' + $('#fmtHint').textContent; }, 0); }
   if(!isTeamFmt()){ $('#fmtHint').textContent=`${SETUP.n}명이 각자 한 팀(${SETUP.n}팀전)으로 겨룹니다. 가장 먼저 목표 점수에 닿은 팀이 승리! 팀마다 색을 골라 주세요.`; return; }
@@ -1445,7 +1446,7 @@ function startGame(){
   if(SETUP.n===1){
     const bt=curBot(); S.bot=bt; S.players[0].av=SETUP.me||MEPICKS[0]; S.players.push(mkPlayer(bt.name, S.players[0].idx, true));
     S.sides=[{name:S.players[0].name, color:COLORS[0], members:[0]}, {name:bt.icon+' '+bt.name, color:COLORS[1], members:[1]}];
-    S.modeLabel=`혼자 (${bt.name.replace(' 친구','')}와 대결)`;
+    { const bn=bt.name.replace(' 친구',''); S.modeLabel=`혼자 (${bn}${wagwa(bn)} 대결)`; }
   } else if(team){
     S.sides=[{name:teamName(0), color:teamColor(0), members:[]},{name:teamName(1), color:teamColor(1), members:[]}];
     SETUP.teams.forEach((t,i)=>S.sides[t].members.push(i));
@@ -1460,7 +1461,7 @@ function startGame(){
   const n=S.players.length;
   S.q=Array(n).fill(null); S.qText=Array(n).fill(''); S.locked=Array(n).fill(false); S.done=Array(n).fill(false); S.peekUsed=Array(n).fill(false);
   buildGame();
-  S.round=1; S.lastEv=0; S.t0=Date.now(); S.quit=false; S.quitSent=false; S.first=null; S.review=null; S.reviewMode=false; S.pace=seedPace();
+  S.round=1; S.lastEv=0; S.t0=Date.now(); S.p0=performance.now(); S.quit=false; S.quitSent=false; S.first=null; S.review=null; S.reviewMode=false; S.pace=seedPace();
   S.relLabel=S.players.filter(P=>!P.isBot && P.rel && P.rel!=='기타').map(P=>P.rel).join('·');
   show('game'); keepAwake();
   track('▶ 경기 시작', {rel:S.modeLabel, n:S.players.filter(P=>!P.isBot).length, what:S.players.filter(P=>!P.isBot).map(P=>levelLabel(P.idx)).join(' / ')});
@@ -1555,7 +1556,7 @@ function showMs(p){ const P=S.players[p], g=gradeOf(P.idx), s=Math.min(3,stepOf(
   return 5000 - s*600 + (g<=2?1000:0) + (g>=5?800:0) + (g>=7?1000:0) + (lines-1)*1500 + (S.opt.slow?2000:0); }
 function newRound(){
   bgmFollow(); newPhase(); S.phase='normal'; S.active=true; S.locked=S.locked.map(()=>false); S.peekUsed=S.peekUsed.map(()=>false);
-  S.qStart=Date.now(); S.first=PI().map(()=>null); S.qLv=S.players.map(P=>P.idx); S.out=PI().map(()=>false);
+  S.qStart=performance.now(); S.first=PI().map(()=>null); S.qLv=S.players.map(P=>P.idx); S.out=PI().map(()=>false);
   PI().forEach(p => { const P=S.players[p]; S.q[p]=LADDER[P.idx](); S.qText[p]=S.q[p].text+(S.q[p].full?'':' = ?'); renderPanel(p,'normal');
     if(S.opt.vanish && !P.isBot) later(showMs(p), ()=>vanish(p)); });
   $('#btnSkip').disabled=false; updateScores(); sWhoosh();
@@ -1583,7 +1584,7 @@ function adapt(p, ok){
 }
 function pickNormal(p,v,btn,fromBot){
   const P=S.players[p]; if(P.isBot && !fromBot) return; if(!S.active || S.locked[p]) return;
-  if(S.first && S.first[p]===null) S.first[p]={ok:v===S.q[p].answer, ms:Date.now()-S.qStart};
+  if(S.first && S.first[p]===null) S.first[p]={ok:v===S.q[p].answer, ms:Math.max(0, performance.now()-S.qStart)};
   if(v===S.q[p].answer){
     S.active=false; newPhase(); finalizeRound();
     if(btn){ btn.classList.add('right'); burst(btn); }
@@ -1676,8 +1677,8 @@ function startEvent(type){
   });
 }
 function runCountdown(sec){
-  const t0=Date.now();
-  S.iv=setInterval(() => { const left=Math.max(0, sec-(Date.now()-t0)/1000), f=left/sec, col= f>.5?'#2FBF71':f>.25?'#FFD60A':'#FF3B3B';
+  const t0=performance.now();
+  S.iv=setInterval(() => { const left=Math.max(0, sec-(performance.now()-t0)/1000), f=left/sec, col= f>.5?'#2FBF71':f>.25?'#FFD60A':'#FF3B3B';
     $$('.timer i').forEach(i=>{ i.style.width=(f*100)+'%'; i.style.background=col; }); }, 100);
   for(let k=sec; k>=1; k--) later((sec-k)*1000, () => tick(k));
   later(sec*1000, eventTimeout);
@@ -1806,8 +1807,8 @@ function rhBeat(){
       b.onclick=()=>{ vib(15); onPick(p,v,b,false); }; box.appendChild(b); });
   });
   if(S.players.filter(P=>!P.isBot).length===1) 0;
-  const t0=Date.now(); clearInterval(S.iv);
-  S.iv=setInterval(() => { const left=Math.max(0,1-(Date.now()-t0)/r.ms); $$('.timer i').forEach(i=>i.style.width=(left*100)+'%'); }, 60);
+  const t0=performance.now(); clearInterval(S.iv);
+  S.iv=setInterval(() => { const left=Math.max(0,1-(performance.now()-t0)/r.ms); $$('.timer i').forEach(i=>i.style.width=(left*100)+'%'); }, 60);
   later(Math.round(r.ms/2), () => tone(1800,.05,'sine',.12));  // v1.8.0: 반 박자 '틱' 소리도 거친 네모파 대신 부드러운 사인파
   const bi=botIdx();
   if(bi>=0) later(R(500, r.ms-500), () => { if(r.ans[bi]) return; const q=S.q[bi], ok=Math.random()<.8, v= ok?q.answer:q.choices.find(c=>c!==q.answer);
@@ -1853,7 +1854,7 @@ const answeredAny = () => S.players.some(P=>!P.isBot && ((P.log&&P.log.length)||
 // 게임을 기록과 함께 끝내기. then: 끝 화면 대신 보여 줄 화면(기록 보기·의견)
 function quitTrack(kind){ if(!S || S.quitSent || !S.t0) return; S.quitSent=true; if(kind.startsWith('🏁')) S.quit=true;
   const hum=S.players.filter(P=>!P.isBot);
-  track(kind, {rel:S.modeLabel, n:hum.length, dur:Math.round((Date.now()-S.t0)/1000),
+  track(kind, {rel:S.modeLabel, n:hum.length, dur:Math.round(Math.max(0, performance.now()-(S.p0||performance.now()))/1000),
     what:`${S.round||0}라운드 · `+hum.map(P=>`${levelLabel(P.idx)} 정답 ${P.correct||0}`).join(' / ')}); }
 function finishNow(then){
   if(inGame()) quitTrack('🏁 중도 종료');
@@ -1911,7 +1912,7 @@ function gameScore(P){ const ans=P.log.filter(l=>l.r!=='late'), ok=ans.filter(l=
 function pstat(P){ const ok=P.log.filter(l=>l.r==='ok').length, ms=P.log.filter(l=>l.ms!=null);
   return {acc:P.log.length?Math.round(ok/P.log.length*100):0, avg:ms.length?Math.round(ms.reduce((s,l)=>s+l.ms,0)/ms.length):null}; }
 function saveRecords(max, draw){
-  const profs=load(STORE.prof,{}), hist=load(STORE.hist,[]), now=Date.now(), notes={}, dur=now-(S.t0||now);
+  const profs=load(STORE.prof,{}), hist=load(STORE.hist,[]), now=Date.now(), notes={}, dur=S.p0 ? Math.max(0, performance.now()-S.p0) : 0;
   S.players.forEach((P,i) => { if(P.isBot) return;
     const pr=profs[P.name] || {games:0,wins:0,losses:0,draws:0,correct:0,evOk:0,evTry:0,best:0,idx:0,first:now};
     pr.lv=pr.lv||{}; pr.cat=pr.cat||{}; pr.ev=pr.ev||{}; pr.tl=pr.tl||[]; pr.raw=pr.raw||[]; pr.bestWin=pr.bestWin||{};
@@ -2072,7 +2073,7 @@ function catOf(t){
 }
 function finalizeRound(){
   if(!S.first) return;
-  const el=Date.now()-S.qStart;
+  const el=Math.max(0, performance.now()-S.qStart);
   PI().forEach(p => { const P=S.players[p]; if(P.isBot || !S.q[p]) return; const f=S.first[p];
     P.log.push({lv:S.qLv[p], c:S.q[p].cat||catOf(S.q[p].text), r: f ? (f.ok?'ok':'wrong') : 'late', ms: f ? f.ms : null});
     if(f && !f.ok) P.wrongs.push(wq(S.q[p], S.qLv[p]));
@@ -2318,7 +2319,7 @@ initSetup((load(STORE.setup,null)||{}).n || 1);   // v1.5.0: 처음 온 분은 '
    이름·연락처 없이 '방문, 경기 시작, 버튼 클릭, 머문 시간'만 익명 경기 통계 시트(시트2)에 한 줄씩 남긴다.
    '경기 방식' 칸: 📥 방문 / ▶ 경기 시작 / 👆 클릭 / ⏱ 머문 시간.  '관계' 칸: 처음·다시(n번째).  '시작 수준' 칸: 들어온 경로.  '끝 수준' 칸: 누른 버튼.  '경기 시간' 칸: 머문 초.
    주소 끝에 ?from=블로그 처럼 붙이면 그 이름으로 경로가 기록된다. ?notrack 이 붙으면 기록하지 않는다(시험용). */
-const T0 = Date.now();
+const T0 = performance.now();   // v2.0.3: 기기 시계가 바뀌어도 머문 시간이 거꾸로 가지 않게
 function visitSource(){ try{ const f=new URLSearchParams(location.search).get('from'); if(f) return f; }catch(e){}
   const ua=navigator.userAgent;
   if(/KAKAOTALK/i.test(ua)) return '카카오톡 앱'; if(/NAVER\(inapp|NAVER/i.test(ua)) return '네이버 앱'; if(/Instagram/i.test(ua)) return '인스타그램 앱'; if(/FBAN|FBAV/.test(ua)) return '페이스북 앱'; if(/DaumApps/i.test(ua)) return '다음 앱';
@@ -2343,7 +2344,7 @@ document.addEventListener('click', e => { const el=e.target.closest('button, a')
     || (el.classList.contains('kakao') ? '카카오톡 채널' : '') || (el.dataset.ev ? '돌발 체험: '+el.textContent.trim() : '') || (el.dataset.n ? '인원 '+el.dataset.n+'명' : '');
   if(!name || VISIT.sentClick[name]) return; VISIT.sentClick[name]=1; track('👆 클릭', {what:name}); }, true);
 // 머문 시간: 화면을 떠날 때 한 번
-let LEFT=false; function sendStay(){ if(LEFT) return; LEFT=true; try{ if(inGame()) quitTrack('🚪 경기 중 나감'); }catch(e){} const sec=Math.round((Date.now()-T0)/1000);
+let LEFT=false; function sendStay(){ if(LEFT) return; LEFT=true; try{ if(inGame()) quitTrack('🚪 경기 중 나감'); }catch(e){} const sec=Math.max(0, Math.round((performance.now()-T0)/1000));
   track('⏱ 머문 시간', {dur:sec, what: S.round ? `경기 ${S.round}라운드까지` : '경기 안 함', rel:VISIT.again}); }
 document.addEventListener('visibilitychange', () => { if(document.visibilityState==='hidden') sendStay(); });
 window.addEventListener('pagehide', sendStay);
