@@ -43,6 +43,16 @@
 - 블로그 글 끝(상담 전화 줄 다음, 해시태그 위)에는 수학의 지름길 CI를 넣는다. 원본 CI는 아직 못 찾았다(드라이브에는 오른쪽이 잘린 kakao-academy-logo-640.png만 있음). Aside가 원본을 찾아 보고하면 그 위치를 여기에 적는다.
 - 첫 사례: `내 드라이브 > 블로그_두뇌나무게임_12월17일 (Aside용)` (https://drive.google.com/drive/folders/1BBjn6-ZSC5fhP9u_uajXEXuihfCCApQo)
 
+## v3.0.0 (2026-12-25, 새 가지 claude/v3.0.0 · 원장님이 "공개해" 하시기 전까지 공개 버전은 v2.1.0)
+- 화면·음성은 모두 영어. 새 글자를 넣을 때도 영어로만 쓴다. 단, 구글 시트로 보내는 통계 값과 기록 안의 유형 이름(cat)·모드 이름은 예전 자료와 이어지도록 한글 그대로 두고, 화면에는 catEn/modeEn/relEn/sideEn 등으로 바꿔 보여 준다.
+- 13구간 68단계: Little starters(6), Discover1~Analyze3, Advance1(5), Advance2(5), Academic(5), Achievers(5). GRADE_STEPS·LADDER·LEVEL_NAMES 개수를 항상 함께 맞춘다.
+- 기록 이전: 53 → 68은 migrate68(표시 fng_ladder68, 기록마다 ld:68). 53단계 완주자는 mastered53으로 남기고 Academic 1단계부터 이어 간다. 예전 기록 파일을 불러와도 같은 함수로 옮긴다.
+- 새 퀴즈는 KIND_GEN(nflash, odd, cap, prime, match)에 있고 nextQ(P)가 계산 문제와 섞는다. 같은 유형 3번 연속 금지.
+- 도장·별·배지·모자는 이름별 기록(profiles) 안에 저장(days, stars, badges, hats, hat, av, flameBest). 기록 파일 저장·불러오기에 함께 들어간다(mergeClub).
+- 마주 보기: body.two일 때 #ov .flip, #count2, #runToast2, #saveToast2, #scorebar2, #flipCard가 반대편용 사본이다. 안내를 새로 만들면 사본도 함께 넣는다. 혼자 하기에는 사본이 없다.
+- voice.json(한국어 녹음)은 저장소에 남아 있지만 v3.0.0에서는 쓰지 않는다.
+- og.png(카톡 미리보기 그림)는 아직 한글 그림이다.
+
 ## 현재 상태 (2026-12-22 기록)
 - 공개 버전: v2.1.0 (2026-12-22). 전체 53단계(학년마다 마지막에 '수 규칙' 단계).
 - 12/22에 한 일: v2.0.3 '곰과 대결' 조사·음수 시간 기록 수정 → v2.0.4 '🐢 바로 혼자 해 보기' 버튼 모든 손님에게 → v2.1.0 아래 내용.
