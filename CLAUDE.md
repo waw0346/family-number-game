@@ -43,7 +43,21 @@
 - 블로그 글 끝(상담 전화 줄 다음, 해시태그 위)에는 수학의 지름길 CI를 넣는다. 원본 CI는 아직 못 찾았다(드라이브에는 오른쪽이 잘린 kakao-academy-logo-640.png만 있음). Aside가 원본을 찾아 보고하면 그 위치를 여기에 적는다.
 - 첫 사례: `내 드라이브 > 블로그_두뇌나무게임_12월17일 (Aside용)` (https://drive.google.com/drive/folders/1BBjn6-ZSC5fhP9u_uajXEXuihfCCApQo)
 
-## v3.0.0 (2026-12-25, 새 가지 claude/v3.0.0 · 원장님이 "공개해" 하시기 전까지 공개 버전은 v2.1.0)
+## v3.1.0 (2026-12-26, 새 가지 claude/v3.1.0 · 원장님이 "공개해" 하시기 전까지 공개 버전은 v3.0.0)
+- 첫 화면(#start)은 카드 3~4개와 ☰뿐이다. 새 기능·안내는 첫 화면에 넣지 말고 ☰ 메뉴(#menu)에 넣는다. 360x800에서 스크롤이 생기면 안 된다.
+- 메뉴와 그 안의 화면(설정, 기록, My Club, 의견, 도움말, 설치 안내)은 한글. 구간 이름(Little starters 등), 게임 중 화면, 끝 화면, 음성은 영어. (v3.0.0 절의 '새 글자는 영어로만'은 게임 화면에만 해당)
+- 게임 중에 누르는 버튼은 onclick 대신 tap()을 쓴다. click은 다른 손가락이 닿아 있으면 생기지 않아, 2~4명이 동시에 누르면 모두 무시된다.
+- 답이 여러 개인 문제는 숫자 사냥처럼 '표시 → 다시 누르면 해제 → Check'로 채점한다. 누르는 즉시 틀림 처리하지 않는다.
+- 저장 칸 추가: fnpg_setups(인원별 마지막 설정), fnpg_opts(소리·게임 설정), fng_installed(홈 화면 설치함). 예전 칸은 그대로 쓴다. LEVEL_NAMES를 바꾸면 LEVEL_NAMES_KO도 함께 맞춘다(68개).
+- 고친 뒤 시험(저장소 폴더에서): `node tests/verify-questions.cjs 1500`(문제 검산), `node tests/multitouch.cjs`(동시 터치), `node tests/ui.cjs`(화면·메뉴·완주·통계 0건). playwright가 필요하다.
+
+## v3.1.1 점수 규칙 (2026-12-26 원장님 지시, v3.1.0과 같은 가지)
+- 점수는 gameScore(P) 하나로만 계산한다: 한 번에 맞힌 수 ÷ 풀 기회가 있었던 수 × 100. 하나라도 놓치면 최대 99, 기회 0이면 '-'. 💯은 3문제 이상, 만점 배지는 5문제 이상.
+- P.log의 r: ok, wrong, skip(건너뜀·아무도 못 풂), bot(혼자 하기에서 로봇이 먼저), first(2~4인에서 다른 사람이 먼저, 점수에서 뺌). 예전 기록의 late는 고치지 않는다. 새로 late를 쓰지 않는다.
+- 돌발 게임 1번 = 1문제(evOk/evTry). 새 돌발 게임을 만들면 끝날 때 evTry를 꼭 올린다.
+- 고친 뒤 시험: `node tests/score.cjs 3000`(끝 화면 점수와 따로 센 값 비교).
+
+## v3.0.0 (2026-12-25, 공개됨)
 - 화면·음성은 모두 영어. 새 글자를 넣을 때도 영어로만 쓴다. 단, 구글 시트로 보내는 통계 값과 기록 안의 유형 이름(cat)·모드 이름은 예전 자료와 이어지도록 한글 그대로 두고, 화면에는 catEn/modeEn/relEn/sideEn 등으로 바꿔 보여 준다.
 - 13구간 68단계: Little starters(6), Discover1~Analyze3, Advance1(5), Advance2(5), Academic(5), Achievers(5). GRADE_STEPS·LADDER·LEVEL_NAMES 개수를 항상 함께 맞춘다.
 - 기록 이전: 53 → 68은 migrate68(표시 fng_ladder68, 기록마다 ld:68). 53단계 완주자는 mastered53으로 남기고 Academic 1단계부터 이어 간다. 예전 기록 파일을 불러와도 같은 함수로 옮긴다.
