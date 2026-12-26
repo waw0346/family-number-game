@@ -51,6 +51,12 @@
 - 저장 칸 추가: fnpg_setups(인원별 마지막 설정), fnpg_opts(소리·게임 설정), fng_installed(홈 화면 설치함). 예전 칸은 그대로 쓴다. LEVEL_NAMES를 바꾸면 LEVEL_NAMES_KO도 함께 맞춘다(68개).
 - 고친 뒤 시험(저장소 폴더에서): `node tests/verify-questions.cjs 1500`(문제 검산), `node tests/multitouch.cjs`(동시 터치), `node tests/ui.cjs`(화면·메뉴·완주·통계 0건). playwright가 필요하다.
 
+## v3.1.1 점수 규칙 (2026-12-26 원장님 지시, v3.1.0과 같은 가지)
+- 점수는 gameScore(P) 하나로만 계산한다: 한 번에 맞힌 수 ÷ 풀 기회가 있었던 수 × 100. 하나라도 놓치면 최대 99, 기회 0이면 '-'. 💯은 3문제 이상, 만점 배지는 5문제 이상.
+- P.log의 r: ok, wrong, skip(건너뜀·아무도 못 풂), bot(혼자 하기에서 로봇이 먼저), first(2~4인에서 다른 사람이 먼저, 점수에서 뺌). 예전 기록의 late는 고치지 않는다. 새로 late를 쓰지 않는다.
+- 돌발 게임 1번 = 1문제(evOk/evTry). 새 돌발 게임을 만들면 끝날 때 evTry를 꼭 올린다.
+- 고친 뒤 시험: `node tests/score.cjs 3000`(끝 화면 점수와 따로 센 값 비교).
+
 ## v3.0.0 (2026-12-25, 공개됨)
 - 화면·음성은 모두 영어. 새 글자를 넣을 때도 영어로만 쓴다. 단, 구글 시트로 보내는 통계 값과 기록 안의 유형 이름(cat)·모드 이름은 예전 자료와 이어지도록 한글 그대로 두고, 화면에는 catEn/modeEn/relEn/sideEn 등으로 바꿔 보여 준다.
 - 13구간 68단계: Little starters(6), Discover1~Analyze3, Advance1(5), Advance2(5), Academic(5), Achievers(5). GRADE_STEPS·LADDER·LEVEL_NAMES 개수를 항상 함께 맞춘다.

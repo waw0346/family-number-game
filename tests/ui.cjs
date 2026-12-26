@@ -46,7 +46,7 @@ const BACKS = '[data-back],#btnSetupBack,#btnFbBack,#btnRecBack,#btnClubBack,#bt
       if (b === 'btnRecords' && storage) { await pg.click('.dbtn'); ok(await active(pg) === 'detail', '자세히'); ok(await overflow(pg) <= 0, w + ' 자세히 넘침'); await scan(); await pg.click('#btnDetailBack'); await pg.click('#btnRecClub'); ok(await active(pg) === 'club', '기록→클럽'); await pg.click('#btnClubBack'); ok(await active(pg) === 'records', '클럽→기록'); }
       await pg.locator('.screen.active').locator(BACKS).first().click(); ok(await active(pg) === 'menu', `${b} 뒤로 → ${await active(pg)}`);
     }
-    ok(await pg.evaluate(() => { const a = document.querySelector('#btnKakao'); return a.offsetParent && a.href.includes('pf.kakao.com/_yxbVeX'); }), '카카오톡 링크'); ok(await pg.evaluate(() => document.querySelector('#verNote').innerText.includes('v3.1.0')), '버전');
+    ok(await pg.evaluate(() => { const a = document.querySelector('#btnKakao'); return a.offsetParent && a.href.includes('pf.kakao.com/_yxbVeX'); }), '카카오톡 링크'); ok(await pg.evaluate(() => document.querySelector('#verNote').innerText.includes('v3.1.1')), '버전');
     await pg.click('#btnMenuBack'); ok(await active(pg) === 'start', '메뉴→처음'); await r.end();
   }
   console.log('   메뉴에서 한글이 없는 줄(단계·사람 이름만 있어야 함): ' + [...eng].join(' | '));

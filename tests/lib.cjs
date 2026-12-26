@@ -15,7 +15,7 @@ exports.serve = root => new Promise(res => {
 });
 
 exports.open = async (base, opt = {}) => {
-  const {w = 360, h = 800, touch = true, scale = 1, storage = null, query = '?notrack&theme=space', ua} = opt;
+  const {w = 360, h = 800, touch = true, scale = 1, storage = null, query = '?notrack&theme=space', ua, init} = opt;
   const br = await chromium.launch();
   const ctx = await br.newContext({viewport: {width: w, height: h}, hasTouch: touch, isMobile: touch, deviceScaleFactor: scale, ...(ua ? {userAgent: ua} : {})});
   const log = {errors: [], forms: 0};
@@ -30,6 +30,7 @@ exports.open = async (base, opt = {}) => {
     localStorage.setItem('__t', '1');
     Object.entries(s).forEach(([k, v]) => localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)));
   }, storage);
+  if (init) await ctx.addInitScript(init);
   const pg = await ctx.newPage();
   pg.on('pageerror', e => log.errors.push(e.message));
   pg.on('dialog', d => d.accept().catch(() => {}));
