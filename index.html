@@ -173,6 +173,9 @@
   .chk{grid-column:1/-1; font:inherit; font-weight:900; font-size:min(8cqw,7cqh); line-height:1; padding:0; min-height:0; border:none; border-radius:min(5cqw,5cqh); color:#fff; background:linear-gradient(#4DA3FF,#1C6FD6); box-shadow:0 1.2cqh 0 #0F468C}
   .chk.ready{background:linear-gradient(#5BE584,#2DC653); color:#06210F; box-shadow:0 1.2cqh 0 #1A7F35}
   .chk:disabled{opacity:.4}
+  /* 옆으로 넓은 칸(휴대폰 2인 등): 5칸씩 2줄로 놓아 숫자와 Check를 2배쯤 크게 */
+  @container (max-aspect-ratio: 1/1) and (max-width:260px){ .choices.g9.sel{grid-template-columns:repeat(4,minmax(0,1fr)); grid-template-rows:1fr 1fr 1fr} .choices.g9.sel .chk{grid-column:span 3} .choices.g9.sel .ch{font-size:min(10cqw,10cqh)!important} }
+  @container (min-aspect-ratio: 1/1){ .choices.g9.sel{grid-template-columns:repeat(5,minmax(0,1fr)); grid-template-rows:1fr 1fr} .choices.g9.sel .chk{grid-column:auto; font-size:min(4.2cqw,9cqh); line-height:1.15; white-space:normal} .choices.g9.sel .ch{font-size:min(7.5cqw,15cqh)!important} }
   #game{padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom))}
   .scorebar{display:grid; grid-template-columns:1fr 1.5fr 1fr; align-items:center; gap:6px; height:clamp(76px,13vh,130px); padding:6px 10px; flex:none}
   .scorebar.multi{grid-template-columns:repeat(var(--n),1fr)}
@@ -1873,14 +1876,15 @@ function initSetup(n){
   const sameWho = i => n>1 || !!(same && last.names && last.names[0]===nm1);
   const grades=(same && last.grades) ? last.grades : DEFAULT_GRADES[n];
   let fmt = n===1 ? 'solo' : n===2 ? 'ffa' : (same && last.fmt && FMTS[n].some(f=>f[0]===last.fmt) ? last.fmt : 'ffa');
-  const teams = (same && last.teams && last.teams.length===n) ? last.teams : (PRESET[fmt] || (n===4?PRESET['2v2']:PRESET['1v2']));
+  const teams = (same && last.teams && last.teams.length===n && new Set(last.teams).size===2) ? last.teams : (PRESET[fmt] || (n===4?PRESET['2v2']:PRESET['1v2']));
   SETUP={n, fmt, bot:(same && last.bot) || (old && old.bot) || 'turtle', teams:[...teams], tcol:(same && last.tcol) ? [...last.tcol] : [0,1], pcol:(same && last.pcol && last.pcol.length===n) ? [...last.pcol] : [0,1,2,3].slice(0,n),
     cards:Array.from({length:n},(_,i)=>{ const nm=names[i]==null?DEFAULT_NAMES[n][i]:names[i], known=same && sameWho(i); return {name:nm, rel:(known && last.rels && last.rels[i]) || ((same && last.names && n>1) ? '기타' : DEFAULT_RELS[n][i]), grade:grades[i]||3, resume:!(known && last.res && last.res[i]===false), penalty:!!(known && last.pens && last.pens[i])}; })};
   SETUP.me=meOf(); renderSetup();
 }
 const meOf = () => { const pr=profFind(load(STORE.prof,{}), SETUP.cards[0].name.trim()), l=(load(STORE.setups,{})||{})[1] || load(STORE.setup,null) || {}; return (pr && pr.av) || l.me || MEPICKS[0]; };
 const setupData = () => ({face:!!S.opt.face, n:SETUP.n, bot:SETUP.bot, me:SETUP.me, fmt:SETUP.fmt, teams:SETUP.teams, tcol:SETUP.tcol, pcol:SETUP.pcol, rels:SETUP.cards.map(c=>c.rel), names:SETUP.cards.map(c=>c.name.trim()), grades:SETUP.cards.map(c=>c.grade), pens:SETUP.cards.map(c=>!!c.penalty), res:SETUP.cards.map(c=>!!c.resume)});
-function saveSetup(started){ const d=setupData(), A=load(STORE.setups,{})||{}; A[SETUP.n]=d; save(STORE.setups,A); if(started) save(STORE.setup,d); if(SETUP.n===1) curClub(SETUP.cards[0].name.trim()||'Me'); saveOpts(); }
+function saveSetup(started){ if(SETUP.n===1 && !SETUP.cards[0].name.trim()){ saveOpts(); return; }   // '새 이름'만 누르고 안 적었으면 하던 사람 그대로
+  const d=setupData(), A=load(STORE.setups,{})||{}; A[SETUP.n]=d; save(STORE.setups,A); if(started) save(STORE.setup,d); if(SETUP.n===1) curClub(SETUP.cards[0].name.trim()||'Me'); saveOpts(); }
 // 고른 단계(res=false)는 기록이 저장된 뒤에는 '이어서'로 돌아간다
 function resumeDone(){ if(!SETUP) return; SETUP.cards.forEach(c=>c.resume=true); const A=load(STORE.setups,{})||{}, l=load(STORE.setup,null), all=d=>{ if(d && d.n===SETUP.n && d.res) d.res=d.res.map(()=>true); }; all(A[SETUP.n]); all(l); save(STORE.setups,A); if(l) save(STORE.setup,l); }
 const startIdx = (c, prof) => (c.resume && prof) ? prof.idx : GRADE_START[Math.min(c.grade, maxGradeOf(prof))-1];
@@ -2010,13 +2014,13 @@ function startGame(){
   const profs=load(STORE.prof,{}), used={};
   S.players = SETUP.cards.map((c,i) => {
     let nm=c.name.trim() || `Player ${i+1}`; if(!profs[nm]) nm=nameEn(nm);
-    if(used[nm]){ used[nm]++; nm=nm+used[nm]; } else used[nm]=1;
+    if(used[nm]){ let k=2; while(used[nm+k] || SETUP.cards.some(x=>x.name.trim()===nm+k)) k++; nm=nm+k; } used[nm]=1;
     const prof=profs[nm];
     const P=mkPlayer(nm, startIdx(c, prof)); P.rel=c.rel||'';
     fillFromProf(P, prof); P.penalty=!!c.penalty; P.penN=0; return P;   // 두뇌나무·두뇌파워 기준(최고 단계), 연속 정답은 이름별로 다음 판까지 이어 센다
   });
   if(SETUP.n===1) SETUP.cards[0].name=S.players[0].name;
-  saveSetup(true);
+  saveSetup(!S.forceEv);   // 돌발 게임 맛보기는 'Continue'(지난번 경기)를 바꾸지 않음
   if(SETUP.n===1){
     const bt=curBot(); S.bot=bt; S.players[0].av=SETUP.me||MEPICKS[0]; S.players.push(mkPlayer(bt.name, S.players[0].idx, true));
     S.sides=[{name:S.players[0].name, color:COLORS[0], members:[0]}, {name:bt.icon+' '+bt.name, color:COLORS[1], members:[1]}];
@@ -2142,7 +2146,7 @@ function nfShow(p, first=true){ if(!nfLive(p)) return; const qe=$(`#panel${p} .q
     later(nfMs(), () => { if(!nfLive(p)) return; qe.innerHTML=nfSlots(p); setBtns(p,true); setSub(p,'Type the number'); if(first){ S.qs0=S.qs0||[]; S.qs0[p]=performance.now(); } if(S.phase==='normal' && !S.peekUsed[p]) $(`#panel${p} .peek`).style.display='inline-block'; }); }); }
 function nfKey(p,k){ const L=S.late, lateOk=!S.active && S.phase==='normal' && L && !L.used[p] && !S.out[p] && performance.now()-L.t<=LATE_MS && S.q[p] && S.q[p].kind==='nflash' && S.nf[p]!=null;   // 다른 사람이 방금 맞혔어도 마지막 숫자는 받아 줌
   if(!nfLive(p) && !lateOk) return; const a=S.q[p].answer; let v=S.nf[p]||''; if(k==='C') v=''; else if(k==='⌫') v=v.slice(0,-1); else if(v.length<a.length) v+=k; S.nf[p]=v; tone(660+v.length*40,.06,'triangle',.15);
-  $(`#panel${p} .q`).innerHTML=nfSlots(p); if(v.length===a.length) onPick(p,v,null,false); }
+  if(!lateOk) $(`#panel${p} .q`).innerHTML=nfSlots(p); if(v.length===a.length) onPick(p,v,null,false); }
 function onPick(p,v,b,fromBot){
   if(S.phase==='normal') pickNormal(p,v,b,fromBot); else if(S.phase==='flash') pickFlash(p,v,b,fromBot); else if(S.phase==='hunt') pickHunt(p,v,b,fromBot);
   else if(S.phase==='audio') pickAudio(p,v,b,fromBot); else if(S.phase==='rhythm') pickRhythm(p,v,b,fromBot);
@@ -2680,6 +2684,7 @@ $('#btnExport').onclick = () => {
 $('#btnImport').onclick = () => $('#importFile').click();
 $('#importFile').onchange = e => { const f=e.target.files[0]; if(!f) return; const rd=new FileReader();
   rd.onload = () => { try{ const d=JSON.parse(JSON.stringify(JSON.parse(rd.result)).replace(/<(?=[a-z\/!?])/gi,'< ')); const profs=load(STORE.prof,{}), hist=load(STORE.hist,[]);
+      if(!d || typeof d!=='object' || !(d.profiles||d.history||d.hall)) throw 0; Object.entries(d.profiles||{}).forEach(([n,p])=>{ if(!p || typeof p!=='object' || typeof p.idx!=='number') delete d.profiles[n]; });
       const P2=d.profiles||{}, H2=d.history||[], HL2=d.hall||[]; Object.values(P2).forEach(up68Prof); H2.forEach(up68Hist); HL2.forEach(up68Hall); renameDefaults(P2,H2,HL2);   // v3.0.0: 예전 판에서 저장한 파일도 새 단계로 옮겨서 불러옴
       Object.entries(P2).forEach(([n,p]) => { const cur=profs[n]; if(!cur) profs[n]=p; else { const newer=(p.last||0)>(cur.last||0); profs[n]=mergeClub(newer?p:cur, newer?cur:p); } });
       const seen=new Set(hist.map(h=>h.t)); H2.forEach(h => { if(!seen.has(h.t)) hist.push(h); }); hist.sort((a,b)=>a.t-b.t);
@@ -2970,7 +2975,7 @@ $('#btnRecords').onclick = showRecords;
 $('#btnEndRecords').onclick = showRecords;
 $('#btnRecBack').onclick = () => goBack('records');
 $('#btnQuit').onclick = () => { newPhase(); S.phase='idle'; S.inEv=false; $('#ov').classList.remove('show','ev'); goHome(); };
-tap($('#btnSkip'), () => { if(S.phase==='review'){ S.review.i++; reviewNext(); return; } if(S.phase==='normal'){ if(S.daily && !S.active){ newPhase(); nextStep(); return; } if(S.active) finalizeRound(); /* 오늘의 5분: 안 풀고 넘기면 10문제에 세지 않음 */ S.round++; newRound(); } });
+tap($('#btnSkip'), () => { if(S.phase==='review'){ if(S.active) S.review.i++; reviewNext(); return; }   /* 이미 맞힌 뒤에는 pickReview가 번호를 올렸음 */ if(S.phase==='normal'){ if(S.daily && !S.active){ newPhase(); nextStep(); return; } if(S.active) finalizeRound(); /* 오늘의 5분: 안 풀고 넘기면 10문제에 세지 않음 */ S.round++; newRound(); } });
 // v3.1.0 게임 중: 길게 눌러 뜨는 메뉴와 아이폰 확대 동작이 다른 사람의 터치를 끊지 않게
 $('#game').addEventListener('contextmenu', e=>e.preventDefault()); document.addEventListener('gesturestart', e=>{ if($('#game').classList.contains('active')) e.preventDefault(); });
 initSetup((load(STORE.setup,null)||{}).n || 1);   // v1.5.0: 처음 온 분은 '나 혼자 + 거북이 친구'
@@ -3110,6 +3115,8 @@ function mergeClub(a, b){ const days={...(b.days||{})}; Object.entries(a.days||{
    a.flameBest=Math.max(a.flameBest||0,b.flameBest||0); a.best=Math.max(a.best||0,b.best||0);
   if(b.mastered && !a.mastered) a.mastered=b.mastered; if(b.mastered53 && !a.mastered53) a.mastered53=b.mastered53; if(b.perfect) a.perfect=Math.max(a.perfect||0,b.perfect); return a; }
 // 지금 고른 이름 (오늘의 5분·My Club에서 씀)
+// v3.1.0 첫 실행 한 번: 예전 판의 fng_club은 2인 경기의 첫 사람으로도 바뀌었으므로, 마지막으로 '혼자' 한 사람으로 맞춘다
+(function(){ try{ if(localStorage.getItem(STORE.setups)) return; const P=load(STORE.prof,{}); let who='', t=0; Object.entries(P).forEach(([n,p])=>(p.tl||[]).forEach(g=>{ if(/^혼자/.test(g.mode||'') && g.t>t){ t=g.t; who=n; } })); if(who) localStorage.setItem('fng_club',who); }catch(e){} })();
 function curClub(set){ const P=load(STORE.prof,{}), ns=Object.keys(P).sort((a,b)=>(P[b].last||0)-(P[a].last||0)); try{ if(set) localStorage.setItem('fng_club',set); const c=localStorage.getItem('fng_club'); if(c) return c; }catch(e){} const l=load(STORE.setup,null); return (l && l.n===1 && l.names && l.names[0]) || ns[0]||'Me'; }
 let CLUB='', CLUB_END=''; const clubName = () => CLUB || realName(curClub());   // My Club에서 보고 있는 사람 (혼자 하기 이름은 바꾸지 않음)
 const avOf = pr => `<span class="avt">${esc((pr&&pr.av)||'🐶')}${pr&&pr.hat?`<i>${esc(pr.hat)}</i>`:''}</span>`;
