@@ -59,7 +59,7 @@ const DRIVER = () => {
       if (__now() - t0 >= quitAt) break;
       __run(50);
     }
-    if (S.phase !== 'end') { if (evk) evk.st = evk.st.map((s, i) => typeof s === 'string' || (evk.type === 'rhythm' && !S.done[H[i]]) ? null : s);   /* 표시만 하고 채점 전, 박자 놀이가 끝나기 전 */
+    if (S.phase !== 'end') { if (evk) evk.st = evk.st.map(s => typeof s === 'string' ? null : s);   /* 표시만 하고 채점 전 */
       if (cur) { if (cur.closed) settle(cur.closed); else settle('quit'); } evSettle(!S.evEnded); /* 시간이 끝난 바로 그 순간이면 끝난 돌발로 셈 */ finishNow(); }
     else { if (cur) settle(cur.closed || 'skip'); evSettle(false); }
     __run(1200); return {C, k};
@@ -120,6 +120,11 @@ let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else { fail++; if 
         for (let i = 0; i < (stop || seq.length); i++) { __run(300); const b = v => [...document.querySelectorAll('#panel0 .ch')].find(x => (x.dataset.v === S.q[0].answer) === v).click(); if (seq[i] === 'N') { document.querySelector('#btnSkip').click(); continue; } if (seq[i] === 'W') { b(false); __run(200); } b(true); __run(1800); }
         if (stop) finishNow(); const t = document.querySelector('#glory').textContent + ' | ' + document.querySelector('#winText').textContent; __run(900); const cele = document.querySelector('#ov').classList.contains('show'); __run(4000); return {t, cele}; }, {seq, stop});
       const got = (v.t.match(/Score (\d+|-)/) || [])[1], good = got === sc && v.cele === (sc === '100' && seq.length >= 3); console.log(`   ${good ? '✓' : '✗'} 오답 복습 ${seq}${stop ? ` (${stop}문제 뒤 끝냄)` : ''}: ${v.t}`); ok(good, `오답 복습 ${seq} ${JSON.stringify(v)}`); }
+    // 2차 검산에서 찾은 것: 앞 판을 틀리고 끝낸 뒤 복습의 Number Flash, 복습 뒤 공유 카드 점수, 중간 끝 확인 창
+    if (strict) { const v = await pg.evaluate(() => { __reset(); S.phase = 'idle'; S.target = 1000; initSetup(2); startGame(); __run(4000); const q0 = answeredAny(); for (let i = 0; i < 80 && !S.first[0]; i++) { const b = [...document.querySelectorAll('#panel0 .ch')].filter(b => !b.disabled); if (S.q[0].kind === 'nflash') { if (b.length) [...S.q[0].answer].forEach((d, j, a) => [...document.querySelectorAll('#panel0 .ch')].find(x => x.textContent === (j === a.length - 1 ? String((+d + 1) % 10) : d)).click()); } else b.find(x => x.dataset.v !== S.q[0].answer).click(); __run(100); }
+        const q1 = answeredAny(); finishNow(); const nm = S.players[0].name, P = load(STORE.prof, {}); P[nm].wrong = [{text: '🔢', full: true, answer: '712', choices: ['712', '713', '721', '722'], lv: 0, c: '숫자 플래시', kind: 'nflash', hint: '', t: 1, n: 1}]; save(STORE.prof, P); startReview(nm); __run(4000); const live = [...document.querySelectorAll('#panel0 .ch')].filter(b => !b.disabled).length;
+        [...'712'].forEach(d => { const b = [...document.querySelectorAll('#panel0 .ch')].find(x => x.textContent === d); if (b) b.click(); }); __run(2500); const T = [], f = CanvasRenderingContext2D.prototype.fillText; CanvasRenderingContext2D.prototype.fillText = function (t) { T.push(t); }; shareCanvas(S.players[0]); CanvasRenderingContext2D.prototype.fillText = f; return {q0, q1, live, end: document.querySelector('#glory').textContent, card: T.find(t => /Score/.test(t))}; });
+      const good = !v.q0 && v.q1 && v.live === 12 && /Score 100/.test(v.end) && /Score 100 \(1 of 1/.test(v.card); console.log(`   ${good ? '✓' : '✗'} 복습 Number Flash·공유 카드·끝내기 확인: ${v.end} · ${v.card}`); ok(good, JSON.stringify(v)); }
     await r.end(); }
 
   console.log(`2. 무작위 ${GAMES}판`);

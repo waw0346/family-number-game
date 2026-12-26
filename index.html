@@ -2474,7 +2474,7 @@ function saveProgress(){
 }
 function toast(msg){ [['#saveToast',true],['#saveToast2',faceOn()&&inGame()]].forEach(([id,on])=>{ const t=$(id); t.textContent=msg; t.style.display=on?'block':'none'; }); clearTimeout(toast.tid); toast.tid=setTimeout(()=>$$('.stoast').forEach(t=>t.style.display='none'), 2200); }
 const inGame = () => $('#game').classList.contains('active') && S.phase!=='end' && S.phase!=='idle';
-const answeredAny = () => S.players.some(P=>!P.isBot && ((P.log&&P.log.length)||(P.evlog&&P.evlog.length)));
+const answeredAny = () => S.players.some(P=>!P.isBot && ((P.log&&P.log.length)||(P.evlog&&P.evlog.length))) || !!(S.phase==='normal' && S.active && S.first && S.first.some((f,i)=>f && !S.players[i].isBot));   // 틀리고 상대 차례인 때도 '답함'
 // 게임을 기록과 함께 끝내기. then: 끝 화면 대신 보여 줄 화면(기록 보기·의견)
 function quitTrack(kind){ if(!S || S.quitSent || !S.t0) return; S.quitSent=true; if(kind.startsWith('🏁')) S.quit=true;
   const hum=S.players.filter(P=>!P.isBot);
@@ -2482,7 +2482,7 @@ function quitTrack(kind){ if(!S || S.quitSent || !S.t0) return; S.quitSent=true;
     what:`${S.round||0}라운드 · `+hum.map(P=>`${levelKo(P.idx)} 정답 ${P.correct||0}`).join(' / ')}); }
 // v3.1.1 중간에 끝낼 때: 이미 누른 답과 끝난 돌발 게임은 점수에 넣고, 아직 답하지 않은 지금 문제는 넣지 않는다
 function settleNow(){ if(S.phase==='normal' && S.active) finalizeRound(-1, true);
-  if(S.inEv && S.evBefore){ if(S.phase==='rhythm') PI().forEach(p => { if(!S.done[p] && S.rh.res[p].some(x=>x!==true)){ S.done[p]=true; S.players[p].evTry++; } }); logEvents(true); }
+  if(S.inEv && S.evBefore){ if(S.phase==='rhythm') PI().forEach(p => { const all=S.rh.hits[p]>=S.rh.beats; if(!S.done[p] && (all || S.rh.res[p].some(x=>x!==true))){ S.done[p]=true; S.players[p].evTry++; if(all) evAward(p); } }); logEvents(true); }
   S.inEv=false; }
 function finishNow(then){
   if(inGame()) quitTrack('🏁 중도 종료');
@@ -2857,7 +2857,7 @@ function startReview(name, similar=false){
   S.players=[mkPlayer(name, pr.idx)];
   S.sides=[{name: similar ? '🧩 Missed + similar' : '📕 Missed questions', color:'#FF8A3D', members:[0], score:0, pts:1}];
   S.team=false; S.modeLabel = similar ? '오답 + 비슷한 문제 연습' : '오답 복습'; S.pace=[];
-  S.q=[null]; S.qText=['']; S.locked=[false]; S.done=[false]; S.peekUsed=[false]; S.first=null;
+  S.q=[null]; S.qText=['']; S.locked=[false]; S.done=[false]; S.peekUsed=[false]; S.first=null; S.out=[false]; S.late=null;   // v3.1.1: 앞 판을 틀리고 끝내면 복습의 Number Flash 버튼이 눌리지 않던 문제
   buildGame(); S.round=1; show('game'); reviewNext();
 }
 function reviewNext(){
@@ -2888,7 +2888,7 @@ function pickReview(p,v,btn){
 function reviewEnd(){
   const RV=S.review, tot=Math.min(RV.list.length, RV.i+(S.active && !S.reviewFirst ? 1 : 0));   // v3.1.1: 중간에 끝내면 실제로 나온 문제까지만 셈
   newPhase(); S.phase='end'; $('#reactBox').style.display='none'; $('#gains').innerHTML=''; $('#flipCard').style.display='none'; $('#famInvite').style.display='none'; autoNext(false); CLUB_END=RV.name; const profs=load(STORE.prof,{}), pr=profs[RV.name];
-  const origN=RV.list.slice(0,tot).filter(x=>!x.sim).length, simN=tot-origN, score=pct100(RV.first, tot), full=score===100 && tot>=3;
+  const origN=RV.list.slice(0,tot).filter(x=>!x.sim).length, simN=tot-origN, score=pct100(RV.first, tot), full=score===100 && tot>=3; S.players[0].rvScore={n:tot, ok:RV.first, sc:score};   // 공유 카드용
   if(pr){ pr.wrong=(pr.wrong||[]).filter(w=>!RV.cleared.includes(wKey(w))); pr.reviews=(pr.reviews||0)+1; pr.reviewOk=(pr.reviewOk||0)+RV.ok;
     pr.simTry=(pr.simTry||0)+simN; pr.simOk=(pr.simOk||0)+RV.simOk; save(STORE.prof, profs); }
   const left=pr ? pr.wrong.length : 0;
@@ -2916,7 +2916,7 @@ function sendForm(cfg, data){
 function sendLogs(dur){
   if(/[?&]notrack/.test(location.search) || !S.opt.share || !CFG.log.action) return;   // v1.5.1: 시험 모드(?notrack)는 결과도 보내지 않음
   const hum=S.players.filter(P=>!P.isBot);
-  hum.forEach(P => { const st=pstat(P), c={}; P.log.forEach(l=>{ if(l.r!=='ok' && l.r!=='first') c[l.c]=(c[l.c]||0)+1; });
+  hum.forEach(P => { const st=pstat(P), c={}; P.log.forEach(l=>{ if(l.r!=='ok') c[l.c]=(c[l.c]||0)+1; });
     const weak=Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>x[0]).join(', ');
     sendForm(CFG.log, {ver:APP_VERSION, mode:S.modeLabel, n:hum.length, rel:P.rel||'', start:levelKo(P.startIdx), end:levelKo(P.idx),
       result:({win:'승',lose:'패',draw:'무'}[P.result]||'')+(S.quit?' (중도 종료)':''), acc:st.acc||0, avg:st.avg?(st.avg/1000).toFixed(1):'', dur:Math.round(dur/1000),
@@ -3185,7 +3185,7 @@ $('#btnEndClub').onclick=()=>showClub(CLUB_END); $('#btnRecClub').onclick=()=>sh
 const GAME_URL='https://waw0346.github.io/family-number-game/';
 function shareCanvas(P){ const c=document.createElement('canvas'); c.width=1080; c.height=1080; const x=c.getContext('2d'), g=x.createLinearGradient(0,0,0,1080); g.addColorStop(0,'#16245C'); g.addColorStop(1,'#0A1030'); x.fillStyle=g; x.fillRect(0,0,1080,1080);
   x.strokeStyle='#FFD60A'; x.lineWidth=14; x.strokeRect(30,30,1020,1020); x.textAlign='center'; const T=(t,y,s,col='#fff',w=900)=>{ x.fillStyle=col; let z=s; do{ x.font=`${w} ${z}px system-ui, "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`; z-=2; }while(x.measureText(t).width>960 && z>20); x.fillText(t,540,y); };
-  const top=P.top==null?P.idx:P.top, b=brainTree(top,isM(P)), sc=gameScore(P); T('Family Math Puzzle',130,66,'#FFE58A'); T('Brain Tree Game',200,46,'#CFE3FF',700); T(b.e,440,190); T(b.name,520,54,'#6CFF9A'); T(`🧠 Brain Power ${brainPower(top,isM(P)||P.was53)}`,615,64); T(levelLabel(P.idx),695,52,'#FFD60A');
+  const top=P.top==null?P.idx:P.top, b=brainTree(top,isM(P)), sc=P.rvScore||gameScore(P); T('Family Math Puzzle',130,66,'#FFE58A'); T('Brain Tree Game',200,46,'#CFE3FF',700); T(b.e,440,190); T(b.name,520,54,'#6CFF9A'); T(`🧠 Brain Power ${brainPower(top,isM(P)||P.was53)}`,615,64); T(levelLabel(P.idx),695,52,'#FFD60A');
   T(sc.n?`📝 Score ${sc.sc} (${sc.ok} of ${sc.n} correct)`:'📝 Score -',785,54); T(`⭐ +${(P.club&&P.club.stars)||0}   🔥 best streak ${P.runBest||0}`,865,50); T('Can you beat me? 😊',955,50,'#FF8AD8'); T('waw0346.github.io/family-number-game',1020,34,'#CFE3FF',700); return c; }
 $('#btnShare').onclick=()=>{ const P=(S.players||[]).filter(p=>!p.isBot).sort((a,b)=>b.correct-a.correct)[0]; if(!P) return; const top=P.top==null?P.idx:P.top, text=`My Brain Tree is a ${brainTree(top,isM(P)).name}! Brain Power ${brainPower(top,isM(P)||P.was53)}. Can you beat me?`;
   shareCanvas(P).toBlob(async b=>{ const f=b && new File([b],'brain-tree-result.png',{type:'image/png'});
