@@ -1,6 +1,7 @@
 {
  "name": "Family Math Puzzle · Brain Tree Game",
  "short_name": "Brain Tree",
+ "version": "3.1.0",
  "description": "A math puzzle game for the whole family. Climb 68 steps from Little starters to Achievers and grow your Brain Tree.",
  "start_url": "./",
  "scope": "./",
