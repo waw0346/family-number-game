@@ -57,6 +57,12 @@
 - 돌발 게임 1번 = 1문제(evOk/evTry). 새 돌발 게임을 만들면 끝날 때 evTry를 꼭 올린다.
 - 고친 뒤 시험: `node tests/score.cjs 3000`(끝 화면 점수와 따로 센 값 비교).
 
+## v3.1.2 숫자 소리 (2026-12-29 원장님 지시)
+- 숫자 낭독은 sayDigit(d, onFail) 하나로만 한다: 녹음(DIGIT_MP3, 영어 0~9, index.html 안 base64) → 기기 말소리(say) → onFail(화면에 숫자 + '🔇 No sound?' 안내). 기기 영어 음성(speechSynthesis)은 없는 기기가 많으니, 꼭 들려야 하는 소리는 say()에만 맡기지 않는다.
+- 문장 말소리(say)는 아직 기기 음성이라 영어 음성이 없는 기기에서는 조용하다. 같은 내용을 화면 글자로도 꼭 보여 준다.
+- 녹음을 바꾸면 크기를 고르게 맞추고(RMS 0.16 안팎) 길이는 1초를 넘기지 않는다(숫자 간격 1.3초). DIGIT_GAIN .6보다 키우면 소리가 찢어진다.
+- 고친 뒤 시험: `node tests/audio.cjs`(녹음 재생 순서·간격·크기, 소리를 못 낼 때 화면 숫자).
+
 ## v3.0.0 (2026-12-25, 공개됨)
 - 화면·음성은 모두 영어. 새 글자를 넣을 때도 영어로만 쓴다. 단, 구글 시트로 보내는 통계 값과 기록 안의 유형 이름(cat)·모드 이름은 예전 자료와 이어지도록 한글 그대로 두고, 화면에는 catEn/modeEn/relEn/sideEn 등으로 바꿔 보여 준다.
 - 13구간 68단계: Little starters(6), Discover1~Analyze3, Advance1(5), Advance2(5), Academic(5), Achievers(5). GRADE_STEPS·LADDER·LEVEL_NAMES 개수를 항상 함께 맞춘다.
