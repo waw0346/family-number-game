@@ -9,7 +9,7 @@
 ## 프로젝트
 - 웹 숫자 퍼즐 게임, "수학의 지름길" 브랜드. 공개 주소: https://waw0346.github.io/family-number-game/
 - GitHub Pages가 main 브랜치 루트를 그대로 공개한다. main에 올리는 것 = 즉시 공개다.
-- 파일: index.html(게임 전체), voice.json(녹음 음성), manifest.webmanifest, icon-512/192/180.png, og.png(카톡 공유 미리보기 1200x630), README.md.
+- 파일: index.html(게임 전체), voice.json(녹음 음성), manifest.webmanifest, icon-512/192/180.png, og-v3.png(카톡 공유 미리보기 1200x630, 영어), og.png(옛 한글 미리보기, 지우지 않음), README.md.
 - 이 저장소의 index.html이 원본이다. 파일 이름을 바꾸지 않는다(이용자 기록 localStorage가 유지돼야 한다).
 
 ## 작업 순서
@@ -65,7 +65,7 @@
 - 도장·별·배지·모자는 이름별 기록(profiles) 안에 저장(days, stars, badges, hats, hat, av, flameBest). 기록 파일 저장·불러오기에 함께 들어간다(mergeClub).
 - 마주 보기: body.two일 때 #ov .flip, #count2, #runToast2, #saveToast2, #scorebar2, #flipCard가 반대편용 사본이다. 안내를 새로 만들면 사본도 함께 넣는다. 혼자 하기에는 사본이 없다.
 - voice.json(한국어 녹음)은 저장소에 남아 있지만 v3.0.0에서는 쓰지 않는다.
-- og.png(카톡 미리보기 그림)는 아직 한글 그림이다.
+- 카톡 미리보기 그림은 v3.1.2부터 영어 og-v3.png다. 그림을 다시 바꿀 때는 카카오톡이 옛 그림을 기억하므로 파일 이름도 바꾼다.
 
 ## 현재 상태 (2026-12-22 기록)
 - 공개 버전: v2.1.0 (2026-12-22). 전체 53단계(학년마다 마지막에 '수 규칙' 단계).
