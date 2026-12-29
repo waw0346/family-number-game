@@ -388,6 +388,7 @@
   .lvs{font-size:1.1rem; margin:4px 0; line-height:1.5}
   .lvbar{height:16px; border-radius:99px; background:rgba(255,255,255,.15); overflow:hidden; margin:8px 0}
   .lvbar i{display:block; height:100%; background:linear-gradient(90deg,#4DA3FF,#6CFF9A,#FFD60A)}
+  .nextmsg{color:#7CF29A; font-weight:900}
   .tog.locked{opacity:.38; filter:grayscale(1); cursor:not-allowed}
   /* v1.6.0: 끝 화면 한 번 누르는 반응 */
   .react{margin:12px auto 6px; padding:12px 10px; text-align:center; max-width:460px}
@@ -546,7 +547,7 @@
  <div class="wrap">
   <div class="ktop"><button class="sbtn" id="btnMenuBack">← 처음</button><h2>☰ 메뉴</h2><i></i></div>
   <div class="mlist">
-    <button class="mrow" id="mLevel"><span class="mi">🎯</span><span><b>이름 · 단계(학년) 선택</b><small id="msLevel"></small></span></button>
+    <button class="mrow" id="mLevel"><span class="mi">🎯</span><span><b>이름 · 단계 선택</b><small id="msLevel"></small></span></button>
     <button class="mrow" id="mChar"><span class="mi" id="msFace">🐶</span><span><b>캐릭터</b><small id="msChar"></small></span></button>
     <button class="mrow" id="mPeople"><span class="mi">👨‍👩‍👧</span><span><b>함께 하는 사람</b><small>인원 · 이름 · 팀 · 앉는 방법</small></span></button>
     <button class="mrow" id="mOptions"><span class="mi">🔊</span><span><b>소리 · 음성 · 게임 설정</b><small id="msOptions"></small></span></button>
@@ -582,7 +583,7 @@
   </div>
   <div class="v v-people"><p class="hint padhint" id="padHint" style="display:none">📱➡️💻 <b>3~4명은 태블릿이 훨씬 편해요.</b> 글자와 버튼이 두 배쯤 커져요. 휴대폰이라면 <b>세로로</b> 가운데에 놓으세요.</p>
     <h3 class="step">이름과 단계</h3><div id="combos"></div></div>
-  <div class="v v-level v-people"><p class="hint">모두 68단계예요. 단계는 실력에 맞춰 저절로 오르내리고, 다음에 이어서 할 수 있어요.</p>
+  <div class="v v-level v-people"><p class="hint"><b>Little starters부터 Analyze1까지(초1~중1)는 누구나 바로 고를 수 있어요.</b> 🔒 Analyze2부터는 바로 아래 구간을 마치면 열려요. 단계는 실력에 맞춰 저절로 오르내리고, 한 판 점수가 60점 이하이면 다음 판은 한 단계 쉬운 곳에서 시작해요.</p>
     <div class="players" id="cards"></div>
     <datalist id="nameList"></datalist></div>
   <button class="big" id="btnStart">▶ 이대로 시작</button>
@@ -646,7 +647,8 @@
     5. 돌발 게임: <b>⚡ 구구단 번개</b>, <b>🔍 숫자 사냥</b>, <b>👂 소리 숫자 기억</b>, <b>🥁 구구단 박자</b>. 놓치면 같은 게임이 다시 나올 때 <b>🔥 역전의 기회</b>가 있어요.<br>
     🔍 <b>숫자 사냥</b>은 맞는 숫자를 <b>모두 눌러 표시</b>하고(다시 누르면 취소) <b>Check</b>를 누르면 한꺼번에 채점해요. 시간이 끝나면 저절로 채점돼요.<br>
     6. 3번 연속 맞히면 한 단계 올라가요. 구간의 마지막 단계는 <b>5번 연속</b>이에요. 2번 연속 틀리면 한 단계 내려가요.<br>
-    7. 🌳 <b>두뇌나무와 🧠 두뇌파워</b>: 한 단계마다 두뇌파워 +5, 구간이 오르면 나무가 자라요. 가장 높았던 단계 기준이라 줄지 않아요.<br>
+    🎯 <b>단계 고르기</b>: 메뉴의 '이름 · 단계 선택'에서 Little starters~Analyze1(초1~중1)은 자유롭게 골라요. 한 판 점수가 <b>60점 이하</b>(5문제 이상)이면 다음 판은 한 단계 쉬운 곳에서 시작해요. 오늘의 5분과 오답 복습은 빼요.<br>
+    7. 🌳 <b>두뇌나무와 🧠 두뇌파워</b>: 한 단계마다 두뇌파워 +5, 구간이 오르면 나무가 자라요. 실제로 통과한 단계만 세고, 한 번 얻으면 줄지 않아요. 높은 구간을 골라 시작해도 건너뛴 단계는 세지 않아요.<br>
     8. 게임이 끝나면 <b>이긴 사람은 트로피</b>를 받고, 다른 사람은 큰 <b>박수</b>를 보내요.
   </div>
   <p class="note">이 게임은 재미와 두뇌 활동을 위한 놀이예요. 의료기기가 아니며 병을 진단·치료·예방하지 않아요.<br>
@@ -754,7 +756,7 @@
 
 <script>
 /* ================= 버전 · 구글 폼 연결 ================= */
-const APP_VERSION = 'v3.1.2 (2026-12-29)';
+const APP_VERSION = 'v3.2.0 (2026-12-29)';
 const KAKAO_OPENCHAT = 'https://pf.kakao.com/_yxbVeX';   // v2.0.1: 채널 채팅방 메뉴 '퍼즐게임소식'에서 게임 주소 안내
    // v1.5.2: 분당 정자동 '수학의 지름길 학원' 카카오톡 채널(인증 채널, 상담)로 연결
 const CFG = {
@@ -771,12 +773,17 @@ const CFG = {
 /* ================= 두뇌나무 · 두뇌파워 · 연속 정답 칭찬 (v1.7.0, v3.0.0에서 13개 구간·영어로) =================
    두뇌나무: 구간(13개)마다 한 모양씩 자라고, 같은 구간 안에서도 단계가 오를수록 조금씩 커진다. 완주하면 왕관 나무.
    두뇌파워: 100 + 단계×5 (1단계 100 → 68단계 435, 완주 +40). IQ 검사가 아닌 놀이 점수다.
-   '지금까지 오른 가장 높은 단계' 기준이라 줄지 않는다. 예전 53단계를 완주한 분(m53)도 +40을 그대로 지킨다. */
+   v3.2.0부터 '실제로 통과한 단계 수'(doneOf) 기준이라 줄지 않고, 높은 구간을 골라도 공짜로 늘지 않는다. 예전 53단계를 완주한 분(m53)도 +40을 그대로 지킨다. */
 const TREE=[['🌰','Seed'],['🌱','Sprout'],['🌿','Seedling'],['🪴','Little Tree'],['🌳','Strong Tree'],['🌲','Tall Tree'],['🌸','Blossom Tree'],['🍎','Fruit Tree'],['🍊','Full Fruit Tree'],['🌟','Golden Tree'],['💎','Crystal Tree'],['🌈','Rainbow Tree'],['🌌','Galaxy Tree']];
 function brainTree(idx, mastered){ idx=Math.max(0, idx|0); if(mastered) return {e:'👑🌟', name:'Crown Tree', g:14, size:1};
   const g=gradeOf(idx), st=stepOf(idx), n=GRADE_STEPS[g-1], t=TREE[g-1]; return {e:t[0], name:t[1], g, size: n>1 ? st/(n-1) : 1}; }
 function brainPower(idx, mastered){ return 100 + Math.max(0, idx|0)*5 + (mastered ? 40 : 0); }
 const RUN_PRAISE={10:['🔥 10 in a row!','Great job!'], 20:['⭐ 20 in a row!','You have a gift for math!'], 30:['🧠 30 in a row!','Math genius!'], 40:['👑 40 in a row!','Legendary focus!']};
+/* ================= 단계가 오르내리는 규칙 (v3.2.0, 2026-12-29 원장님 지시) =================
+   숫자를 바꾸려면 여기만 고친다. 판이 끝난 뒤의 규칙은 nextStart(P) 하나에 모여 있다. */
+const FREE_GRADE=7;        // 이 구간(Analyze1 = 중1)까지는 처음 온 사람도 자유롭게 고른다. 그 위는 바로 아래 구간을 통과해야 열린다
+const DOWN_SCORE=60;       // 판 점수가 이 점수 이하이면 다음 판은 한 단계 아래에서 시작
+const RULE_MIN_Q=5;        // 풀 기회가 이보다 적은 판에는 판 끝 규칙을 쓰지 않는다
 function runPraise(n){ if(RUN_PRAISE[n]) return RUN_PRAISE[n]; if(n>40 && n%10===0) return [`👑 ${n} in a row!`,'Legendary focus!']; return null; }
 function scoreMsg(sc){ if(sc>=100) return '🎉 Perfect! All correct on the first try';
   if(sc>=80) return '👍 Great job! Your skills are solid'; if(sc>=70) return '💪 Almost 80! One more game?';
@@ -1887,7 +1894,7 @@ function renderCombos(){
   const box=$('#combos'); if(!box) return; const list=COMBOS[SETUP.n];
   if(!list){ box.innerHTML=''; return; }
   box.innerHTML=`<p class="hint">👪 가족 빠른 선택 (누르면 채워져요. 이름은 아래에서 바꿀 수 있어요)</p><div class="combos">${list.map((c,k)=>`<button class="tog cmb" data-k="${k}">${c.join(' · ')}</button>`).join('')}</div>`;
-  $$('#combos .cmb').forEach(b => b.onclick = () => { const cnt={}; COMBOS[SETUP.n][+b.dataset.k].forEach((r,i) => { const c=SETUP.cards[i]; cnt[r]=(cnt[r]||0)+1; c.rel=r; c.name=relName(r)+(cnt[r]>1 ? ' '+cnt[r] : ''); c.resume=true; }); renderTeamColors(); renderCards(); });
+  $$('#combos .cmb').forEach(b => b.onclick = () => { const cnt={}; COMBOS[SETUP.n][+b.dataset.k].forEach((r,i) => { const c=SETUP.cards[i]; cnt[r]=(cnt[r]||0)+1; c.rel=r; c.name=relName(r)+(cnt[r]>1 ? ' '+cnt[r] : ''); c.resume=true; c.picked=false; }); renderTeamColors(); renderCards(); });
 }
 const PRESET={'1v2':[0,1,1],'2v2':[0,0,1,1],'1v3':[0,1,1,1]};
 const FMTS={3:[['ffa','🎨 각자 한 팀 (3팀)'],['1v2','👥 팀 경기 1 대 2']], 4:[['ffa','🎨 각자 한 팀 (4팀)'],['2v2','👥 팀 경기 2 대 2'],['1v3','👥 팀 경기 1 대 3']]};
@@ -1904,7 +1911,7 @@ function initSetup(n){
   let fmt = n===1 ? 'solo' : n===2 ? 'ffa' : (same && last.fmt && FMTS[n].some(f=>f[0]===last.fmt) ? last.fmt : 'ffa');
   const teams = (same && last.teams && last.teams.length===n && new Set(last.teams).size===2) ? last.teams : (PRESET[fmt] || (n===4?PRESET['2v2']:PRESET['1v2']));
   SETUP={n, fmt, bot:(same && last.bot) || (old && old.bot) || 'turtle', teams:[...teams], tcol:(same && last.tcol) ? [...last.tcol] : [0,1], pcol:(same && last.pcol && last.pcol.length===n) ? [...last.pcol] : [0,1,2,3].slice(0,n),
-    cards:Array.from({length:n},(_,i)=>{ const nm=names[i]==null?DEFAULT_NAMES[n][i]:names[i], known=same && sameWho(i); return {name:nm, rel:(known && last.rels && last.rels[i]) || ((same && last.names && n>1) ? '기타' : DEFAULT_RELS[n][i]), grade:grades[i]||3, resume:!(known && last.res && last.res[i]===false), penalty:!!(known && last.pens && last.pens[i])}; })};
+    cards:Array.from({length:n},(_,i)=>{ const nm=names[i]==null?DEFAULT_NAMES[n][i]:names[i], known=same && sameWho(i); return {name:nm, rel:(known && last.rels && last.rels[i]) || ((same && last.names && n>1) ? '기타' : DEFAULT_RELS[n][i]), grade:grades[i]||3, resume:!(known && last.res && last.res[i]===false), picked:!!(known && last.res && last.res[i]===false), penalty:!!(known && last.pens && last.pens[i])}; })};
   SETUP.me=meOf(); renderSetup();
 }
 const meOf = () => { const pr=profFind(load(STORE.prof,{}), SETUP.cards[0].name.trim()), l=(load(STORE.setups,{})||{})[1] || load(STORE.setup,null) || {}; return (pr && pr.av) || l.me || MEPICKS[0]; };
@@ -1913,7 +1920,11 @@ function saveSetup(started){ if(SETUP.n===1 && !SETUP.cards[0].name.trim()){ sav
   const d=setupData(), A=load(STORE.setups,{})||{}; A[SETUP.n]=d; save(STORE.setups,A); if(started) save(STORE.setup,d); if(SETUP.n===1) curClub(SETUP.cards[0].name.trim()||'Me'); saveOpts(); }
 // 고른 단계(res=false)는 기록이 저장된 뒤에는 '이어서'로 돌아간다
 function resumeDone(){ if(!SETUP) return; SETUP.cards.forEach(c=>c.resume=true); const A=load(STORE.setups,{})||{}, l=load(STORE.setup,null), all=d=>{ if(d && d.n===SETUP.n && d.res) d.res=d.res.map(()=>true); }; all(A[SETUP.n]); all(l); save(STORE.setups,A); if(l) save(STORE.setup,l); }
-const startIdx = (c, prof) => (c.resume && prof) ? prof.idx : GRADE_START[Math.min(c.grade, maxGradeOf(prof))-1];
+// 고르지 않은 새 사람은 첫 구간부터(gradeFor), 구간을 고르면 그 구간의 Step 1부터
+const gradeFor = (c, prof) => c.resume && !prof ? 1 : Math.min(c.grade, maxGradeOf(prof));
+const startIdx = (c, prof) => (c.resume && prof) ? prof.idx : GRADE_START[gradeFor(c, prof)-1];
+// 이름을 바꿨을 때: 기록이 있는 이름이면 이어서, 새 이름이면 조금 전에 고른 구간을 그대로 둔다
+function renamed(c){ c.resume = !!profFind(load(STORE.prof,{}), c.name.trim()) || !c.picked; }
 function saveOpts(){ const o={...S.opt}; delete o.bgm; save(STORE.opts,{target:S.target, opt:o}); }
 (function(){ const o=load(STORE.opts,null); if(!o) return; Object.keys(S.opt).forEach(k=>{ if(k!=='bgm' && o.opt && typeof o.opt[k]==='boolean') S.opt[k]=o.opt[k]; }); if([5,7,11,15].includes(o.target)) S.target=o.target; if(!S.opt.motion) document.body.classList.add('still'); })();
 function renderSetup(){
@@ -1939,7 +1950,7 @@ function renderSetup(){
 // 혼자 하기: 기록이 있는 이름을 한 번에 고르기
 function renderWho(){ const P=load(STORE.prof,{}), ns=Object.keys(P).sort((a,b)=>(P[b].last||0)-(P[a].last||0)), now=SETUP.n===1 ? SETUP.cards[0].name.trim() : ''; if(SETUP.n!==1) return;
   $('#whoRow').innerHTML=ns.map(n=>`<button class="tog${n===now||n===nameEn(now)?' sel':''}" data-who="${esc(n)}">${esc(P[n].av||'🙂')} ${esc(n)}</button>`).join('')+'<button class="tog" data-who="">➕ 새 이름</button>';
-  $$('#whoRow .tog').forEach(b => b.onclick = () => { const c=SETUP.cards[0]; c.name=b.dataset.who; c.resume=true; c.penalty=false; SETUP.me=meOf(); renderSetup(); if(!c.name) $('#cards input').focus(); }); }
+  $$('#whoRow .tog').forEach(b => b.onclick = () => { const c=SETUP.cards[0]; c.name=b.dataset.who; c.resume=true; c.picked=false; c.penalty=false; SETUP.me=meOf(); renderSetup(); if(!c.name) $('#cards input').focus(); }); }
 const BOTS={rabbit:{name:'Rabbit', ko:'토끼', wa:'와', icon:'🐰', desc:'Fast and accurate (a challenge!)', descKo:'빠르고 정확해요 (도전!)', speed:.9, acc:.9, min:2500, max:15000},
             turtle:{name:'Turtle', ko:'거북이', wa:'와', icon:'🐢', desc:'Slow and sometimes wrong (easy)', descKo:'느리고 가끔 틀려요 (쉬움)', speed:1.8, acc:.6, min:6000, max:25000, cheer:['Slow is OK!','You are doing well!','Take your time!'], oops:['It is OK, try again!','I miss a lot too!']},
             bear:{name:'Bear', ko:'곰', wa:'과', icon:'🐻', desc:'Warm and relaxed (best cheerer)', descKo:'느긋하고 응원을 잘해요', speed:1.4, acc:.7, min:4500, max:20000, cheer:['Wow, great!','Clap clap! Well done!','You are strong!'], oops:['It is OK. A big hug!','You will get the next one!']},
@@ -1976,35 +1987,42 @@ function renderCards(){
       <div class="grades" id="grades${i}"></div>
       <div class="gdesc" id="gdesc${i}"></div>
     </div>`).join('');
-  $$('#cards input').forEach(inp => inp.oninput = () => { const i=+inp.dataset.i; SETUP.cards[i].name=inp.value; SETUP.cards[i].resume=true; renderProf(i); if(!isTeamFmt()) renderTeamColors(); });
+  $$('#cards input').forEach(inp => inp.oninput = () => { const i=+inp.dataset.i; SETUP.cards[i].name=inp.value; renamed(SETUP.cards[i]); renderProf(i); if(!isTeamFmt()) renderTeamColors(); });
   $$('#cards .relsel').forEach(sel => sel.onchange = () => { const i=+sel.dataset.i, c=SETUP.cards[i], old=relName(c.rel); c.rel=sel.value;
-    if(!c.name.trim() || c.name.trim()===old){ c.name=relName(c.rel); $(`#cards input[data-i="${i}"]`).value=c.name; c.resume=true; renderProf(i); if(!isTeamFmt()) renderTeamColors(); } });
+    if(!c.name.trim() || c.name.trim()===old){ c.name=relName(c.rel); $(`#cards input[data-i="${i}"]`).value=c.name; renamed(c); renderProf(i); if(!isTeamFmt()) renderTeamColors(); } });
   $$('#cards [data-pen]').forEach(b => b.onclick = () => { const c=SETUP.cards[+b.dataset.pen]; c.penalty=!c.penalty; renderCards(); });   // v1.8.0 사람마다 따로
   $$('#cards [data-team]').forEach(b => b.onclick = () => { SETUP.teams[+b.dataset.i]=+b.dataset.team; renderCards(); updateFmtHint(); });
   SETUP.cards.forEach((_,i)=>renderProf(i));
 }
-// 단계 열림 규칙: 처음이거나 기록이 없으면 첫 구간(Little starters)부터. 한 구간을 모두 마쳐야 다음 구간이 열리고, 열린 구간 이하만 고를 수 있다.
-const topIdx = pr => Math.max(pr.best||0, pr.idx||0), isMas = pr => !!(pr.mastered||pr.mastered53);
-function maxGradeOf(prof){ if(!prof) return 1; return Math.max(1, Math.min(13, gradeOf(topIdx(prof)))); }
+// 단계 열림 규칙(v3.2.0): 1~7구간(초1~중1)은 누구나 고른다. 8구간(Analyze2)부터는 바로 아래 구간을 실제로 통과해야 열린다.
+/* v3.2.0 '실제로 통과한 단계' 기록 pr.done=[단계 번호…]: 그 단계에서 다음 단계로 올라갔을 때만 넣는다.
+   높은 구간을 골라 시작해도 아래 단계는 들어가지 않으므로 두뇌파워·두뇌나무·동물 카드·잠금 해제가 공짜로 늘지 않는다.
+   done이 없는 예전 기록은 '가장 높았던 단계 아래를 모두 통과'로 본다(예전에는 한 단계씩만 올라갈 수 있었으므로 이미 받은 것이 그대로 유지된다). */
+const topIdx = pr => Math.max(pr.best||0, pr.idx||0);
+const doneOf = pr => !pr ? [] : Array.isArray(pr.done) ? [...new Set(pr.done.filter(k=>Number.isInteger(k) && k>=0 && k<LADDER.length))] : Array.from({length:Math.min(topIdx(pr), LADDER.length-1)}, (_,k)=>k);
+const skippedG = pr => { const d=doneOf(pr); let n=0; for(let g=1;g<13;g++) if(!passedG(d,g)) n++; return n; };   // 건너뛴 구간 수(완주 기록에 사실대로 적기)
+const passedG = (done, g) => done.includes(GRADE_START[g-1]+GRADE_STEPS[g-1]-1);   // 구간 통과 = 마지막 Step에서 위로 올라감
+const isMas = pr => !!(pr.mastered||pr.mastered53);
+function maxGradeOf(prof){ const d=doneOf(prof); let g=FREE_GRADE; while(g<13 && passedG(d,g)) g++; return g; }
 const realName = nm => load(STORE.prof,{})[nm] ? nm : nameEn(nm);
 function renderProf(i){
   const c=SETUP.cards[i], nm=c.name.trim(), prof=profFind(load(STORE.prof,{}), nm), box=$(`#prof${i}`);
   if(prof){   // v3.1.0 한글
-    const bt=brainTree(topIdx(prof), prof.mastered);
-    box.innerHTML=`<div class="profbox">📌 <b>${esc(nm)}</b>: ${prof.games}판 <b>${prof.wins}승</b> ${prof.losses||0}패 · 최고 ${levelLabel(prof.best)}<br>${bt.e} 두뇌나무 · 🧠 두뇌파워 <b>${brainPower(topIdx(prof), isMas(prof))}</b> · ⭐ ${prof.stars||0}${prof.run>=3?` · 🔥 ${prof.run}번 연속 정답 중`:''}</div>
+    const pw=doneOf(prof).length, bt=brainTree(pw, prof.mastered);
+    box.innerHTML=`<div class="profbox">📌 <b>${esc(nm)}</b>: ${prof.games}판 <b>${prof.wins}승</b> ${prof.losses||0}패 · 최고 ${levelLabel(prof.best)}<br>${bt.e} 두뇌나무 · 🧠 두뇌파워 <b>${brainPower(pw, isMas(prof))}</b> · ⭐ ${prof.stars||0}${prof.run>=3?` · 🔥 ${prof.run}번 연속 정답 중`:''}</div>
       <button class="tog resume${c.resume?' sel':''}">▶ 이어서 하기 (${levelLabel(prof.idx)})</button>
       ${SETUP.n===1 && prof.wrong && prof.wrong.length ? `<button class="tog review">📕 틀린 문제 다시 풀기 (${prof.wrong.length})</button><button class="tog review simbtn">🧩 틀린 문제 + 비슷한 문제 5개씩</button>` : ''}`;
     box.querySelector('.resume').onclick=()=>{ c.resume=true; renderProf(i); };
     const rv=box.querySelector('.review'); if(rv) rv.onclick=()=>startReview(realName(nm));
     const rs=box.querySelector('.simbtn'); if(rs) rs.onclick=()=>startReview(realName(nm), true);
-  } else box.innerHTML = nm ? '<div class="profbox new">✨ 반가워요! 처음에는 누구나 Little starters 1단계부터 시작해요</div>' : '';
+  } else box.innerHTML = nm ? '<div class="profbox new">✨ 반가워요! 아래에서 구간을 고르세요. 고르지 않으면 Little starters 1단계부터 시작해요</div>' : '';
   const useRes = c.resume && prof;
-  const maxG = maxGradeOf(prof); if(c.grade>maxG) c.grade=maxG;
+  const maxG = maxGradeOf(prof), now = gradeFor(c, prof); if(c.grade>maxG) c.grade=maxG;
   const g=$(`#grades${i}`); g.innerHTML='';
-  for(let k=1;k<=13;k++){ const b=document.createElement('button'), lock=k>maxG; b.className='tog'+(!useRes && c.grade===k?' sel':'')+(lock?' locked':''); b.innerHTML=`${lock?'🔒 ':''}${gradeName(k)}<small>${GRADE_KO[k-1]}</small>`;
-    if(lock){ b.disabled=true; b.title='아래 구간을 마치면 열려요'; } else b.onclick=()=>{ c.grade=k; c.resume=false; renderProf(i); }; g.appendChild(b); }
-  $(`#gdesc${i}`).textContent = (useRes ? `${levelLabel(prof.idx)}에서 이어서 해요. 다른 구간부터 하려면 위에서 누르세요.` : GRADE_DESC[c.grade])
-    + (maxG<13 ? ` 🔒 ${gradeName(maxG+1)}은(는) ${gradeName(maxG)}을(를) 마치면 열려요.` : '');
+  for(let k=1;k<=13;k++){ const b=document.createElement('button'), lock=k>maxG; b.className='tog'+(!useRes && now===k?' sel':'')+(lock?' locked':''); b.innerHTML=`${lock?'🔒 ':''}${gradeName(k)}<small>${GRADE_KO[k-1]}</small>`;
+    if(lock){ b.disabled=true; b.title=`${gradeName(k-1)}을(를) 마치면 열려요`; } else b.onclick=()=>{ c.grade=k; c.resume=false; c.picked=true; renderProf(i); }; g.appendChild(b); }
+  $(`#gdesc${i}`).textContent = (useRes ? `${levelLabel(prof.idx)}에서 이어서 해요. 다른 구간부터 하려면 위에서 누르세요.` : `${gradeName(now)} · Step 1부터 시작해요. ${GRADE_DESC[now]}`)
+    + (maxG<13 ? ` 🔒 ${gradeName(maxG+1)}부터는 ${gradeName(maxG)}을(를) 마치면 열려요.` : '');
 }
 $$('#countRow .tog').forEach(b => b.onclick = () => initSetup(+b.dataset.n));
 const OPTS=[['sound','🔊 소리와 음성 (영어)'],['bgm','🎵 배경음악 (구간마다 다른 곡)'],['vib','📳 진동'],['motion','🌌 움직이는 배경'],
@@ -2028,7 +2046,7 @@ const faceOn = () => S.opt.face && humansN()>=2;
 const ovSet = (k, t) => $$('#ov .'+k).forEach(e => e.textContent=t);
 function bigCount(t, hot){ ['#count','#count2'].forEach((id,i) => { if(i && !faceOn()) return; const c=$(id); c.textContent=t; c.classList.toggle('hot',!!hot); c.classList.remove('go'); void c.offsetWidth; c.classList.add('go'); }); }
 const mkPlayer = (name, idx, isBot=false) => ({name, idx, startIdx:idx, maxIdx:idx, isBot, mastered:false, rel:'', streak:0, run:0, runBest:0, miss:0, correct:0, bonus:0, evOk:0, evTry:0, side:0, result:'', log:[], evlog:[], wrongs:[], recent:[], bag:[], easy:0});
-function fillFromProf(P, prof){ P.run=(prof && prof.run) || 0; P.runStart=P.run; P.wasMaster=!!(prof && prof.mastered); P.was53=!!(prof && prof.mastered53); P.top0=Math.max((prof && prof.best)||0, P.idx); P.top=P.top0;
+function fillFromProf(P, prof){ P.run=(prof && prof.run) || 0; P.runStart=P.run; P.wasMaster=!!(prof && prof.mastered); P.was53=!!(prof && prof.mastered53); P.done=doneOf(prof); P.done0=[...P.done]; P.top0=P.done.length; P.top=P.top0;   // top = 실제로 통과한 단계 수(두뇌파워·두뇌나무)
   P.easy = (!prof || !prof.games) && P.idx===0 ? 3 : 0;   // v3.0.0: 처음 온 사람은 첫 3문제를 아주 쉽게
   if(prof && prof.hat) P.hat=prof.hat; if(prof && prof.av) P.av=prof.av; return P; }
 function startGame(){
@@ -2043,7 +2061,7 @@ function startGame(){
     if(used[nm]){ let k=2; while(used[nm+k] || SETUP.cards.some(x=>x.name.trim()===nm+k)) k++; nm=nm+k; } used[nm]=1;
     const prof=profs[nm];
     const P=mkPlayer(nm, startIdx(c, prof)); P.rel=c.rel||'';
-    fillFromProf(P, prof); P.penalty=!!c.penalty; P.penN=0; return P;   // 두뇌나무·두뇌파워 기준(최고 단계), 연속 정답은 이름별로 다음 판까지 이어 센다
+    fillFromProf(P, prof); P.penalty=!!c.penalty; P.penN=0; return P;   // 두뇌나무·두뇌파워 기준(통과한 단계), 연속 정답은 이름별로 다음 판까지 이어 센다
   });
   if(SETUP.n===1) SETUP.cards[0].name=S.players[0].name;
   saveSetup(!S.forceEv);   // 돌발 게임 맛보기는 'Continue'(지난번 경기)를 바꾸지 않음
@@ -2206,7 +2224,7 @@ function adapt(p, ok){
   const P=S.players[p], last=isLastStep(P.idx);
   if(ok){ P.streak++; P.miss=0; const need = last ? 5 : 3;
     // 맨 끝 단계(Achievers · Step 5)에서 5번 연속 정답 = 완주
-    if(P.idx===LADDER.length-1 && !P.mastered && P.streak>=5){ P.mastered=true; P.streak=0; return '👑 All 68 steps finished!'; }
+    if(P.idx===LADDER.length-1 && !P.mastered && P.streak>=5){ P.mastered=true; P.streak=0; return '👑 You finished the last step!'; }
     if(P.idx===LADDER.length-1 && !P.mastered && P.streak>=2) return `${5-P.streak} more to finish!`;
     if(P.idx<LADDER.length-1 && P.streak>=need){ P.idx++; P.maxIdx=Math.max(P.maxIdx,P.idx); P.streak=0; if(last) P.lvUp=true; return last ? `🎉 Welcome to ${gradeName(gradeOf(P.idx))}!` : '⬆ One step up!'; }
     if(last && P.idx<LADDER.length-1 && P.streak>=2) return `${need-P.streak} more to level up!`;
@@ -2497,7 +2515,7 @@ function saveProgress(){
   const profs=load(STORE.prof,{}), now=Date.now(); let n=0;
   S.players.forEach(P => { if(P.isBot || !P.name) return; n++;
     const pr=profs[P.name] || {games:0,wins:0,losses:0,draws:0,correct:0,evOk:0,evTry:0,best:0,idx:0,first:now, ld:68};
-    pr.idx=P.idx; pr.best=Math.max(pr.best||0,P.maxIdx,P.idx); pr.last=now; pr.wrong=pr.wrong||[];
+    pr.done=[...new Set([...doneOf(pr), ...(P.done||[])])]; pr.idx=P.idx; pr.best=Math.max(pr.best||0,P.maxIdx,P.idx); pr.last=now; pr.wrong=pr.wrong||[];   // 판이 끝나지 않았으므로 판 끝 규칙(nextStart)은 쓰지 않음
     (P.wrongs||[]).filter(w=>!w.saved).forEach(w => { const ex=pr.wrong.find(x=>wKey(x)===wKey(w)); if(ex){ ex.n=(ex.n||1)+1; ex.t=now; } else pr.wrong.push({...w, n:1, t:now}); w.saved=true; });
     profs[P.name]=pr; });
   save(STORE.prof, profs); return n;
@@ -2580,6 +2598,15 @@ function scoreHtml(P){ const g=gameScore(P), b=S.bot||BOTS.rabbit, qs=n=>`questi
     + (g.n?`<div class="smsg">${g.sc===100&&!g.full?'👍 All correct! Play 3 or more questions for a 💯':scoreMsg(g.sc)}</div>`:''); }
 function pstat(P){ const g=gameScore(P), ms=P.log.filter(l=>l.ms!=null);
   return {acc:g.sc, n:g.n, ok:g.ok, avg:ms.length?Math.round(ms.reduce((s,l)=>s+l.ms,0)/ms.length):null}; }
+/* v3.2.0 판이 끝난 뒤 다음 판을 어디서 시작할까. 저장 단계(pr.idx)만 바꾸고 P.idx(이번 판 끝 단계: 기록·통계의 '끝 수준')는 그대로 둔다.
+   오늘의 5분·오답 복습·로봇은 제외. 돌려주는 값: {idx: 다음 시작 단계, why: ''|'down'} */
+function nextStart(P){ const same={idx:P.idx, why:''}; if(P.isBot || S.daily) return same; const g=gameScore(P);
+  if(g.n>=RULE_MIN_Q && g.sc<=DOWN_SCORE) return {idx:Math.max(0, Math.min(P.idx, P.startIdx)-1), why:'down'};
+  return same; }
+const stepPath = (a, b) => `${levelLabel(a)} → ${gradeOf(a)===gradeOf(b) ? `Step ${stepOf(b)+1}` : levelLabel(b)}`;
+function nextMsg(P){ const N=P.next; if(!N || N.idx===P.idx) return ''; const sc=gameScore(P).sc;
+  if(N.why==='down') return P.idx<=P.startIdx ? `Score ${sc} · Next time you start one step easier: ${stepPath(P.idx, N.idx)} 🌱` : `Score ${sc} · Next time you start at an easier step: ${stepPath(P.idx, N.idx)} 🌱`;
+  return ''; }
 function saveRecords(max, draw){
   resumeDone();
   const profs=load(STORE.prof,{}), hist=load(STORE.hist,[]), now=Date.now(), notes={}, dur=S.p0 ? Math.max(0, performance.now()-S.p0) : 0;
@@ -2588,7 +2615,8 @@ function saveRecords(max, draw){
     pr.lv=pr.lv||{}; pr.cat=pr.cat||{}; pr.ev=pr.ev||{}; pr.tl=pr.tl||[]; pr.raw=pr.raw||[]; pr.bestWin=pr.bestWin||{};
     const prevBest=pr.best, oldGames=pr.games, dly=!!S.daily, st=pstat(P);
     if(dly) pr.dailyN=(pr.dailyN||0)+1; else pr.games++; if(dly); else if(P.result==='win') pr.wins++; else if(P.result==='lose') pr.losses=(pr.losses||0)+1; else pr.draws=(pr.draws||0)+1;
-    pr.correct+=P.correct; pr.evOk+=P.evOk; pr.evTry+=P.evTry; pr.idx=P.idx; pr.best=Math.max(pr.best,P.maxIdx,P.idx); pr.last=now;
+    pr.correct+=P.correct; pr.evOk+=P.evOk; pr.evTry+=P.evTry; P.next=nextStart(P);
+    pr.done=[...new Set([...doneOf(pr), ...(P.done||[])])]; pr.idx=P.next.idx; pr.best=Math.max(pr.best,P.maxIdx,P.idx); pr.last=now;
     pr.run=P.run||0; pr.runBest=Math.max(pr.runBest||0, P.runBest||0, P.run||0);   // v1.7.0 연속 정답 기록
     P.log.forEach(l => { addAgg(pr.lv, l.lv, l.r, l.ms); addAgg(pr.cat, l.c, l.r, l.ms); pr.raw.push({t:S.t0, lv:l.lv, c:l.c, r:l.r, ms:l.ms}); });
     P.evlog.forEach(e => { const k=e.ev+(e.sub?':'+e.sub:''), a=pr.ev[k]||(pr.ev[k]={n:0,ok:0}); a.n++; if(e.ok) a.ok++;
@@ -2600,12 +2628,12 @@ function saveRecords(max, draw){
     let winNote='';
     if(P.result==='win'){ const bw=pr.bestWin[S.target];
       if(!bw || dur<bw.ms){ pr.bestWin[S.target]={ms:dur, t:now, mode:S.modeLabel}; winNote = bw ? `<br>🏅 New record! Fastest win to ${S.target} points` : `<br>🏅 First win to ${S.target} points`; } }
-    if(P.mastered && !pr.mastered){ pr.mastered=now; const hall=load(STORE.hall,[]); hall.push({name:P.name, rel:P.rel||'', t:now, games:pr.games, steps:68}); save(STORE.hall, hall);
-      winNote += '<br>👑 All steps finished! You are in the Hall of Fame'; }
+    P.skipG=skippedG(pr); if(P.mastered && !pr.mastered){ pr.mastered=now; const hall=load(STORE.hall,[]); hall.push({name:P.name, rel:P.rel||'', t:now, games:pr.games, steps:68, ...(skippedG(pr)?{skip:skippedG(pr)}:{})}); save(STORE.hall, hall);
+      winNote += `<br>👑 ${P.skipG?'The top level is finished':'All steps finished'}! You are in the Hall of Fame`; }
     pr.tl.push({t:now, from:P.startIdx, to:P.idx, res:P.result, acc:st.acc, n:st.n, ok:st.ok, avg:st.avg, dur, target:S.target, mode:S.modeLabel}); if(pr.tl.length>100) pr.tl.shift();
     P.club=clubUpdate(pr, P, now); profs[P.name]=pr;
     notes[i] = (P.idx>P.startIdx ? `📈 ${levelLabel(P.startIdx)} → ${levelLabel(P.idx)}` : P.idx<P.startIdx ? `${levelLabel(P.startIdx)} → ${levelLabel(P.idx)}` : `Same level: ${levelLabel(P.idx)}`)
-             + (oldGames>0 && P.maxIdx>prevBest ? `<br>🏅 New best level! (${levelLabel(P.maxIdx)})` : '')
+             + (oldGames>0 && P.maxIdx>P.startIdx && P.maxIdx>prevBest ? `<br>🏅 New best level! (${levelLabel(P.maxIdx)})` : '')
              + `<br>⏱ Game ${fmtDur(dur)}${st.avg?` · average ${fmtSec(st.avg)}`:''}` + winNote
              + `<br>Total: ${nGames(pr.games)} · ${pr.wins} won · ${pr.losses||0} lost${pr.wrong.length?` · 📕 ${pr.wrong.length} missed question${pr.wrong.length>1?'s':''}`:''}`;
   });
@@ -2658,7 +2686,7 @@ function showEnd(){
   $('#claps').innerHTML=html;
   // v3.0.0 마주 보기: 결과·승패·박수 안내를 반대편에서도 읽을 수 있게 180도 돌린 카드로 한 번 더
   { const fc=$('#flipCard'), two=faceOn(); fc.style.display=two?'block':'none';
-    fc.innerHTML = two ? `<div class="fw">${draw?"🤝 It's a draw!":'🏆 '+wonTxt(winners.map(sd=>esc(sd.name)))}</div><div class="fs">${ranked.map(sd=>`<b style="color:${sd.color}">${esc(sd.name)}</b> ${sd.score}`).join(' : ')}<br>${draw?'👏 Give each other a big clap!':`👏 ${losers.map(x=>esc(x.P.name)).join(', ')}, please clap for the winner!<br>🙇 ${wins.map(x=>esc(x.P.name)).join(', ')}, please say thank you with a bow!`}</div>` : ''; }
+    fc.innerHTML = two ? `<div class="fw">${draw?"🤝 It's a draw!":'🏆 '+wonTxt(winners.map(sd=>esc(sd.name)))}</div><div class="fs">${ranked.map(sd=>`<b style="color:${sd.color}">${esc(sd.name)}</b> ${sd.score}`).join(' : ')}<br>${draw?'👏 Give each other a big clap!':`👏 ${losers.map(x=>esc(x.P.name)).join(', ')}, please clap for the winner!<br>🙇 ${wins.map(x=>esc(x.P.name)).join(', ')}, please say thank you with a bow!`}${humans.filter(x=>nextMsg(x.P)).map(x=>`<br><span class="nextmsg">${esc(x.P.name)}: ${nextMsg(x.P)}</span>`).join('')}</div>` : ''; }
   $('#gains').innerHTML=humans.map(({P})=>gainHtml(P)).join(''); if(humans.length===1) curClub(humans[0].P.name); CLUB_END=humans.length ? humans[0].P.name : '';
   resetReact(); autoNext(humans.length===1 && !!S.bot);
   let claps=0;
@@ -2671,13 +2699,14 @@ function showEnd(){
     return `<div class="lvbox glass" style="--pc:${S.sides[P.side].color}"><div class="lvn">🎯 ${isMe(P.name)?'Your':esc(P.name)+"'s"} level now</div><div class="lvl">${levelLabel(P.idx)}</div>
       <div class="lvs">${LEVEL_NAMES[P.idx]} · step <b>${n}</b> of ${tot}</div><div class="lvbar"><i style="width:${pct}%"></i></div><div class="lvs">${ch}</div>
       ${scoreHtml(P)}
+      ${nextMsg(P)?`<div class="lvs nextmsg">${nextMsg(P)}</div>`:''}
       ${brainHtml(P)}</div>`; }).join('');
   const masters=humans.filter(x=>x.P.mastered);
   if(masters.length){
-    $('#levels').insertAdjacentHTML('afterbegin', `<div class="lvbox glass" style="--pc:#FFD60A"><div class="lvl">👑 All steps finished!</div>
-      <div class="lvs"><b>${masters.map(x=>esc(x.P.name)).join(', ')}</b> finished all 68 steps, from Little starters to Achievers!<br>Your name is in the Hall of Fame.</div></div>`);
-    later(2800, () => say(`Congratulations ${masters.map(x=>sayName(x.P.name)).filter(Boolean).join(' and ')}! You finished every step.`));
-  } else if(humans.length===1) later(2800, () => say(`You are now at ${spokenLevel(humans[0].P.idx)}.`));
+    $('#levels').insertAdjacentHTML('afterbegin', `<div class="lvbox glass" style="--pc:#FFD60A"><div class="lvl">👑 ${masters.some(x=>x.P.skipG)?'Top level finished!':'All steps finished!'}</div>
+      <div class="lvs"><b>${masters.map(x=>esc(x.P.name)).join(', ')}</b> ${masters.some(x=>x.P.skipG)?'finished Achievers, the top level!':'finished all 68 steps, from Little starters to Achievers!'}<br>Your name is in the Hall of Fame.</div></div>`);
+    later(2800, () => say(`Congratulations ${masters.map(x=>sayName(x.P.name)).filter(Boolean).join(' and ')}! You finished ${masters.some(x=>x.P.skipG)?'the top level':'every step'}.`));
+  } else if(humans.length===1) later(2800, () => say(humans[0].P.next.idx===humans[0].P.idx ? `You are now at ${spokenLevel(humans[0].P.idx)}.` : `Next time you start at ${spokenLevel(humans[0].P.next.idx)}.`));
   const ebr=$('#btnEndReview'), ebs=$('#btnEndSimilar'); ebr.style.display='none'; ebs.style.display='none';
   if(humans.length===1){ const pr=load(STORE.prof,{})[humans[0].P.name]; const nW=pr&&pr.wrong?pr.wrong.length:0;
     if(nW){ ebr.style.display=''; ebr.textContent=`📕 Retry missed questions (${nW})`; ebr.onclick=()=>startReview(humans[0].P.name);
@@ -2716,7 +2745,7 @@ function showRecords(){
     : '<p>최근 경기가 없어요.</p>';
   const hall=load(STORE.hall,[]);
   $('#recHall').innerHTML = `<h3 class="step">👑 명예의 전당 (68단계 완주)</h3><div class="hist glass">${hall.length
-    ? hall.map((h,i)=>`<div class="hrow"><span>${i+1}번째</span><b>${esc(h.name)}</b>${h.rel&&relName(h.rel)!==h.name?`<span class="hmode">${esc(h.rel)}</span>`:''}<span class="hdate">${fmtDate(h.t)} · ${(h.steps||53)<68?`${h.steps||53}단계 완주 (예전 판)`:'68단계 완주'} · ${h.games}판</span></div>`).join('')
+    ? hall.map((h,i)=>`<div class="hrow"><span>${i+1}번째</span><b>${esc(h.name)}</b>${h.rel&&relName(h.rel)!==h.name?`<span class="hmode">${esc(h.rel)}</span>`:''}<span class="hdate">${fmtDate(h.t)} · ${(h.steps||53)<68?`${h.steps||53}단계 완주 (예전 판)`:h.skip?`맨 끝 단계 완주 (아래 ${h.skip}구간은 건너뜀)`:'68단계 완주'} · ${h.games}판</span></div>`).join('')
     : '<p>아직 완주한 사람이 없어요. 첫 주인공이 되어 보세요! (Achievers · Step 5에서 5번 연속 정답)</p>'}</div>`;
   $$('.dbtn').forEach(b => b.onclick = () => showDetail(b.dataset.name));
   openFrom('records');
@@ -2884,7 +2913,7 @@ function startReview(name, similar=false){
   if(similar){ list=[]; shuffle([...src]).slice(0,3).forEach(w => { list.push(w); for(let k=0;k<5;k++){ const s=similarQ(w); s.no=k+1; list.push(s); } }); }
   else list=shuffle([...src]).slice(0,10);
   S.review={name, similar, list, i:0, ok:0, first:0, simOk:0, cleared:[]};
-  S.players=[mkPlayer(name, pr.idx)];
+  S.players=[mkPlayer(name, pr.idx)]; S.players[0].top=S.players[0].top0=doneOf(pr).length; S.players[0].wasMaster=!!pr.mastered; S.players[0].was53=!!pr.mastered53;   // 공유 카드의 두뇌파워
   S.sides=[{name: similar ? '🧩 Missed + similar' : '📕 Missed questions', color:'#FF8A3D', members:[0], score:0, pts:1}];
   S.team=false; S.modeLabel = similar ? '오답 + 비슷한 문제 연습' : '오답 복습'; S.pace=[];
   S.q=[null]; S.qText=['']; S.locked=[false]; S.done=[false]; S.peekUsed=[false]; S.first=null; S.out=[false]; S.late=null;   // v3.1.1: 앞 판을 틀리고 끝내면 복습의 Number Flash 버튼이 눌리지 않던 문제
@@ -3067,7 +3096,8 @@ window.addEventListener('pagehide', sendStay);
 /* v1.7.0: 단계 오름 · 연속 정답 알림, 끝 화면 두뇌나무 */
 const isM = P => !!(P.mastered || P.wasMaster);
 window.addEventListener('resize', () => { try{ if(SETUP && $('#padHint')) $('#padHint').style.display = (SETUP.n>=3 && Math.min(innerWidth, innerHeight)<600) ? '' : 'none'; }catch(e){} });
-function growMsg(P, lv0, m0){ const t0=(P.top==null?lv0:P.top), t1=Math.max(t0, P.idx); P.top=t1;
+const passStep = (P, k) => { if(!P.done) P.done=[]; if(!P.done.includes(k)) P.done.push(k); P.top=P.done.length; };   // k단계를 통과해 위로 올라감
+function growMsg(P, lv0, m0){ const t0=P.top||0; if(P.idx>lv0) passStep(P, lv0); const t1=P.top||0;
   if(t1<=t0 && isM(P)===m0) return '';
   const up=t1-t0; let m = up>0 ? ` 🧠 +${up*5}` : '';
   const a=brainTree(t0,m0), b=brainTree(t1,isM(P)); if(isM(P) && !m0 && !P.was53) m += ' 🧠 +40';
@@ -3132,12 +3162,12 @@ const BADGES=[['s5','🔥','5 streak','5 correct in a row',p=>(p.runBest||0)>=5]
   ['d1','📅','First stamp',"Finish Today's 5 Minutes",p=>stampN(p)>=1],['d7','🗓️','7-day streak','7 stamps in a row',p=>(p.flameBest||0)>=7],['d30','🌟','30-day streak','30 stamps in a row',p=>(p.flameBest||0)>=30],
   ['nf','🔢','Flash eyes','20 Number Flash correct',p=>catOk(p,'숫자 플래시')>=20],['sh','🔷','Shape detective','20 shape questions correct',p=>catOk(p,'다른 모양 찾기','같은 모양 찾기','모양 찾기')>=20],
   ['cp','🌍','World traveler','20 capitals correct',p=>catOk(p,'수도 퀴즈')>=20],['pr','🔍','Prime hunter','20 primes correct',p=>catOk(p,'소수 찾기')>=20],['fin','👑','Summit','Finish all the steps',p=>isMas(p)]];
-// 동물 도감: 구간(13개)을 하나 마칠 때마다 카드 한 장. 최고 단계로 계산하므로 예전 기록도 그대로 인정된다
+// 동물 도감: 구간(13개)을 하나 마칠 때마다 카드 한 장. 실제로 통과한 단계(doneOf)로 계산하고, 예전 기록은 그대로 인정된다
 const ANIMALS=[['🐥','Chick','Chicks can walk on the day they hatch.'],['🐰','Rabbit',"A rabbit's teeth never stop growing."],['🐢','Turtle',"A turtle's shell is part of its skeleton."],['🐝','Honeybee','Bees dance to tell friends where flowers are.'],['🐼','Panda','Pandas eat bamboo for many hours a day.'],
   ['🐬','Dolphin','Dolphins sleep with half of their brain awake.'],['🦉','Owl','Owls cannot roll their eyes, so they turn their heads.'],['🐘','Elephant','Elephants are the biggest animals on land.'],['🐙','Octopus','An octopus has three hearts.'],['🦁','Lion','Lions live in family groups called prides.'],
   ['🦒','Giraffe','Giraffes are the tallest animals on Earth.'],['🦅','Eagle','Eagles can see much farther than people.'],['🐋','Blue whale','The blue whale is the biggest animal ever known.']];
-const hasCard = (g, top, mas) => g<13 ? top>=GRADE_START[g] : !!mas;
-const cardsOf = pr => ANIMALS.map((a,i)=>hasCard(i+1, topIdx(pr), pr.mastered));
+const hasCard = (g, done, mas) => g<13 ? passedG(done, g) : !!mas;
+const cardsOf = pr => ANIMALS.map((a,i)=>hasCard(i+1, doneOf(pr), pr.mastered));
 // 어제보다 나아졌나: 오늘과 '그전에 마지막으로 푼 날'(보통 어제)의 정답률·평균 답 시간 비교. 기존 기록(raw)을 그대로 씀
 // v3.1.1: 건너뛴 문제와 돌발 게임도 셈(한 판 점수와 같은 기준). 다른 사람이 먼저 맞힌 문제와, 구별할 수 없는 예전 late는 뺌
 function dayStat(pr){ const D={}; (pr.raw||[]).forEach(r => { if(r.r==='first' || r.r==='late') return; const k=dKey(r.t), a=D[k]||(D[k]={n:0,ok:0,ms:0,mc:0}); a.n++; if(r.r==='ok') a.ok++; if(r.ms!=null){ a.ms+=r.ms; a.mc++; } }); return D; }
@@ -3156,7 +3186,7 @@ function clubUpdate(pr, P, now){ const k=dKey(now), days=pr.days||(pr.days={}), 
   if(g.sc===100 && g.n>=5) pr.perfect=(pr.perfect||0)+1;
   d.s+=st; pr.stars=(pr.stars||0)+st; got.stars=st; got.total=pr.stars;
   pr.badges=pr.badges||{}; BADGES.forEach(b=>{ if(!pr.badges[b[0]] && b[4](pr)){ pr.badges[b[0]]=now; got.badges.push(b); } });
-  ANIMALS.forEach((a,i)=>{ if(hasCard(i+1,topIdx(pr),pr.mastered) && !hasCard(i+1,P.top0,P.wasMaster)) got.cards.push(a); });
+  ANIMALS.forEach((a,i)=>{ if(hasCard(i+1,doneOf(pr),pr.mastered) && !hasCard(i+1,P.done0||[],P.wasMaster)) got.cards.push(a); });
   got.cmp=compareHtml(pr); return got; }
 function gainHtml(P){ const c=P.club; if(!c) return ''; return `<div class="gain glass"><div class="gs">⭐ +${c.stars} stars${humansN()>1?` · ${esc(P.name)}`:''}</div><div>${c.lines.join('<br>')}</div>`
   + (c.stamp?`<div>📅 Stamp collected! 🔥 ${c.flame} day${c.flame>1?'s':''} in a row</div>`:'') + c.badges.map(b=>`<div>🏅 New badge: ${b[1]} <b>${b[2]}</b></div>`).join('') + c.cards.map(a=>`<div>🃏 New animal card: ${a[0]} <b>${a[1]}</b></div>`).join('')
@@ -3164,7 +3194,7 @@ function gainHtml(P){ const c=P.club; if(!c) return ''; return `<div class="gain
 // 기록 파일을 불러올 때: 도장·별·배지·모자는 두 기록을 합침
 function mergeClub(a, b){ const days={...(b.days||{})}; Object.entries(a.days||{}).forEach(([k,d])=>{ const o=days[k]; days[k]= o ? {g:Math.max(o.g||0,d.g||0), s:Math.max(o.s||0,d.s||0), ...((o.q||0)>(d.q||0)?{q:o.q,ok:o.ok||0}:d.q?{q:d.q,ok:d.ok||0}:{}), c:(o.c||d.c)?1:0} : d; }); if(Object.keys(days).length) a.days=days;
   const hats=[...new Set([...(a.hats||[]),...(b.hats||[])])]; if(hats.length) a.hats=hats; if(a.badges||b.badges) a.badges={...(b.badges||{}),...(a.badges||{})}; a.stars=Math.max(0, Object.values(a.days||{}).reduce((n,d)=>n+(d.s||0),0) - HATS.reduce((n,h)=>n+(typeof h[2]==='number' && hats.includes(h[0]) ? h[2] : 0),0));   // 모은 별 − 산 모자 값 (예전 파일을 다시 불러와도 쓴 별이 돌아오지 않게)
-   a.flameBest=Math.max(a.flameBest||0,b.flameBest||0); a.best=Math.max(a.best||0,b.best||0);
+   a.flameBest=Math.max(a.flameBest||0,b.flameBest||0); a.done=[...new Set([...doneOf(a),...doneOf(b)])]; a.best=Math.max(a.best||0,b.best||0);
   if(b.mastered && !a.mastered) a.mastered=b.mastered; if(b.mastered53 && !a.mastered53) a.mastered53=b.mastered53; if(b.perfect) a.perfect=Math.max(a.perfect||0,b.perfect); return a; }
 // 지금 고른 이름 (오늘의 5분·My Club에서 씀)
 // v3.1.0 첫 실행 한 번: 예전 판의 fng_club은 2인 경기의 첫 사람으로도 바뀌었으므로, 마지막으로 '혼자' 한 사람으로 맞춘다
