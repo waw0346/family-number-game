@@ -26,11 +26,12 @@ const INIT = ({voice, badDecode, suspended}) => `(() => {
     const s = document.querySelector('#panel0 .q .slot'); if (s && s !== L.last) { L.last = s; L.show.push(+s.textContent); } const t = document.querySelector('#panel0 .sub').textContent; if (t !== L.sub[L.sub.length - 1]) L.sub.push(t); }).observe(document.body, {subtree: true, childList: true, characterData: true}));
 })()`;
 
-async function play(url, {name, grade = 1, n = 1, voice = 'none', badDecode, suspended, sound = true, w = 390, h = 844}) {
+async function play(url, {name, grade = 1, n = 1, voice = 'none', badDecode, suspended, sound = true, w = 390, h = 844, stall = 0}) {
   const r = await open(url, {w, h, init: INIT({voice, badDecode, suspended})}), {pg} = r;
   await pg.evaluate(([grade, sound, n]) => { S.opt.sound = sound; const o = startAudio; startAudio = function () { S.players.forEach(P => { P.idx = GRADE_START[grade - 1]; }); return o.apply(this, arguments); }; S.forceEv = 'audio'; if (n > 1) document.querySelector('#btnQuick').onclick = () => { ttsUnlock(); initSetup(n); startGame(); }; }, [grade, sound, n]);
   await pg.click('#btnQuick'); if (!await pg.evaluate(() => ['intro', 'audio-listen'].includes(S.phase))) await pg.waitForFunction(() => S.phase === 'intro', null, {timeout: 8000});
   await pg.waitForFunction(() => S.phase === 'audio-listen', null, {timeout: 9000, polling: 20});
+  if (stall) await pg.evaluate(ms => setTimeout(() => { const t = performance.now(); while (performance.now() - t < ms); }, 1500), stall);   // 휴대폰이 잠깐 멈춘 것처럼
   const bgm = await pg.evaluate(() => !!BGM.bus), over = [];
   while (await pg.evaluate(() => S.phase) === 'audio-listen') { over.push(await pg.evaluate(() => Math.max(document.documentElement.scrollWidth - innerWidth, ...PI().map(p => { const e = document.querySelector(`#panel${p} .sub`); return e.scrollWidth - e.clientWidth; })))); await sleep(200); }
   const seq = await pg.evaluate(() => S.aud.seq);
@@ -58,6 +59,7 @@ const shown = (r, name, note = true) => { ok(!r.l.src.length, `${name}: 녹음 �
     [{name: '초2, 영어 음성 없는 기기', grade: 2}, (r, n) => { heard(r, n); ok(r.seq.length === 5, n + ': 5개'); }],
     [{name: '고등(10개), 영어 음성 있는 기기', grade: 10, voice: 'ok'}, (r, n) => { heard(r, n); ok(r.seq.length === 10, n + ': 10개'); }],
     [{name: '2인, 영어 음성 없는 기기', n: 2}, heard],
+    [{name: '듣는 중 화면이 3.5초 멈춤', grade: 2, stall: 3500}, (r, n) => { ok(same(r.l.src.map(x => x.d), r.seq), n + ': 순서대로'); ok(r.gaps.every(g => g > 1200) && Math.max(...r.gaps) > 2500, n + ': 남은 숫자가 겹쳐 나오지 않음 ' + r.gaps); }],
     [{name: '디코딩 실패 + 영어 음성 있음', badDecode: true, voice: 'ok'}, (r, n) => { ok(!r.l.src.length && same(r.words, r.seq.map(d => WORDS[d])), n + ': 기기 말소리로 ' + r.words); ok(!r.l.sub.includes(NOTE) && !r.l.show.length, n + ': 안내 없음'); }],
     [{name: '디코딩 실패 + 영어 음성 없음', badDecode: true}, shown],
     [{name: '디코딩 실패 + 음성은 있으나 소리가 안 나옴', badDecode: true, voice: 'mute'}, shown],

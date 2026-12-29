@@ -9,24 +9,28 @@ let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else { fail++; if 
 
 /* 규칙을 게임 코드와 따로 다시 적은 것 (게임 함수를 부르지 않음) */
 const NEED = 10;
-function expect({start, streak = 0, done, seq, score, n, daily}) {
+function expect({start, streak = 0, done, seq, score, n, seen, daily, solo, won}) {
   let i = start, s = streak, miss = 0, crown = false; const D = new Set(done);
   for (const c of seq) {
     if (c === 'R') { miss = 0; s++; if (i === TOP) { if (crown) s = 0; else if (s >= NEED) { crown = true; s = 0; } } else if (s >= NEED) { D.add(i); i++; s = 0; } }
     else { s = 0; if (++miss === 2) { if (i > 0) { i--; miss = 0; } } } }
   const end = i; let next = i;
-  if (!daily && n >= 5 && score <= 60) next = Math.max(0, Math.min(end, start) - 1);
-  return {end, next, crown, streak: next === end ? s : 0, done: [...D].sort((a, b) => a - b)};
+  let near = false;
+  if (!daily) { const roomy = end <= start && end < TOP, low = n >= 5 && score <= 60, down = Math.max(0, Math.min(end, start) - 1);
+    if (solo) { if (won && roomy && n >= 5 && score >= 70) next = end + 1; else if (low) next = down; else near = won && roomy && n >= 5; }
+    else if (won) { if (roomy && seen >= 5) next = end + 1; } else if (low) next = down; }
+  if (next === end + 1) D.add(end);
+  return {end, next, crown, near, streak: next === end ? s : 0, done: [...D].sort((a, b) => a - b)};
 }
 module.exports = {expect};
 
 /* 화면 안에서: 정해진 답 순서로 한 판. R 정답 W 틀림 N 건너뜀 X 상대가 먼저 */
 const RUN = o => { const seqs = o.seq, n = seqs.length; Object.assign(S.opt, {flash: false, hunt: false, audio: false, rhythm: false, vanish: false}); S.target = o.target || 1000;
   if (!o.keep) { __reset(); localStorage.removeItem('fnpg_setups'); localStorage.removeItem('fnpg_setup'); localStorage.removeItem('fng_club'); if (o.prof) save(STORE.prof, o.prof); }
-  const r = __play({maxQ: seqs[0].length, ev: () => 'right', setup: () => { if (o.daily) return startDaily(); initSetup(n); if (o.fmt) { SETUP.fmt = o.fmt; SETUP.teams = [...o.teams]; } SETUP.bot = 'turtle'; (o.names || []).forEach((x, i) => { SETUP.cards[i].name = x; }); (o.grade || []).forEach((g, i) => { if (g) Object.assign(SETUP.cards[i], {grade: g, resume: false}); }); startGame(); },
-    plan: k => ({next: seqs.every(s => 'NX'.includes(s[k])) ? 500 : n > 1 && !seqs.some(s => s[k] === 'R') ? 1500 : 1e9, who: seqs.map(s => ({act: s[k] === 'R' ? 'right' : s[k] === 'W' ? 'wrong' : 'none', at: s[k] === 'W' ? 200 : 900}))})});
+  const r = __play({maxQ: seqs[0].length, ev: () => 'right', setup: () => { if (o.daily) return startDaily(); initSetup(n); if (o.fmt) { SETUP.fmt = o.fmt; SETUP.teams = [...o.teams]; } SETUP.bot = 'turtle'; BOTS.turtle.acc = 1; (o.names || []).forEach((x, i) => { SETUP.cards[i].name = x; }); (o.grade || []).forEach((g, i) => { if (g) Object.assign(SETUP.cards[i], {grade: g, resume: false}); }); startGame(); if (o.lose) S.sides[1].score = 900; /* 이겨서 오르는 규칙이 섞이지 않게 진 판으로 */ },
+    plan: k => ({next: seqs.every(s => 'NX'.includes(s[k])) ? 500 : n > 1 && !seqs.some(s => s[k] === 'R') ? 6000 : 1e9, who: seqs.map(s => ({act: s[k] === 'R' ? 'right' : s[k] === 'W' ? 'wrong' : 'none', at: s[k] === 'W' ? 200 : n > 1 ? 6000 : 900}))})});
   const P = load(STORE.prof, {}), hum = S.players.filter(p => !p.isBot);
-  const v = {names: hum.map(p => p.name), start: hum.map(p => p.startIdx), end: hum.map(p => p.idx), idx: hum.map(p => P[p.name].idx), prof: hum.map(p => P[p.name]), sc: __read().map(x => x.sc), msg: [...document.querySelectorAll('#levels .lvbox')].filter(b => /Score/.test(b.textContent)).map(b => (b.querySelector('.nextmsg') || {}).textContent || ''), flip: document.querySelector('#flipCard').textContent, res: hum.map(p => p.result), seq: r.seq, gain: document.querySelector('#gains').textContent, brain: [...document.querySelectorAll('#levels .bp')].map(b => +b.textContent.match(/Brain Power (\d+)/)[1])};
+  const v = {names: hum.map(p => p.name), start: hum.map(p => p.startIdx), end: hum.map(p => p.idx), idx: hum.map(p => P[p.name].idx), prof: hum.map(p => P[p.name]), sc: __read().map(x => x.sc), msg: [...document.querySelectorAll('#gains .gain')].map(b => ((b.querySelector('.nextmsg') || {}).textContent || '').replace(/\u00a0/g, ' ')), flip: document.querySelector('#flipCard').textContent.replace(/\u00a0/g, ' '), res: hum.map(p => p.result), seq: r.seq, gain: document.querySelector('#gains').textContent, brain: [...document.querySelectorAll('#levels .bp')].map(b => +b.textContent.match(/Brain Power (\d+)/)[1])};
   __run(8000); return v; };
 const pr = (idx, o = {}) => ({games: 5, wins: 1, losses: 4, draws: 0, correct: 20, evOk: 0, evTry: 0, best: idx, idx, first: 1, last: 1, ld: 68, ...o});
 const upto = n => [...Array(n)].map((_, i) => i);
@@ -54,12 +58,12 @@ const upto = n => [...Array(n)].map((_, i) => i);
   const T = async (name, o, want, msg = []) => { const v = await run(o); const good = JSON.stringify(v.idx) === JSON.stringify(want) && v.msg.every((m, i) => msg[i] ? msg[i].test(m) : !m); show(name, v, good); ok(good, `${name}: ${JSON.stringify([v.sc, v.start, v.end, v.idx, v.msg])} 기대 ${want}`); return v; };
   await T('구간 4를 고르고 4/10 (40점)', {seq: ['RWRNRWRNNN'], grade: [4]}, [17], [/^Score 40 · Next time you start one step easier: Explore1 · Step 1 → Discover2 · Step 6 🌱$/]);
   await T('60점이면 내려감', {seq: ['RRWRRWRRNN'], prof: {Me: pr(20)}}, [19], [/Score 60/]);
-  await T('61점이면 안 내려감 (11/18)', {seq: ['RRWRRWRRWRRWRRWRNN'], prof: {Me: pr(20)}}, [20]);
+  await T('61점이면 안 내려감 (11/18)', {seq: ['RRWRRWRRWRRWRRWRNN'], lose: true, prof: {Me: pr(20)}}, [20]);
   await T('풀 기회 4문제면 안 내려감', {seq: ['NNNN'], prof: {Me: pr(20)}}, [20]);
   await T('풀 기회 5문제면 내려감', {seq: ['NNNNN'], prof: {Me: pr(20)}}, [19], [/Explore1 · Step 3 → Step 2 🌱/]);
   await T('맨 아래에서는 더 안 내려감', {seq: ['NNNNN'], prof: {Me: pr(0)}}, [0]);
   await T('판 안에서 한 단계 내려간 뒤 60 이하: min(끝, 시작) − 1', {seq: ['WWNNN'], prof: {Me: pr(20)}}, [18], [/Explore1 · Step 2 → Step 1/]);
-  { const v = await run({seq: ['RRWRRWRRWR', 'WNNWNNWNWN'], names: ['Ann', 'Ben'], prof: {Ann: pr(20), Ben: pr(20)}}); show('2인: Ann 70점, Ben 0점', v, true); eq([v.sc, v.idx[0] === v.end[0], v.idx[1] === Math.max(0, Math.min(20, v.end[1]) - 1), !v.msg[0], /easier/.test(v.msg[1]), /Ben: Score 0/.test(v.flip)], [['70', '0'], true, true, true, true, true], '2인 한 사람만 하향, 반대편 카드에도 안내'); }
+  { const v = await run({seq: ['RRWRRWRRWR', 'WNNWNNWNWN'], names: ['Ann', 'Ben'], prof: {Ann: pr(20), Ben: pr(20)}}); show('2인: Ann 70점, Ben 0점', v, true); eq([v.sc, v.idx[0] === v.end[0] + 1, v.idx[1] === Math.max(0, Math.min(20, v.end[1]) - 1), /one step up/.test(v.msg[0]), /easier/.test(v.msg[1]), /Ben: Score 0/.test(v.flip)], [['70', '0'], true, true, true, true, true], '2인: 진 사람만 하향(이긴 사람은 오름), 반대편 카드에도 안내'); }
   await T('오늘의 5분은 안 내려감', {daily: true, seq: ['RWRWRWRWRW'], prof: {Me: pr(20)}}, [20]);
   { const v = await pg.evaluate(() => { __reset(); save(STORE.prof, {Me: {games: 1, wins: 0, losses: 0, draws: 0, correct: 0, evOk: 0, evTry: 0, best: 20, idx: 20, first: 1, last: 1, ld: 68, wrong: [1, 2, 3, 4, 5, 6].map(i => ({text: `${i} × 7`, answer: String(i * 7), choices: [String(i * 7), '1', '2', '3'], lv: 5, c: '곱셈', t: 1, n: 1}))}}); startReview('Me'); for (let i = 0; i < 6; i++) { __run(300); document.querySelector('#btnSkip').click(); } __run(4000); return [document.querySelector('#glory').textContent.match(/Score (\d+)/)[1], load(STORE.prof, {}).Me.idx]; }); eq(v, ['0', 20], '오답 복습 0점은 안 내려감'); }
   { await run({seq: ['NNNNN'], grade: [4]}); const v = await run({keep: true, seq: ['R']}); eq(v.start, [17], '구간을 직접 고른 판 뒤 이어서 하기는 내려간 단계에서'); }
@@ -76,7 +80,7 @@ const upto = n => [...Array(n)].map((_, i) => i);
     eq(await pg.evaluate(() => [doneOf({idx: 3, best: 5, done: [1, 1, -2, 99, 'x', 2.5, 4]}), doneOf({idx: 3, best: 5}), doneOf(undefined)]), [[1, 4], upto(5), []], '망가진 값 거르기'); }
 
   console.log('4. 연속 정답 10개');
-  const R10 = 'R'.repeat(10), S = async (name, o, want) => { const v = await run(o), got = v.idx.map((x, i) => [v.end[i], x, v.prof[i].streak]), good = JSON.stringify(got) === JSON.stringify(want); console.log(`   ${good ? '✓' : '✗'} ${name}: [끝, 다음, 이어질 연속] ${JSON.stringify(got)}`); ok(good, `${name}: ${JSON.stringify(got)} 기대 ${JSON.stringify(want)}`); return v; };
+  const R10 = 'R'.repeat(10), S = async (name, o, want) => { const v = await run({lose: !o.names && !o.daily, ...o}), got = v.idx.map((x, i) => [v.end[i], x, v.prof[i].streak]), good = JSON.stringify(got) === JSON.stringify(want); console.log(`   ${good ? '✓' : '✗'} ${name}: [끝, 다음, 이어질 연속] ${JSON.stringify(got)}`); ok(good, `${name}: ${JSON.stringify(got)} 기대 ${JSON.stringify(want)}`); return v; };
   await S('10연속이면 오르고 연속은 0', {seq: [R10], prof: {Me: pr(20)}}, [[21, 21, 0]]);
   await S('9연속 뒤 틀리면 안 오르고 0', {seq: ['R'.repeat(9) + 'W'], prof: {Me: pr(20)}}, [[20, 20, 0]]);
   await S('9연속은 9로 이어짐', {seq: ['R'.repeat(9)], prof: {Me: pr(20)}}, [[20, 20, 9]]);
@@ -99,7 +103,29 @@ const upto = n => [...Array(n)].map((_, i) => i);
       for (let i = 0; i < 5; i++) { for (let g = 0; g < 200 && !(S.active && S.phase === 'normal' && [...document.querySelectorAll('#panel0 .ch')].some(b => !b.disabled)); g++) __run(50); out.push(document.querySelector('#panel0 .stk b').textContent); onPick(0, S.q[0].answer, null, false); out.push(document.querySelector('#panel0 .fb').textContent.replace(/ 🐢.*/, '')); __run(1700); } showToast = T; finishNow(); const e = document.querySelector('#levels').textContent.match(/Streak \d+\/\d+/)[0]; __run(8000); return {out, n, e}; });
     console.log('   ' + v.out.join(' | ')); eq(v.n, 1, '알림은 하나만'); ok(v.out[0] === 'Streak 5/10' && !/more to/.test(v.out[1]) && /3 more to level up!/.test(v.out[3]) && /2 more/.test(v.out[5]) && /1 more/.test(v.out[7]), '안내 ' + v.out); ok(v.out.some(x => /알림 🔥 10 in a row! \/ ⬆ One step up/.test(x)), '10개 알림 합침'); eq(v.e, 'Streak 0/10', '끝 화면'); }
 
-  console.log(`5. 무작위 ${GAMES}판: 저장 단계 = 따로 계산한 값`); await r.end();
+  console.log('5. 이겨서 오르기');
+  const G = async (name, o, want, res, msg) => { const v = await run(o); const good = JSON.stringify(v.idx) === JSON.stringify(want) && (!res || JSON.stringify(v.res) === JSON.stringify(res)) && v.msg.every((m, i) => msg && msg[i] ? msg[i].test(m) : !m); show(name + ' ' + v.res, v, good); ok(good, `${name}: ${JSON.stringify([v.sc, v.res, v.start, v.end, v.idx, v.msg])} 기대 ${want}`); return v; };
+  const me = (i, o) => ({Me: pr(i, o)}), AB = (a, b) => ({Ann: pr(a), Ben: pr(b)}), two = ['Ann', 'Ben'];
+  // 혼자 하기: 점수가 거북이보다 많으면 이김(거북이가 맞히는 문제는 T)
+  await G('혼자: 이김 + 6/7 (86점) → 오름', {seq: ['RRRWRRR'], prof: me(7), target: 6}, [8], ['win'], [/^🏆 You won with Score 86! Next time you start one step up: Discover1 · Step 2 → Step 3$/]);
+  await G('혼자: 이김 + 70점(7/10) → 오름', {seq: ['RRNRRNRRNR'], prof: me(7), target: 7}, [8], ['win'], [/Score 70!/]);
+  await G('혼자: 이김 + 64점(7/11) → 그대로', {seq: ['RRNRRNRNRNR'], prof: me(7), target: 7}, [7], ['win'], [/^You won! Get 70 or more to move up$/]);
+  await G('혼자: 이김 + 55점(6/11) → 하향', {seq: ['RNRNRNRNRNR'], prof: me(7), target: 6}, [6], ['win'], [/Score 55 · Next time you start one step easier/]);
+  await G('혼자: 짐 → 안 오름', {seq: ['RRRBBBBB'].map(x => x.replace(/B/g, 'T')), prof: me(7), target: 5}, [6], ['lose'], [/easier/]);
+  await G('혼자: 비김 → 안 오름', {seq: ['RRRRRRTTTTTT'], prof: me(7)}, [6], ['draw'], [/Score 50/]);
+  await G('혼자: 이김, 풀 기회 4문제 → 안 오름', {seq: ['RRRR'], prof: me(7), target: 4}, [7], ['win']);
+  await G('혼자: 이김, 5문제에서 Finish → 오름', {seq: ['RRRRR'], prof: me(7)}, [8], ['win'], [/one step up/]);
+  await G('혼자: 연속 10개로 이미 오름 → 더 안 오름', {seq: ['R'.repeat(11)], prof: me(7), target: 11}, [8], ['win']);
+  { const v = await G('혼자: 구간 마지막 Step에서 이김 → 다음 구간, 카드', {seq: ['RRRRRRR'], prof: me(5), target: 7}, [6], ['win'], [/Little starters · Step 6 → Discover1 · Step 1/]); ok(/animal card: 🐥/.test(v.gain) && v.brain[0] === 130 && v.prof[0].streak === 0, '승리로 통과한 구간 보상·연속 0 ' + JSON.stringify([v.gain, v.brain, v.prof[0].streak])); }
+  { const v = await G('맨 끝 단계에서 이김 → 그대로, 완주 아님', {seq: ['RRRRRRR'], prof: me(67), target: 7}, [67], ['win']); eq([!!v.prof[0].mastered, v.prof[0].streak], [false, 7], '완주는 연속 10개로만'); }
+  { const v = await G('2인: 이긴 사람 25점 → 오름·하향 면제, 진 사람 0점 → 하향', {seq: ['RWNRWNNN', 'WWNNWWNN'], names: two, prof: AB(7, 9)}, [8, 6], ['win', 'lose'], [/🏆 You won with Score 25!/, /easier/]); ok(/Ann: 🏆 You won/.test(v.flip) && /Ben: Score 0/.test(v.flip), '반대편 카드 ' + v.flip); }
+  await G('2인: 비김 → 안 오름', {seq: ['RXRXRXRX', 'XRXRXRXR'], names: two, prof: AB(7, 9)}, [7, 9], ['draw', 'draw']);
+  await G('2인: 4문제에서 끝 → 안 오름', {seq: ['RRRR', 'XXXX'], names: two, prof: AB(7, 9)}, [7, 9], ['win', 'lose']);
+  await G('2 대 2: 이긴 팀 모두 오름(한 명은 한 문제도 못 맞힘)', {seq: ['RRRRRR', 'XXXXXX', 'XXXXXX', 'XXXXXX'], names: ['Ann', 'Ben', 'Cho', 'Dan'], fmt: '2v2', teams: [0, 0, 1, 1], prof: {Ann: pr(7), Ben: pr(20), Cho: pr(9), Dan: pr(10)}}, [8, 21, 9, 10], ['win', 'win', 'lose', 'lose'], [/one step up/, /^🏆 You won! Next time/]);
+  { await run({seq: ['RRRRRRR'], prof: me(7), target: 7}); const w = await run({keep: true, seq: ['R']}); eq(w.start, [8], '이어서 하기는 올라간 단계에서'); }
+  await G('오늘의 5분은 이겨서 오르지 않음', {daily: true, seq: ['RRRRRRRWRR'], prof: me(7)}, [7], ['done']);
+
+  console.log(`6. 무작위 ${GAMES}판: 저장 단계 = 따로 계산한 값`); await r.end();
   const W = 4, tot = {games: 0, people: 0, bad: 0, down: 0, up: 0, same: 0, crown: 0, ex: []};
   await Promise.all([...Array(W)].map(async (_, w) => { for (let left = Math.ceil(GAMES / W); left > 0; left -= 50) { const r = await O({init: CLOCK, w: 820, h: 1180}), {pg} = r; await pg.evaluate(DRIVER); await pg.evaluate(() => { window.__strict = true; });
       const list = await pg.evaluate(cnt => { const out = [], rnd = Math.random, one = a => a[Math.floor(rnd() * a.length)];
@@ -112,7 +138,7 @@ const upto = n => [...Array(n)].map((_, i) => i);
               names.forEach((nm, i) => Object.assign(SETUP.cards[i], {name: nm, resume: !pick[i], grade: pick[i] || 1})); startGame(); },
             plan: (k, m) => { const base = 1700 + rnd() * 8000; return {next: rnd() < lazy ? 2500 + rnd() * 5000 : n === 1 && mode !== 'daily' ? 40000 : 16000, who: [...Array(m)].map(() => ({act: act(), at: rnd() < .3 ? base + rnd() * 250 : 1700 + rnd() * 9000}))}; }});
           if (document.querySelector('.screen.active').id !== 'end') { __run(8000); continue; }
-          const now = load(STORE.prof, {}), box = [...document.querySelectorAll('#levels .lvbox')].filter(b => /Score/.test(b.textContent)), scr = __read(), board = [...document.querySelectorAll('#board .brow')].map(b => ({t: b.querySelector('.nm').textContent, pt: parseInt(b.querySelector('.pt').textContent)}));
+          const now = load(STORE.prof, {}), box = [...document.querySelectorAll('#gains .gain')], scr = __read(), board = [...document.querySelectorAll('#board .brow')].map(b => ({t: b.querySelector('.nm').textContent, pt: parseInt(b.querySelector('.pt').textContent)}));
           out.push({mode, names, pick, before: P, after: names.map(nm => now[nm]), start: S.players.filter(p => !p.isBot).map(p => p.startIdx), end: S.players.filter(p => !p.isBot).map(p => p.idx), seq: res.seq, C: res.C, scr, board, sides: S.sides.map(sd => ({score: sd.score, m: sd.members.filter(m => !S.players[m].isBot)})), msg: box.map(b => (b.querySelector('.nextmsg') || {}).textContent || ''), tl: names.map(nm => now[nm].tl.at(-1))}); __run(8000); }
         return out; }, Math.min(50, left)); await r.end();
       for (const g of list) { tot.games++; g.names.forEach((nm, i) => { tot.people++; const b = g.before[nm], done0 = b.done || upto(Math.max(b.best, b.idx)); let mg = 7; while (mg < 13 && done0.includes(START[mg] - 1)) mg++;

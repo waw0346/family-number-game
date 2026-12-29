@@ -393,7 +393,7 @@
   .lvs{font-size:1.1rem; margin:4px 0; line-height:1.5}
   .lvbar{height:16px; border-radius:99px; background:rgba(255,255,255,.15); overflow:hidden; margin:8px 0}
   .lvbar i{display:block; height:100%; background:linear-gradient(90deg,#4DA3FF,#6CFF9A,#FFD60A)}
-  .nextmsg{color:#7CF29A; font-weight:900}
+  .nextmsg{color:#7CF29A; font-weight:900} .gain .nextmsg{font-size:1.2rem; line-height:1.4; margin:4px 0 8px}
   .tog.locked{opacity:.38; filter:grayscale(1); cursor:not-allowed}
   /* v1.6.0: 끝 화면 한 번 누르는 반응 */
   .react{margin:12px auto 6px; padding:12px 10px; text-align:center; max-width:460px}
@@ -652,7 +652,8 @@
     5. 돌발 게임: <b>⚡ 구구단 번개</b>, <b>🔍 숫자 사냥</b>, <b>👂 소리 숫자 기억</b>, <b>🥁 구구단 박자</b>. 놓치면 같은 게임이 다시 나올 때 <b>🔥 역전의 기회</b>가 있어요.<br>
     🔍 <b>숫자 사냥</b>은 맞는 숫자를 <b>모두 눌러 표시</b>하고(다시 누르면 취소) <b>Check</b>를 누르면 한꺼번에 채점해요. 시간이 끝나면 저절로 채점돼요.<br>
     6. <b>10번 연속</b> 맞히면 한 단계 올라가요. 연속 정답(Streak)은 판이 끝나도 다음 판으로 이어져요. 틀리거나 단계가 바뀌면 0부터 다시 세요. 돌발 게임과 오답 복습은 세지 않아요. 2번 연속 틀리면 한 단계 내려가요.<br>
-    🎯 <b>단계 고르기</b>: 메뉴의 '이름 · 단계 선택'에서 Little starters~Analyze1(초1~중1)은 자유롭게 골라요. 한 판 점수가 <b>60점 이하</b>(5문제 이상)이면 다음 판은 한 단계 쉬운 곳에서 시작해요. 오늘의 5분과 오답 복습은 빼요.<br>
+    🏆 <b>이기면 한 단계 위로</b>: 혼자 하기는 친구를 이기고 <b>70점 이상</b>이면, 2명 이상은 <b>이긴 사람(팀)</b>이면 점수와 상관없이 다음 판을 한 단계 위에서 시작해요(5문제 이상 푼 판, 한 판에 한 단계).<br>
+    🎯 <b>단계 고르기</b>: 메뉴의 '이름 · 단계 선택'에서 Little starters~Analyze1(초1~중1)은 자유롭게 골라요. 한 판 점수가 <b>60점 이하</b>(5문제 이상)이면 다음 판은 한 단계 쉬운 곳에서 시작해요(2명 이상에서 이긴 사람은 빼 줘요). 오늘의 5분과 오답 복습은 판 끝에 오르내리지 않아요.<br>
     7. 🌳 <b>두뇌나무와 🧠 두뇌파워</b>: 한 단계마다 두뇌파워 +5, 구간이 오르면 나무가 자라요. 실제로 통과한 단계만 세고, 한 번 얻으면 줄지 않아요. 높은 구간을 골라 시작해도 건너뛴 단계는 세지 않아요.<br>
     8. 게임이 끝나면 <b>이긴 사람은 트로피</b>를 받고, 다른 사람은 큰 <b>박수</b>를 보내요.
   </div>
@@ -789,6 +790,8 @@ const RUN_PRAISE={10:['🔥 10 in a row!','Great job!'], 20:['⭐ 20 in a row!',
 const UP_STREAK=10;        // 연속 정답이 이만큼이면 한 단계 오름(구간 마지막 Step도, 맨 끝 단계의 완주도 같다). 연속은 다음 판으로 이어진다
 const UP_HINT=7;           // 연속 정답이 이만큼부터 'N more to level up!' 안내
 const FREE_GRADE=7;        // 이 구간(Analyze1 = 중1)까지는 처음 온 사람도 자유롭게 고른다. 그 위는 바로 아래 구간을 통과해야 열린다
+const UP_WIN_MIN_SOLO=70;  // 혼자 하기: 로봇을 이기고 점수가 이 이상이면 다음 판은 한 단계 위에서 시작
+const UP_WIN_MIN_VS=0;     // 2인 이상: 이긴 사람(팀)은 점수가 이 이상이면 한 단계 위에서 시작 (0 = 점수와 상관없이)
 const DOWN_SCORE=60;       // 판 점수가 이 점수 이하이면 다음 판은 한 단계 아래에서 시작
 const RULE_MIN_Q=5;        // 풀 기회가 이보다 적은 판에는 판 끝 규칙을 쓰지 않는다
 function runPraise(n){ if(RUN_PRAISE[n]) return RUN_PRAISE[n]; if(n>40 && n%10===0) return [`👑 ${n} in a row!`,'Legendary focus!']; return null; }
@@ -2427,14 +2430,17 @@ function startAudio(){
     const show = d => PI().forEach(p => { const qe=$(`#panel${p} .q`); qe.innerHTML=`<span class="slot">${d}</span>`; const el=qe.firstChild; setTimeout(()=>{ if(S.phase==='audio-listen' && el.isConnected) qe.innerHTML='<span class="ear">👂</span>'; }, 800); });
     PI().forEach(p => { keypad(p,'👂 Listen'); const qe=$(`#panel${p} .q`); qe.style.fontSize='min(22cqh,15cqw)'; qe.innerHTML='<span class="ear">👂</span>'; setSub(p,showD ? 'Watch the numbers 👀' : 'Listen carefully 🔊'); });
     if(!digitSoundOK()) noSnd();
-    seq.forEach((d,i) => later(1300+i*1300, () => { vib(40); pulse();   // v1.8.0: 숫자와 겹치던 '삐' 소리 없앰
+    // v3.2.0: 앞 숫자가 나온 뒤에 다음 숫자를 예약한다. 한꺼번에 예약해 두면 휴대폰이 몇 초 멈췄다 돌아올 때 남은 숫자가 겹쳐 나왔다
+    const step = i => { const d=seq[i]; vib(40); pulse();   // v1.8.0: 숫자와 겹치던 '삐' 소리 없앰
       if(showD) show(d);
-      sayDigit(d, () => { if(S.phase!=='audio-listen' || S.aud.seq!==seq) return; if(!showD){ showD=true; show(d); } noSnd(); }); }));
-    later(1300+len*1300+300, () => {
+      sayDigit(d, () => { if(S.phase!=='audio-listen' || S.aud.seq!==seq) return; if(!showD){ showD=true; show(d); } noSnd(); });
+      later(i+1<len ? 1300 : 1600, i+1<len ? () => step(i+1) : finish); };
+    const finish = () => {
       S.phase='audio';
       PI().forEach(p => { const qe=$(`#panel${p} .q`); qe.style.fontSize=`min(16cqh, ${(78/len).toFixed(1)}cqw)`; qe.innerHTML=slotsHtml(p); setBtns(p,true); setSub(p,'Now tap them in order!'); });
       say('Now, tap the numbers.'); updateScores(); runCountdown(Math.round(6+len*1.5)+(S.opt.slow?4:0)); botAudio();
-    });
+    };
+    later(1300, () => step(0));
   });
 }
 function pickAudio(p,v,btn,fromBot){
@@ -2611,15 +2617,25 @@ function scoreHtml(P){ const g=gameScore(P), b=S.bot||BOTS.rabbit, qs=n=>`questi
     + (g.n?`<div class="smsg">${g.sc===100&&!g.full?'👍 All correct! Play 3 or more questions for a 💯':scoreMsg(g.sc)}</div>`:''); }
 function pstat(P){ const g=gameScore(P), ms=P.log.filter(l=>l.ms!=null);
   return {acc:g.sc, n:g.n, ok:g.ok, avg:ms.length?Math.round(ms.reduce((s,l)=>s+l.ms,0)/ms.length):null}; }
-/* v3.2.0 판이 끝난 뒤 다음 판을 어디서 시작할까. 저장 단계(pr.idx)만 바꾸고 P.idx(이번 판 끝 단계: 기록·통계의 '끝 수준')는 그대로 둔다.
-   오늘의 5분·오답 복습·로봇은 제외. 돌려주는 값: {idx: 다음 시작 단계, why: ''|'down'} */
-function nextStart(P){ const same={idx:P.idx, why:''}; if(P.isBot || S.daily) return same; const g=gameScore(P);
-  if(g.n>=RULE_MIN_Q && g.sc<=DOWN_SCORE) return {idx:Math.max(0, Math.min(P.idx, P.startIdx)-1), why:'down'};
-  return same; }
+/* v3.2.0 판이 끝난 뒤 다음 판을 어디서 시작할까. 저장 단계(pr.idx)만 바꾸고 P.idx(이번 판 끝 단계: 기록·통계의 '끝 수준')는 그대로 둔다. 오늘의 5분·오답 복습·로봇은 제외.
+   ① 이겼고, 이 판에서 아직 오르지 않았으면(P.idx <= P.startIdx) 한 단계 위. 혼자 하기는 점수 70 이상일 때만, 2인 이상은 이긴 사람(팀)이면 모두. 맨 끝 단계에서는 오르지 않는다(완주는 연속 10개로만).
+   ② 점수 60 이하이면 min(끝, 시작) - 1. 2인 이상에서 이긴 사람은 빼 준다.
+   풀 기회 5문제: 혼자 하기와 ②는 점수의 문제 수(n). 2인 이상의 ①은 다른 사람이 먼저 맞힌 문제도 센다(팀에서는 서로 나눠 맞히므로 n이 5보다 작은 것이 보통).
+   돌려주는 값: {idx: 다음 시작 단계, why: ''|'win'|'near'(이겼지만 70점 미만)|'down'} */
+function nextStart(P){ const same={idx:P.idx, why:''}; if(P.isBot || S.daily) return same;
+  const g=gameScore(P), vs=humansN()>=2, won=P.result==='win', canUp=won && P.idx<=P.startIdx && P.idx<LADDER.length-1 && g.n+(vs?g.first:0)>=RULE_MIN_Q;
+  if(canUp && (g.sc||0)>=(vs?UP_WIN_MIN_VS:UP_WIN_MIN_SOLO)) return {idx:P.idx+1, why:'win'};
+  if(g.n>=RULE_MIN_Q && g.sc<=DOWN_SCORE && !(vs && won)) return {idx:Math.max(0, Math.min(P.idx, P.startIdx)-1), why:'down'};
+  return canUp ? {idx:P.idx, why:'near'} : same; }
 const stepPath = (a, b) => `${levelLabel(a)} → ${gradeOf(a)===gradeOf(b) ? `Step ${stepOf(b)+1}` : levelLabel(b)}`;
-function nextMsg(P){ const N=P.next; if(!N || N.idx===P.idx) return ''; const sc=gameScore(P).sc;
-  if(N.why==='down') return P.idx<=P.startIdx ? `Score ${sc} · Next time you start one step easier: ${stepPath(P.idx, N.idx)} 🌱` : `Score ${sc} · Next time you start at an easier step: ${stepPath(P.idx, N.idx)} 🌱`;
-  return ''; }
+function nextMsg(P){ const N=P.next; if(!N) return ''; const sc=gameScore(P).sc;
+  if(N.why==='near') return `You won! Get ${humansN()>1?UP_WIN_MIN_VS:UP_WIN_MIN_SOLO} or more to move up`;
+  if(N.idx===P.idx) return '';
+  if(N.why==='win') return `🏆 You won${sc==null?'':` with Score ${sc}`}! Next time you start one step up: ${stepPath(P.idx, N.idx)}`;
+  return P.idx<=P.startIdx ? `Score ${sc} · Next time you start one step easier: ${stepPath(P.idx, N.idx)} 🌱` : `Score ${sc} · Next time you start at an easier step: ${stepPath(P.idx, N.idx)} 🌱`; }
+const nextShort = P => P.next && P.next.idx!==P.idx ? `${P.next.why==='win'?'⬆':'🌱'} ${stepPath(P.idx, P.next.idx)}` : nextMsg(P);   // 3~4명일 때 반대편 카드에는 짧게
+const nbStep = t => t.replace(/Step (\d)/g,'Step&nbsp;$1');
+const nextHtml = P => nbStep(nextMsg(P));   // 'Step'와 숫자가 두 줄로 갈라지지 않게
 function saveRecords(max, draw){
   resumeDone();
   const profs=load(STORE.prof,{}), hist=load(STORE.hist,[]), now=Date.now(), notes={}, dur=S.p0 ? Math.max(0, performance.now()-S.p0) : 0;
@@ -2628,8 +2644,9 @@ function saveRecords(max, draw){
     pr.lv=pr.lv||{}; pr.cat=pr.cat||{}; pr.ev=pr.ev||{}; pr.tl=pr.tl||[]; pr.raw=pr.raw||[]; pr.bestWin=pr.bestWin||{};
     const prevBest=pr.best, oldGames=pr.games, dly=!!S.daily, st=pstat(P);
     if(dly) pr.dailyN=(pr.dailyN||0)+1; else pr.games++; if(dly); else if(P.result==='win') pr.wins++; else if(P.result==='lose') pr.losses=(pr.losses||0)+1; else pr.draws=(pr.draws||0)+1;
-    pr.correct+=P.correct; pr.evOk+=P.evOk; pr.evTry+=P.evTry; P.next=nextStart(P);
-    pr.done=[...new Set([...doneOf(pr), ...(P.done||[])])]; pr.idx=P.next.idx; pr.streak=P.next.idx===P.idx ? P.streak : 0; pr.best=Math.max(pr.best,P.maxIdx,P.idx); pr.last=now;
+    pr.correct+=P.correct; pr.evOk+=P.evOk; pr.evTry+=P.evTry; P.next=nextStart(P); if(P.next.why==='win') passStep(P, P.idx);   // 승리로 오른 단계도 '통과'
+    const reach=Math.max(P.maxIdx, P.next.idx);
+    pr.done=[...new Set([...doneOf(pr), ...(P.done||[])])]; pr.idx=P.next.idx; pr.streak=P.next.idx===P.idx ? P.streak : 0; pr.best=Math.max(pr.best,reach); pr.last=now;
     pr.run=P.run||0; pr.runBest=Math.max(pr.runBest||0, P.runBest||0, P.run||0);   // v1.7.0 연속 정답 기록
     P.log.forEach(l => { addAgg(pr.lv, l.lv, l.r, l.ms); addAgg(pr.cat, l.c, l.r, l.ms); pr.raw.push({t:S.t0, lv:l.lv, c:l.c, r:l.r, ms:l.ms}); });
     P.evlog.forEach(e => { const k=e.ev+(e.sub?':'+e.sub:''), a=pr.ev[k]||(pr.ev[k]={n:0,ok:0}); a.n++; if(e.ok) a.ok++;
@@ -2646,7 +2663,7 @@ function saveRecords(max, draw){
     pr.tl.push({t:now, from:P.startIdx, to:P.idx, res:P.result, acc:st.acc, n:st.n, ok:st.ok, avg:st.avg, dur, target:S.target, mode:S.modeLabel}); if(pr.tl.length>100) pr.tl.shift();
     P.club=clubUpdate(pr, P, now); profs[P.name]=pr;
     notes[i] = (P.idx>P.startIdx ? `📈 ${levelLabel(P.startIdx)} → ${levelLabel(P.idx)}` : P.idx<P.startIdx ? `${levelLabel(P.startIdx)} → ${levelLabel(P.idx)}` : `Same level: ${levelLabel(P.idx)}`)
-             + (oldGames>0 && P.maxIdx>P.startIdx && P.maxIdx>prevBest ? `<br>🏅 New best level! (${levelLabel(P.maxIdx)})` : '')
+             + (oldGames>0 && reach>P.startIdx && reach>prevBest ? `<br>🏅 New best level! (${levelLabel(reach)})` : '')
              + `<br>⏱ Game ${fmtDur(dur)}${st.avg?` · average ${fmtSec(st.avg)}`:''}` + winNote
              + `<br>Total: ${nGames(pr.games)} · ${pr.wins} won · ${pr.losses||0} lost${pr.wrong.length?` · 📕 ${pr.wrong.length} missed question${pr.wrong.length>1?'s':''}`:''}`;
   });
@@ -2699,7 +2716,7 @@ function showEnd(){
   $('#claps').innerHTML=html;
   // v3.0.0 마주 보기: 결과·승패·박수 안내를 반대편에서도 읽을 수 있게 180도 돌린 카드로 한 번 더
   { const fc=$('#flipCard'), two=faceOn(); fc.style.display=two?'block':'none';
-    fc.innerHTML = two ? `<div class="fw">${draw?"🤝 It's a draw!":'🏆 '+wonTxt(winners.map(sd=>esc(sd.name)))}</div><div class="fs">${ranked.map(sd=>`<b style="color:${sd.color}">${esc(sd.name)}</b> ${sd.score}`).join(' : ')}<br>${draw?'👏 Give each other a big clap!':`👏 ${losers.map(x=>esc(x.P.name)).join(', ')}, please clap for the winner!<br>🙇 ${wins.map(x=>esc(x.P.name)).join(', ')}, please say thank you with a bow!`}${humans.filter(x=>nextMsg(x.P)).map(x=>`<br><span class="nextmsg">${esc(x.P.name)}: ${nextMsg(x.P)}</span>`).join('')}</div>` : ''; }
+    fc.innerHTML = two ? `<div class="fw">${draw?"🤝 It's a draw!":'🏆 '+wonTxt(winners.map(sd=>esc(sd.name)))}</div><div class="fs">${ranked.map(sd=>`<b style="color:${sd.color}">${esc(sd.name)}</b> ${sd.score}`).join(' : ')}<br>${draw?'👏 Give each other a big clap!':`👏 ${losers.map(x=>esc(x.P.name)).join(', ')}, please clap for the winner!<br>🙇 ${wins.map(x=>esc(x.P.name)).join(', ')}, please say thank you with a bow!`}${humans.some(x=>nextMsg(x.P)) && humans.length>2 ? '<br><span class="nextmsg">Next time you start at:</span>' : ''}${humans.filter(x=>nextMsg(x.P)).map(x=>`<br><span class="nextmsg">${esc(x.P.name)}: ${humans.length>2?nbStep(nextShort(x.P)):nextHtml(x.P)}</span>`).join('')}</div>` : ''; }
   $('#gains').innerHTML=humans.map(({P})=>gainHtml(P)).join(''); if(humans.length===1) curClub(humans[0].P.name); CLUB_END=humans.length ? humans[0].P.name : '';
   resetReact(); autoNext(humans.length===1 && !!S.bot);
   let claps=0;
@@ -2712,8 +2729,7 @@ function showEnd(){
     return `<div class="lvbox glass" style="--pc:${S.sides[P.side].color}"><div class="lvn">🎯 ${isMe(P.name)?'Your':esc(P.name)+"'s"} level now</div><div class="lvl">${levelLabel(P.idx)}</div>
       <div class="lvs">${LEVEL_NAMES[P.idx]} · step <b>${n}</b> of ${tot}</div><div class="lvbar"><i style="width:${pct}%"></i></div><div class="lvs">${ch}</div>
       ${scoreHtml(P)}
-      ${streakHidden(P)?'':(k=>`<div class="lvs">🔥 Streak <b>${k}/${UP_STREAK}</b> <small>(${k?'it keeps going in your next game':`${UP_STREAK} correct in a row = one step up`})</small></div>`)(P.next.idx===P.idx?P.streak:0)}
-      ${nextMsg(P)?`<div class="lvs nextmsg">${nextMsg(P)}</div>`:''}
+      ${streakHidden(P)?'':(k=>`<div class="lvs">🔥 Streak <b>${k}/${UP_STREAK}</b> <small>(${k?'it goes on in your next game':`${UP_STREAK} in a row = one step up`})</small></div>`)(P.next.idx===P.idx?P.streak:0)}
       ${brainHtml(P)}</div>`; }).join('');
   const masters=humans.filter(x=>x.P.mastered);
   if(masters.length){
@@ -3203,7 +3219,7 @@ function clubUpdate(pr, P, now){ const k=dKey(now), days=pr.days||(pr.days={}), 
   pr.badges=pr.badges||{}; BADGES.forEach(b=>{ if(!pr.badges[b[0]] && b[4](pr)){ pr.badges[b[0]]=now; got.badges.push(b); } });
   ANIMALS.forEach((a,i)=>{ if(hasCard(i+1,doneOf(pr),pr.mastered) && !hasCard(i+1,P.done0||[],P.wasMaster)) got.cards.push(a); });
   got.cmp=compareHtml(pr); return got; }
-function gainHtml(P){ const c=P.club; if(!c) return ''; return `<div class="gain glass"><div class="gs">⭐ +${c.stars} stars${humansN()>1?` · ${esc(P.name)}`:''}</div><div>${c.lines.join('<br>')}</div>`
+function gainHtml(P){ const c=P.club; if(!c) return ''; return `<div class="gain glass"><div class="gs">⭐ +${c.stars} stars${humansN()>1?` · ${esc(P.name)}`:''}</div>${nextMsg(P)?`<div class="nextmsg">${nextHtml(P)}</div>`:''}<div>${c.lines.join('<br>')}</div>`
   + (c.stamp?`<div>📅 Stamp collected! 🔥 ${c.flame} day${c.flame>1?'s':''} in a row</div>`:'') + c.badges.map(b=>`<div>🏅 New badge: ${b[1]} <b>${b[2]}</b></div>`).join('') + c.cards.map(a=>`<div>🃏 New animal card: ${a[0]} <b>${a[1]}</b></div>`).join('')
   + (c.cmp?`<div style="margin-top:6px"><b>Better than yesterday?</b>${c.cmp}</div>`:'') + '</div>'; }
 // 기록 파일을 불러올 때: 도장·별·배지·모자는 두 기록을 합침
