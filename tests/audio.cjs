@@ -1,5 +1,6 @@
 // 숫자 소리 시험(소리 숫자 기억): 녹음 숫자가 실제로 재생되는지, 순서·간격·크기, 소리를 못 낼 때 화면 숫자로 넘어가는지.
-// 사용: node tests/audio.cjs [게임 폴더]   (예전 판 폴더를 주면 고치기 전 상태를 볼 수 있음. 소리가 전혀 없으면 '재생 0번'으로 나옴)
+// 사용: node tests/audio.cjs [게임 폴더] [digits|countdown]   (둘째 값을 주면 그 부분만: 숫자 기억 / 3·2·1)
+//    (예전 판 폴더를 주면 고치기 전 상태를 볼 수 있음. 소리가 전혀 없으면 '재생 0번'으로 나옴)
 const path = require('path');
 const {serve, open, sleep} = require('./lib.cjs');
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..'));
@@ -38,8 +39,8 @@ async function play(url, {name, grade = 1, n = 1, voice = 'none', badDecode, sus
   for (const d of seq) { for (let p = 0; p < n; p++) await pg.evaluate(([p, d]) => onPick(p, String(d), [...document.querySelectorAll(`#panel${p} .ch`)].find(b => b.dataset.v === String(d)), false), [p, d]); await sleep(60); }
   await sleep(300);
   const l = await pg.evaluate(() => ({src: __l.src, speak: __l.speak, show: __l.show, sub: __l.sub, peak: __l.peak, won: S.done[0] && S.players[0].evOk, next: S.phase}));
-  // 돌발이 끝난 뒤 다음 문제로 넘어가는 것까지 = 1판 끝
-  await pg.waitForFunction(() => S.phase === 'normal', null, {timeout: 9000}).catch(() => ok(false, name + ': 다음 문제로 넘어가지 않음'));
+  // 돌발이 끝난 뒤 다음 문제로 넘어가는 것까지 = 1판 끝 (로봇이 최대 8초 뒤에 끝내고 2.2초 쉬므로 넉넉히)
+  await pg.waitForFunction(() => S.phase === 'normal', null, {timeout: 15000}).catch(() => ok(false, name + ': 다음 문제로 넘어가지 않음'));
   const sess = await pg.evaluate(() => __l.sess.join()); ok(sess === (sound ? 'auto,playback,auto' : 'auto'), `${name}: 아이폰 무음 스위치 대비 ${sess}`);
   const errors = r.log.errors, forms = r.log.forms; await r.br.close();
   ok(l.won === 1, `${name}: 맞힌 것으로 기록`); ok(!errors.length, `${name}: 오류 ${errors}`); ok(!forms, `${name}: 통계 전송`); ok(Math.max(...over) <= 1, `${name}: 글자 넘침 ${Math.max(...over)}px`); ok(!bgm, `${name}: 듣는 동안 배경음악이 멈춰 있어야 함`);
@@ -54,7 +55,7 @@ const heard = (r, name) => { ok(same(r.l.src.map(x => x.d), r.seq), `${name}: �
 const shown = (r, name, note = true) => { ok(!r.l.src.length, `${name}: 녹음 재생 없음`); ok(same(r.l.show, r.seq), `${name}: 화면 숫자 ${r.l.show} / ${r.seq}`); ok(r.l.sub.includes(NOTE) === note, `${name}: 안내 ${r.l.sub}`); };
 
 (async () => {
-  const sv = await serve(ROOT), T = [
+  const PART = process.argv[3] || '', sv = await serve(ROOT), T = PART === 'countdown' ? [] : [
     [{name: '초1, 영어 음성 없는 기기', grade: 1}, (r, n) => { heard(r, n); ok(r.seq.length === 4 && !r.l.show.length, n + ': 4개, 숫자 안 보임'); }],
     [{name: '초2, 영어 음성 없는 기기', grade: 2}, (r, n) => { heard(r, n); ok(r.seq.length === 5, n + ': 5개'); }],
     [{name: '고등(10개), 영어 음성 있는 기기', grade: 10, voice: 'ok'}, (r, n) => { heard(r, n); ok(r.seq.length === 10, n + ': 10개'); }],
@@ -67,6 +68,21 @@ const shown = (r, name, note = true) => { ok(!r.l.src.length, `${name}: 녹음 �
     [{name: '디코딩 실패 + 영어 음성 없음, 2인 작은 휴대폰', badDecode: true, n: 2, w: 320, h: 568}, shown],
     [{name: '소리 설정 끔', sound: false, voice: 'ok'}, (r, n) => { shown(r, n, false); ok(!r.l.speak.length || r.l.speak.every(x => !x.text.trim()), n + ': 말소리 없음'); }]];
   let i = 0; await Promise.all([0, 1].map(async () => { while (i < T.length) { const [o, chk] = T[i++]; try { chk(await play(sv.url, o), o.name); } catch (e) { ok(false, o.name + ': ' + e.message.split('\n')[0]); } } }));
+
+  // v3.2.0: 끝나기 전 3·2·1(구구단 번개를 풀지 않고 시간 끝까지)과 구구단 박자의 3·2·1. 녹음 → 기기 말소리 → 화면의 큰 숫자
+  const three = async (ev, o) => { const nm = `${ev === 'rhythm' ? '박자 3·2·1' : '끝나기 전 3·2·1'}, ${o.name}`, r = await open(sv.url, {w: o.w || 390, h: o.h || 844, init: INIT(o)}), {pg} = r;
+    await pg.evaluate(([ev, sound, n]) => { S.opt.sound = sound; S.forceEv = ev; window.__big = []; const f = bigCount; bigCount = (t, h) => { f(t, h); const c = document.querySelector('#count'), g = getComputedStyle(c); __big.push([+c.textContent, performance.now(), g.display !== 'none' && c.classList.contains('go')]); };
+      const e = eventTimeout; eventTimeout = () => { window.__timeout = 1; e(); }; if (n > 1) document.querySelector('#btnQuick').onclick = () => { ttsUnlock(); initSetup(n); startGame(); }; }, [ev, o.sound !== false, o.n || 1]);
+    await pg.click('#btnQuick');
+    if (o.stall) { await pg.waitForFunction(() => __big.some(b => b[0] === 3), null, {timeout: 25000, polling: 20}); await pg.evaluate(ms => { const t = performance.now(); while (performance.now() - t < ms); }, o.stall); }
+    await pg.waitForFunction(ev === 'rhythm' ? () => S.phase === 'rhythm' : () => window.__timeout, null, {timeout: 25000}); await sleep(900);
+    const l = await pg.evaluate(() => ({src: __l.src, speak: __l.speak.map(x => x.text), big: __big.filter(b => b[0] <= 3), forms: 0})), errs = r.log.errors, forms = r.log.forms; await r.br.close();
+    const rec = l.src.map(x => x.d).join(''), words = l.speak.filter(x => WORDS.includes(x)).join(' '), late = l.src.map(x => Math.min(...l.big.filter(b => b[0] === x.d).map(b => Math.abs(b[1] - x.t))));
+    console.log(`· ${nm}: 녹음 ${rec || '없음'} | 기기 말소리 ${words || '없음'} | 화면 ${l.big.map(b => b[0]).join('')} | 숫자와 소리 차이 ${late.map(Math.round).join(', ') || '-'}ms`);
+    ok(l.big.map(b => b[0]).join('') === '321' && l.big.every(b => b[2]), nm + ': 화면의 큰 숫자 ' + JSON.stringify(l.big)); ok(rec === (o.sound !== false && !o.badDecode && !o.suspended ? '321' : ''), nm + ': 녹음 ' + rec); ok(words === (o.badDecode && o.voice === 'ok' && o.sound !== false ? 'three two one' : ''), nm + ': 기기 말소리 ' + words);
+    ok(late.every(x => x < 60), nm + ': 숫자와 소리가 함께 ' + late); ok(!errs.length && !forms, nm + ': 오류·통계 ' + errs + forms); };
+  const V = [{name: '영어 음성 없는 기기', voice: 'none'}, {name: '녹음 실패, 기기 음성 있음', badDecode: true, voice: 'ok'}, {name: '녹음·음성 모두 안 됨, 2인', badDecode: true, voice: 'none', n: 2}, {name: '소리 장치 꺼짐', suspended: true, voice: 'none'}, {name: '소리 설정 끔', voice: 'ok', sound: false}], J = (PART === 'digits' ? [] : ['flash', 'rhythm']).flatMap(e => V.map(o => [e, o])); let j = 0;
+  await Promise.all([0, 1].map(async () => { while (j < J.length) { const [e, o] = J[j++]; try { await three(e, o); } catch (x) { ok(false, `${e} ${o.name}: ${x.message.split('\n')[0]}`); } } }));
 
   // 설정의 소리 시험: one, two, three
   const r = await open(sv.url, {init: INIT({voice: 'none'})}); await r.pg.evaluate(() => { document.querySelector('#btnSoundTest').click(); }); await r.pg.mouse.click(5, 5); await sleep(4200);

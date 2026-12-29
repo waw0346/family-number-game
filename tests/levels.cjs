@@ -125,7 +125,18 @@ const upto = n => [...Array(n)].map((_, i) => i);
   { await run({seq: ['RRRRRRR'], prof: me(7), target: 7}); const w = await run({keep: true, seq: ['R']}); eq(w.start, [8], '이어서 하기는 올라간 단계에서'); }
   await G('오늘의 5분은 이겨서 오르지 않음', {daily: true, seq: ['RRRRRRRWRR'], prof: me(7)}, [7], ['done']);
 
-  console.log(`6. 무작위 ${GAMES}판: 저장 단계 = 따로 계산한 값`); await r.end();
+  console.log('6. 2차 검산에서 찾아 고친 것');
+  { const v = await pg.evaluate(async P => { const out = {}, tidy = () => { __reset(); localStorage.removeItem('fnpg_hall'); S.phase = 'idle'; }, one = () => { initSetup(1); Object.assign(SETUP.cards[0], {name: 'Me', resume: true}); startGame(); __run(4000); };
+      tidy(); save(STORE.hall, []); showRecords(); const scr = document.querySelector('.screen.active').textContent; out.rec = scr.includes('$' + '{'); out.txt = /Step 5에서 10번 연속 정답/.test(scr);
+      // 완주한 뒤 끝내지 않고 Save만 눌러도 완주가 남고, 판을 끝내도 두 번 적히지 않음
+      tidy(); save(STORE.hall, []); save(STORE.prof, {Me: {...P, idx: 67, best: 67, streak: 9}}); one(); adapt(0, true); saveProgress(); saveProgress(); out.save = [!!load(STORE.prof, {}).Me.mastered, load(STORE.hall, []).length]; S.players[0].log = [{lv: 67, c: '덧셈', r: 'ok', ms: 900}]; finishNow(); __run(3000); out.hall = load(STORE.hall, []).length; out.note = /Hall of Fame/.test(document.querySelector('#end').textContent); __run(4000);
+      // 칭찬 연속 10개인데 단계 연속은 3개: '10 in a row!'라고 하지 않음
+      const toast = (run, streak) => { tidy(); save(STORE.prof, {Me: {...P, idx: 7, best: 7, run, streak}}); one(); adapt(0, true); runUp(0); const t = document.querySelector('#runToast').textContent; __run(3000); return t; }; out.t1 = toast(9, 2); out.t2 = toast(9, 9);
+      // 이상한 단계 값이 든 기록 파일
+      tidy(); const f = new File([JSON.stringify({profiles: Object.fromEntries([['A', 99], ['B', -3], ['C', 5.5]].map(([n, idx]) => [n, {...P, idx, best: undefined}]))})], 'r.json'), FR = FileReader; window.FileReader = class { readAsText() { this.result = window.__txt; this.onload(); } }; window.__txt = await f.text(); const dt = new DataTransfer(); dt.items.add(f); const i = document.querySelector('#importFile'); i.files = dt.files; i.dispatchEvent(new Event('change')); window.FileReader = FR; const q = load(STORE.prof, {}); out.imp = ['A', 'B', 'C'].map(n => [q[n].idx, q[n].best]); return out; }, pr(5));
+    ok(!v.rec && v.txt, '명예의 전당 안내 글자'); eq([...v.save, v.hall, v.note], [true, 1, 1, true], '완주 저장'); ok(/^🔥 10 without a miss!/.test(v.t1), '단계와 다른 연속 칭찬 ' + v.t1); ok(/^🔥 10 in a row!.*One step up/.test(v.t2), '오름 칭찬 ' + v.t2); eq(v.imp.map(x => x[0]), [67, 0, 6], '이상한 단계 값 불러오기'); ok(v.imp.every(x => Number.isInteger(x[1])), '최고 단계 값 ' + JSON.stringify(v.imp)); console.log('   ' + JSON.stringify(v)); }
+
+  console.log(`7. 무작위 ${GAMES}판: 저장 단계 = 따로 계산한 값`); await r.end();
   const W = 4, tot = {games: 0, people: 0, bad: 0, down: 0, up: 0, same: 0, crown: 0, ex: []};
   await Promise.all([...Array(W)].map(async (_, w) => { for (let left = Math.ceil(GAMES / W); left > 0; left -= 50) { const r = await O({init: CLOCK, w: 820, h: 1180}), {pg} = r; await pg.evaluate(DRIVER); await pg.evaluate(() => { window.__strict = true; });
       const list = await pg.evaluate(cnt => { const out = [], rnd = Math.random, one = a => a[Math.floor(rnd() * a.length)];
