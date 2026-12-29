@@ -23,9 +23,9 @@ exports.DRIVER = () => {
   window.__play = ({setup, plan, ev, maxQ = 1e9, quitAt = 1e9, quitIn = 0}) => {
     S.phase = 'idle'; setup(); const H = S.players.map((P, i) => i).filter(i => !S.players[i].isBot), bot = S.players.findIndex(P => P.isBot), solo = H.length === 1;
     const C = H.map(() => ({ok: 0, wrong: 0, skip: 0, bot: 0, first: 0, evN: 0, evOk: 0}));
-    const seq = H.map(() => ''); let cur = null, k = 0, evk = null, guard = 0; const t0 = __now();
+    const seq = H.map(() => ''), evs = []; let cur = null, k = 0, evk = null, guard = 0; const t0 = __now();
     const settle = why => { H.forEach((p, i) => { const s = cur.st[i]; if (s) C[i][s]++; else if (why === 'quit') return; else C[i][why]++; }); cur = null; };
-    const evSettle = quit => { if (!evk) return; H.forEach((p, i) => { const e = evk.st[i]; if (e == null) { if (!quit) C[i].evN++; else if (evk.type === 'rhythm' && evk.missed[i]) C[i].evN++; } else { C[i].evN++; if (e) C[i].evOk++; } }); evk = null; };
+    const evSettle = quit => { if (!evk) return; H.forEach((p, i) => { const e = evk.st[i]; if (e == null) { if (!quit) C[i].evN++; else if (evk.type === 'rhythm' && evk.missed[i]) C[i].evN++; } else { C[i].evN++; if (e) C[i].evOk++; } }); evs.push({type: evk.type, ok: evk.st.map(e => e === true)}); evk = null; };   /* evs: 돌발마다 사람별 성공(quit 때 채점 전은 false) */
     while (S.phase !== 'end' && guard++ < 60000) {
       const el = document.querySelector('#btnSkip');
       if (S.phase === 'normal') {
@@ -57,7 +57,7 @@ exports.DRIVER = () => {
     if (S.phase !== 'end') { if (evk) evk.st = evk.st.map(s => typeof s === 'string' ? null : s);   /* 표시만 하고 채점 전 */
       if (cur) { if (cur.closed) settle(cur.closed); else settle('quit'); } evSettle(!S.evEnded); /* 시간이 끝난 바로 그 순간이면 끝난 돌발로 셈 */ finishNow(); }
     else { if (cur) settle(cur.closed || 'skip'); evSettle(false); }
-    __run(1200); return {C, k, seq};
+    __run(1200); return {C, k, seq, evs};
   };
   window.__read = () => { const boxes = [...document.querySelectorAll('#levels .lvbox')].filter(b => /Score/.test(b.textContent)), num = (r, t) => { const m = t.match(r); return m ? +m[1] : 0; };
     return boxes.map(b => { const t = b.textContent.replace(/\s+/g, ' '), s = (t.match(/Score (\d+|-)/) || [])[1], m = t.match(/\((\d+) of (\d+) correct/), q = t.match(/Questions (\d+)\/(\d+)/), e = t.match(/Surprise events (\d+)\/(\d+)/);

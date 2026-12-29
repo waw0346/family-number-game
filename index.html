@@ -650,7 +650,7 @@
     2. <b>팀 경기</b>에서는 팀원 누구나 점수를 낼 수 있어요. 사람이 적은 팀은 한 번에 더 많은 점수를 얻어요(1 대 3이면 3점).<br>
     3. 계산 문제는 몇 초 뒤 <b>사라져요</b>. 기억하세요! (👀 한 번 더 보기)<br>
     4. <b>다섯 가지 퀴즈</b>가 섞여 나와요: 🔢 Number Flash(1초 보고 숫자 입력), 🔷 Odd Shape Out(다른 모양 찾기), 🌍 Capital Quiz(수도), 🔍 Prime Finder(소수), 🧩 Shape Match(같은 모양).<br>
-    5. 돌발 게임: <b>⚡ 구구단 번개</b>, <b>🔍 숫자 사냥</b>, <b>👂 소리 숫자 기억</b>, <b>🥁 구구단 박자</b>. 놓치면 같은 게임이 다시 나올 때 <b>🔥 역전의 기회</b>가 있어요.<br>
+    5. 돌발 게임: <b>⚡ 구구단 번개</b>, <b>🔍 숫자 사냥</b>, <b>👂 소리 숫자 기억</b>, <b>🥁 구구단 박자</b>. 놓치면 다음 돌발 때 같은 게임에 <b>🔁 한 번 더 도전</b>해요(점수는 똑같아요).<br>
     🔍 <b>숫자 사냥</b>은 맞는 숫자를 <b>모두 눌러 표시</b>하고(다시 누르면 취소) <b>Check</b>를 누르면 한꺼번에 채점해요. 시간이 끝나면 저절로 채점돼요.<br>
     6. <b>10번 연속</b> 맞히면 한 단계 올라가요. 연속 정답(Streak)은 판이 끝나도 다음 판으로 이어져요. 틀리거나 단계가 바뀌면 0부터 다시 세요. 돌발 게임과 오답 복습은 세지 않아요. 2번 연속 틀리면 한 단계 내려가요.<br>
     🏆 <b>이기면 한 단계 위로</b>: 혼자 하기는 친구를 이기고 <b>70점 이상</b>이면, 2명 이상은 <b>이긴 사람(팀)</b>이면 점수와 상관없이 다음 판을 한 단계 위에서 시작해요(5문제 이상 푼 판, 한 판에 한 단계).<br>
@@ -2162,10 +2162,8 @@ function ballTo(si){ const b=$('#ball'); if(!b) return;
     tone(1200,.06,'square',.2); setTimeout(()=>tone(900,.06,'square',.15), 280);
     setTimeout(()=>{ b.style.transform='translate(-50%,-50%)'; }, 750); return; } b.style.left = si===0 ? '88%' : '12%'; b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit'); setTimeout(()=>b.style.left='50%', 900); }
 function award(p){ const sd=sideOf(p); sd.score+=sd.pts; return sd.pts; }
+// 돌발 퀴즈 점수: 맞힌 편에 그 편의 기본 점수(sd.pts)를 한 번만. v3.2.0(원장님 지시): 상대 점수를 보고 뛰어오르던 '역전의 기회' 점프를 없앰. 상대 점수는 여기서 보지 않는다
 function evAward(p){ const P=S.players[p], sd=sideOf(p); P.evOk++;
-  if((S.rv||[]).includes(p)){ const before=sd.score, base=sd.score+(S.awarded[P.side]?0:sd.pts), goal=Math.min(maxOther(P.side)+1, S.target-1);
-    sd.score=Math.max(base, goal); S.awarded[P.side]=true; P.rvWin=(P.rvWin||0)+1; S.rv=S.rv.filter(x=>x!==p);
-    return sd.score>before ? `🔥 Comeback! +${sd.score-before}` : '🔥 Comeback success!'; }
   if(!S.awarded[P.side]){ S.awarded[P.side]=true; sd.score+=sd.pts; return `+${sd.pts} point${sd.pts>1?'s':''}`; }
   return '(your team already has the bonus)'; }
 
@@ -2309,13 +2307,13 @@ function nextStep(){
   const since=S.round-S.lastEv, evs=[];
   if(S.opt.flash) evs.push('flash'); if(S.opt.hunt) evs.push('hunt');
   if(S.opt.audio && S.opt.sound) evs.push('audio'); if(S.opt.rhythm) evs.push('rhythm');
-  const rvP=S.players.find(P=>!P.isBot && P.rvPend && evs.includes(P.rvPend));   // 역전의 기회가 있으면 같은 종류 퀴즈로
+  const rvP=S.players.find(P=>!P.isBot && P.rvPend && evs.includes(P.rvPend));   // 지난번에 놓친 사람이 있으면 같은 종류 퀴즈로(두 번째 도전)
   if(evs.length && S.round>=4 && since>=3 && (Math.random()<.45 || since>=5)) launchEvent(rvP ? rvP.rvPend : pick(evs)); else newRound();
 }
 
 /* ----- 돌발 이벤트 공통 ----- */
 function launchEvent(type){ S.evType=type; S.inEv=true;
-  // v1.9.0 역전의 기회: 지난 돌발 퀴즈에서 못 맞힌 사람은 같은 종류 퀴즈에서 다시 도전, 성공하면 1등(상대) 점수 +1점이 됨
+  // 두 번째 도전: 지난 돌발 퀴즈에서 못 맞힌 사람은 다음 돌발에서 같은 종류를 다시 받음. 점수는 보통 돌발 퀴즈와 같음(v3.2.0)
   S.rv=PI().filter(p => { const P=S.players[p]; return !P.isBot && P.rvPend===type; }); S.rv.forEach(p => S.players[p].rvPend=null); if(type==='audio'||type==='rhythm') bgmHoldOn(true); if(type==='audio') startAudio(); else if(type==='rhythm') startRhythm(); else startEvent(type); }
 function evInit(){ S.evBefore=S.players.map(P=>P.evOk); newPhase(); S.phase='intro'; S.lastEv=S.round; S.evEnded=false; S.done=PI().map(()=>false); S.awarded=S.sides.map(()=>false); $('#btnSkip').disabled=true; }
 function intro(icon, title, sub, speech, cb){
@@ -2327,19 +2325,15 @@ function intro(icon, title, sub, speech, cb){
   if(count) [3,2,1].forEach((k,i) => later(wait+i*550, () => { cds.forEach(cd=>{ cd.textContent=k; cd.classList.remove('go'); void cd.offsetWidth; cd.classList.add('go'); }); tone(660+i*110,.12,'triangle',.3); vib(60); }));
   later(count ? wait+3*550 : wait, () => { ov.classList.remove('show','ev'); cb(); if(ev) evStakes(); });
 }
-// 돌발 퀴즈에 걸린 점수: 뒤진 사람에게는 따라잡기 찬스, 역전의 기회 대상에게는 '1등 점수 +1점'
-function maxOther(si){ let m=-Infinity; S.sides.forEach((sd,i)=>{ if(i!==si) m=Math.max(m,sd.score); }); return m; }
-function behind(p){ const si=S.players[p].side; return S.sides[si].score < maxOther(si); }
+// 돌발 퀴즈에 걸린 점수. 두 번째 도전(지난번에 놓친 같은 종류)도 점수는 똑같다
 function stakeLine(){
   const rv=(S.rv||[]).map(p=>S.players[p].name||'Player').join(' and ');
-  if(rv) return `🔥 Comeback Chance for ${rv}! Succeed and jump 1 point ahead`;
-  if(PI().some(p=>!S.players[p].isBot && behind(p))) return '⚡ Catch-up chance for players behind! Bonus points';
+  if(rv) return `🔁 Second chance for ${rv}! Same quiz again`;
   return 'Succeed and get bonus points!';
 }
 function evStakes(){
   PI().forEach(p => { const P=S.players[p]; if(P.isBot) return; const pts=sideOf(p).pts;
-    if((S.rv||[]).includes(p)) setFb(p,'🔥 Comeback Chance! Jump 1 point ahead',true);
-    else if(behind(p)) setFb(p,`⚡ Catch-up chance! +${pts}`,true);
+    if((S.rv||[]).includes(p)) setFb(p,`🔁 Second chance! +${pts}`,true);
     else setFb(p,`Succeed and get +${pts}!`,true); });
 }
 function pulse(){ PI().forEach(i => { const el=$(`#panel${i}`); el.classList.remove('beat'); void el.offsetWidth; el.classList.add('beat'); }); }
@@ -2409,7 +2403,7 @@ function endEvent(hold=2200){
   if(S.evBefore && !S.review) PI().forEach(p => { const P=S.players[p]; if(P.isBot) return;
     if(P.evOk>S.evBefore[p]) P.rvPend=null; else if(!(S.rv||[]).includes(p)) P.rvPend=S.evType; });
   S.rv=[]; if(BGM.hold){ BGM.hold=false; } newPhase(); logEvents(); updateScores();
-  if(PI().some(p=>S.players[p].rvPend===S.evType)) later(Math.min(hold-300,1600), () => PI().forEach(p => { if(S.players[p].rvPend===S.evType) setSub(p,'🔥 Next time: Comeback Chance!'); }));
+  if(PI().some(p=>S.players[p].rvPend===S.evType)) later(Math.min(hold-300,1600), () => PI().forEach(p => { if(S.players[p].rvPend===S.evType) setSub(p,'🔁 Same quiz again next time!'); }));
   later(hold, () => { PI().forEach(p=>$(`#panel${p}`).classList.remove('eventmode')); if(checkWin()) return; S.round++; newRound(); });
 }
 function keypad(p, badge){
