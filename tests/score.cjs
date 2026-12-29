@@ -14,9 +14,10 @@ let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else { fail++; if 
   console.log('1. 정해진 답 순서 (끝 화면 점수와 기대값)');
   { const r = await O({init: CLOCK}), {pg} = r; await pg.evaluate(DRIVER); await pg.evaluate(s => { window.__strict = s; BOTS.turtle.acc = 1; }, strict);
     // R 정답, W 틀림, N 건너뜀(Next), B 로봇이 먼저, X 상대가 먼저
+    // 상대는 6초에 누름: 내 문제가 Number Flash이면 1.7초 뒤에야 누를 수 있어서, 0.9초에 누르면 내 '틀림'이 '상대가 먼저'로 바뀌었다(예전 시험이 가끔 60이 나오던 까닭)
     const run = o => pg.evaluate(o => { __reset(); Object.assign(S.opt, {flash: false, hunt: false, audio: false, rhythm: false}); S.target = 1000;
       const seq = o.seq, r = __play({maxQ: seq.length, setup: () => { if (o.daily) startDaily(); else { initSetup(o.n || 1); if (o.ev) S.forceEv = o.ev; startGame(); } }, ev: () => o.evAct || 'right',
-        plan: k => { const c = seq[k]; return {next: c === 'N' ? 500 : 1e9, who: (o.n || 1) === 1 ? [{act: c === 'R' ? 'right' : c === 'W' ? 'wrong' : 'none', at: 200}] : [{act: c === 'X' || c === 'N' ? 'none' : c === 'R' ? 'right' : 'wrong', at: 200}, {act: c === 'X' || c === 'W' ? 'right' : 'none', at: 900}]}; }});
+        plan: k => { const c = seq[k]; return {next: c === 'N' ? 500 : 1e9, who: (o.n || 1) === 1 ? [{act: c === 'R' ? 'right' : c === 'W' ? 'wrong' : 'none', at: 200}] : [{act: c === 'X' || c === 'N' ? 'none' : c === 'R' ? 'right' : 'wrong', at: 200}, {act: c === 'X' || c === 'W' ? 'right' : 'none', at: 6000}]}; }});
       const read = __read()[0], nm = S.players[0].name; __run(3200); const ot = document.querySelector('#ov').textContent, cele = document.querySelector('#ov').classList.contains('show') && /Perfect/.test(ot) && ((o.n || 1) === 1 || ot.includes(nm)); const pr = Object.values(load(STORE.prof, {})), glory = document.querySelector('#winText').textContent; __run(4000);
       return {read, C: r.C, cele, perfect: pr.map(p => p.perfect || 0), badge: pr.map(p => !!(p.badges || {}).pf), glory, tl: pr.map(p => p.tl.at(-1).acc)}; }, o);
     for (const [name, o, sc, cel] of [
