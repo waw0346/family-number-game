@@ -27,18 +27,19 @@ let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else { fail++; if 
   await r.end();
 
   console.log(`2. 무작위 ${GAMES}판: 끝 화면 점수 = 따로 센 점수`);
-  const T = {games: 0, sides: 0, bad: 0, ev: 0, ex: [], jump: 0, team: 0};
+  const T = {games: 0, sides: 0, bad: 0, ev: 0, ex: [], none: 0, team: 0};
   await Promise.all([0, 1, 2].map(async () => { for (let left = Math.ceil(GAMES / 3); left > 0; left -= 50) { const r = await O(), list = await r.pg.evaluate(cnt => { const out = [], rnd = Math.random, one = a => a[Math.floor(rnd() * a.length)];
-      for (let g = 0; g < cnt; g++) { __reset(); const mode = one(['1', '1', '2', '2', '3', '4', '3ffa', '4ffa', '2v2', '1v3', '1v2']), n = mode === '1v2' ? 3 : mode.includes('v') ? 4 : parseInt(mode), skill = [...Array(n)].map(() => one([.2, .5, .8, 1])), evs = one([.2, .5, .9]);
+      for (let g = 0; g < cnt; g++) { __reset(); document.querySelector('#board').innerHTML = ''; const mode = one(['1', '1', '2', '2', '3', '4', '3ffa', '4ffa', '2v2', '1v3', '1v2']), n = mode === '1v2' ? 3 : mode.includes('v') ? 4 : parseInt(mode), skill = [...Array(n)].map(() => one([.2, .5, .8, 1])), evs = one([.2, .5, .9]);
         Object.assign(S.opt, {flash: rnd() < .8, hunt: rnd() < .8, audio: rnd() < .6, rhythm: rnd() < .6, vanish: false, slow: false, handicap: rnd() < .6}); S.target = one([7, 11, 15, 15]);
         const res = __play({quitAt: rnd() < .2 ? 5000 + rnd() * 90000 : 1e9, ev: () => rnd() < evs ? 'right' : 'wrong', setup: () => { initSetup(n); if (mode.includes('v')) { SETUP.fmt = mode; SETUP.teams = mode === '2v2' ? [0, 0, 1, 1] : n === 3 ? [0, 1, 1] : [0, 1, 1, 1]; } else if (mode.includes('ffa')) SETUP.fmt = 'ffa'; startGame(); },
           plan: (k, m) => ({next: n === 1 ? 40000 : 16000, who: [...Array(m)].map((_, i) => ({act: rnd() < .1 ? 'none' : rnd() < skill[i] ? 'right' : 'wrong', at: 1700 + rnd() * 9000}))})});
         out.push({mode, seq: res.seq, evs: res.evs, hc: S.opt.handicap, board: Object.fromEntries([...document.querySelectorAll('#board .brow')].map(b => [b.querySelector('.nm').textContent, parseInt(b.querySelector('.pt').textContent)])), sides: S.sides.map(x => ({name: x.name, m: x.members.filter(p => !S.players[p].isBot), n: x.members.length}))}); __run(8000); }
       return out; }, Math.min(50, left)); await r.end();
-    for (const g of list) { T.games++; T.ev += g.evs.length; const big = Math.max(...g.sides.map(s => s.n)); g.sides.filter(s => s.m.length).forEach(s => { T.sides++; const pts = g.hc && g.sides.some(x => x.n > 1) ? Math.round(big / s.n) : 1; if (pts > 1) T.team++;
+    for (const g of list) { T.games++; T.ev += g.evs.length;
+      if (!Object.keys(g.board).length) { T.none++; ok(!g.seq.join('') && !g.evs.length, '끝 화면이 없는데 푼 문제가 있음'); continue; }   /* 한 문제도 풀기 전에 그만두면 끝 화면이 없다 */ const big = Math.max(...g.sides.map(s => s.n)); g.sides.filter(s => s.m.length).forEach(s => { T.sides++; const pts = g.hc && g.sides.some(x => x.n > 1) ? Math.round(big / s.n) : 1; if (pts > 1) T.team++;
       const want = pts * (s.m.reduce((a, p) => a + [...g.seq[p]].filter(c => c === 'R').length, 0) + g.evs.filter(e => s.m.some(p => e.ok[p])).length), key = Object.keys(g.board).find(k => k.includes(s.name)), got = g.board[key];
       if (got !== want) { T.bad++; if (T.ex.length < 4) T.ex.push(JSON.stringify({...g, side: s.name, got, want})); } }); } } }));
-  console.log(`   ${T.games}판 · 사람 편 ${T.sides} · 돌발 ${T.ev}번 · 배려 점수 받은 편 ${T.team} · 점수 다름 ${T.bad}`); T.ex.forEach(e => console.log('   예: ' + e.slice(0, 500))); ok(!T.bad, '점수 다름 ' + T.bad); ok(T.games >= GAMES, '판 수');
+  console.log(`   ${T.games}판 · 사람 편 ${T.sides} · 돌발 ${T.ev}번 · 배려 점수 받은 편 ${T.team} · 풀기 전에 그만둔 판 ${T.none} · 점수 다름 ${T.bad}`); T.ex.forEach(e => console.log('   예: ' + e.slice(0, 500))); ok(!T.bad, '점수 다름 ' + T.bad); ok(T.games >= GAMES, '판 수');
   ok(!errs.length, '페이지 오류 ' + errs.slice(0, 3)); ok(!forms, '통계 전송 ' + forms);
   console.log(`통과 ${pass}, 실패 ${fail} · 페이지 오류 ${errs.length} · 통계 전송 ${forms}건`); sv.close(); process.exitCode = fail ? 1 : 0;
 })();
