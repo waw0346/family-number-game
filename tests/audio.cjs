@@ -51,7 +51,7 @@ async function play(url, {name, grade = 1, n = 1, voice = 'none', badDecode, sus
   return {seq, l, words, gaps, loud};
 }
 const same = (a, b) => a.join() === b.join();
-const heard = (r, name) => { ok(same(r.l.src.map(x => x.d), r.seq), `${name}: 녹음이 문제 순서대로`); ok(r.gaps.every(g => Math.abs(g - 1300) < 150), `${name}: 간격 ${r.gaps}`); ok(r.l.src.every(x => x.len < 1.2 && x.state === 'running'), `${name}: 겹치지 않음`); ok(r.loud.every(x => x > .3 && x <= 1), `${name}: 실제 출력 ${r.loud}`); ok(!r.words.length, `${name}: 기기 말소리와 겹치지 않음`); ok(!r.l.sub.includes(NOTE), `${name}: 안내가 없어야 함`); };
+const heard = (r, name) => { ok(same(r.l.src.map(x => x.d), r.seq), `${name}: 녹음이 문제 순서대로`); ok(r.gaps.every((g, i) => Math.abs(g - r.l.src[i].len * 1000 - 300) < 150), `${name}: 소리가 끝나고 0.3초 뒤 다음 숫자 ${r.gaps}`); ok(r.l.src.every(x => x.len < 1.2 && x.state === 'running'), `${name}: 겹치지 않음`); ok(r.loud.every(x => x > .3 && x <= 1), `${name}: 실제 출력 ${r.loud}`); ok(!r.words.length, `${name}: 기기 말소리와 겹치지 않음`); ok(!r.l.sub.includes(NOTE), `${name}: 안내가 없어야 함`); };
 const shown = (r, name, note = true) => { ok(!r.l.src.length, `${name}: 녹음 재생 없음`); ok(same(r.l.show, r.seq), `${name}: 화면 숫자 ${r.l.show} / ${r.seq}`); ok(r.l.sub.includes(NOTE) === note, `${name}: 안내 ${r.l.sub}`); };
 
 (async () => {
@@ -60,7 +60,7 @@ const shown = (r, name, note = true) => { ok(!r.l.src.length, `${name}: 녹음 �
     [{name: '초2, 영어 음성 없는 기기', grade: 2}, (r, n) => { heard(r, n); ok(r.seq.length === 5, n + ': 5개'); }],
     [{name: '고등(10개), 영어 음성 있는 기기', grade: 10, voice: 'ok'}, (r, n) => { heard(r, n); ok(r.seq.length === 10, n + ': 10개'); }],
     [{name: '2인, 영어 음성 없는 기기', n: 2}, heard],
-    [{name: '듣는 중 화면이 3.5초 멈춤', grade: 2, stall: 3500}, (r, n) => { ok(same(r.l.src.map(x => x.d), r.seq), n + ': 순서대로'); ok(r.gaps.every(g => g > 1200) && Math.max(...r.gaps) > 2500, n + ': 남은 숫자가 겹쳐 나오지 않음 ' + r.gaps); }],
+    [{name: '듣는 중 화면이 3.5초 멈춤', grade: 2, stall: 3500}, (r, n) => { ok(same(r.l.src.map(x => x.d), r.seq), n + ': 순서대로'); ok(r.gaps.every((g, i) => g > r.l.src[i].len * 1000 + 200) && Math.max(...r.gaps) > 2500, n + ': 남은 숫자가 겹쳐 나오지 않음 ' + r.gaps); }],
     [{name: '디코딩 실패 + 영어 음성 있음', badDecode: true, voice: 'ok'}, (r, n) => { ok(!r.l.src.length && same(r.words, r.seq.map(d => WORDS[d])), n + ': 기기 말소리로 ' + r.words); ok(!r.l.sub.includes(NOTE) && !r.l.show.length, n + ': 안내 없음'); }],
     [{name: '디코딩 실패 + 영어 음성 없음', badDecode: true}, shown],
     [{name: '디코딩 실패 + 음성은 있으나 소리가 안 나옴', badDecode: true, voice: 'mute'}, shown],
